@@ -3,3 +3,5 @@ loguru==0.7.0
 orjson==3.8.13
 SQLAlchemy==2.0.13
 uvicorn==0.22.0
+python-jose==3.3.0
+passlib==1.7.4

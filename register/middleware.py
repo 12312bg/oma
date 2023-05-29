@@ -7,7 +7,7 @@ from fastapi import FastAPI, Request, status
 from fastapi import Response
 from fastapi.responses import JSONResponse
 from libs.loggers import logger
-from config.config import settings
+from core.config import settings
 
 
 def register_middleware(app: FastAPI):

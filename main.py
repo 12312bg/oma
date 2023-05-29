@@ -2,7 +2,7 @@ import uvicorn
 from fastapi import FastAPI
 from concurrent.futures import ThreadPoolExecutor
 
-from config import settings
+from core import settings
 from register.cors import register_cors
 from register.exception import register_exception
 from register.middleware import register_middleware

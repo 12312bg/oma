@@ -3,7 +3,7 @@
 # @desc : 注册路由
 from fastapi import FastAPI, APIRouter
 
-from config import settings
+from core import settings
 from register.app import test
 from apps.test.routers import test_routers
 

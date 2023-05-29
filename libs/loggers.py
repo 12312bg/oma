@@ -2,7 +2,7 @@
 import os
 from loguru import logger
 
-from config.config import settings
+from core.config import settings
 
 # 获取当前文件夹
 current_path = os.path.dirname(__file__)

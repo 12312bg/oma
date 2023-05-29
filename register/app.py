@@ -3,7 +3,7 @@
 # @desc : 挂载其他app
 from fastapi import FastAPI
 
-from config import settings
+from core import settings
 
 # Test接口文档配置
 test = FastAPI(
