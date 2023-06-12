@@ -5,6 +5,6 @@ test_router = APIRouter(tags=['test'])
 
 
 @test_router.post("/test/info", summary="test")
-def server_info():
+async def server_info():
     data = {}
     return respon_2000(data=data)

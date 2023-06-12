@@ -10,27 +10,17 @@ test = FastAPI(
     title='test11',
     description=settings.PROJECT_TITLE,
     version=settings.PROJECT_VERSION,
-    docs_url=settings.PROJECT_DIR,
+    docs_url='/test/docs',
 )
-
 # Admin接口文档配置
-admin = FastAPI(
-    title=settings.PROJECT_TITLE,
+zabbix = FastAPI(
+    title='zabbix',
     description=settings.PROJECT_TITLE,
     version=settings.PROJECT_VERSION,
-    docs_url=settings.PROJECT_DIR,
+    docs_url='/docs',
 )
-
-# Teacher接口文档配置
-teacher = FastAPI(
-    title=settings.PROJECT_TITLE,
-    description=settings.PROJECT_TITLE,
-    version=settings.PROJECT_VERSION,
-    docs_url=settings.PROJECT_DIR,
-)
-
-# Student接口文档配置
-student = FastAPI(
+# Admin接口文档配置
+user = FastAPI(
     title=settings.PROJECT_TITLE,
     description=settings.PROJECT_TITLE,
     version=settings.PROJECT_VERSION,
@@ -40,7 +30,6 @@ student = FastAPI(
 
 def register_app(app: FastAPI):
     """ 挂在app """
-    app.mount("/test", test)
-    app.mount("/admin", admin)
-    app.mount("/teacher", teacher)
-    app.mount("/student", student)
+    app.mount("/api/v1/test", test, name='test')
+    app.mount("/api/v1/zabbix", zabbix, name='zabbix')
+    app.mount("/api/v1/user", user, name='user')

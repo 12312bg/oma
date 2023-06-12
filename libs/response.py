@@ -4,7 +4,7 @@ from starlette import status
 from starlette.responses import Response
 from fastapi.responses import ORJSONResponse
 
-from .respons_sc import SchemasType
+from core.schemas import SchemasType
 
 
 # 因为 data 数据要符合 SchemasType 模型，不符合JSONResponse的序列化
@@ -13,7 +13,7 @@ def respon_200(code: int = 2000, data: Union[Type[SchemasType], List[Type[Schema
     return {'code': code, 'data': data, 'msg': msg}
 
 
-def respon_2000(code: int = 2000, data: Union[Any] = None, msg: str = "Success") -> Response:
+def respon_2000(code: int = 2000, data: Any = None, msg: str = "Success"):
     return ORJSONResponse(
         status_code=status.HTTP_200_OK,
         content={'code': code, 'msg': msg, 'data': data}

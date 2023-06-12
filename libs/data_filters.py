@@ -48,30 +48,26 @@ def get_filter(filter_list: list = []):
             elif i['exp'] == 'lte':
                 judge(filters_dict, name, {"$lte": i['value']})
             elif i['exp'] == 'abs':
-                lp = [{i['name']: {"$gte": i["value"]}}, {
-                    i['name']: {"$lte": i["value"] * -1}}]
+                lp = [{i['name']: {"$gte": i["value"]}}, {i['name']: {"$lte": i["value"] * -1}}]
                 judge(filters_dict, "$or", lp)
                 # filters_dict['$or'] = l
             elif i['exp'] == 'notnull':
                 judge(filters_dict, name, {"$ne": "null"})
                 judge(filters_dict, name, {"$ne": ""})
             elif i['exp'] == 'like':
-                judge(filters_dict, name, {
-                      "$regex": i['value'], '$options': 'i'})
+                judge(filters_dict, name, {"$regex": i['value'], '$options': 'i'})
             elif i['exp'] == 'notContain':
                 judge(filters_dict, name, {"$nin": i['value']})
             elif i['exp'] == 'contain':
                 try:
-                    judge(filters_dict, name, {
-                          "$in": [j.strip() for j in i['value']]})
+                    judge(filters_dict, name, {"$in": [j.strip() for j in i['value']]})
                 except Exception:
                     judge(filters_dict, name, {"$in": i['value']})
             elif i['exp'] == "exists":
                 judge(filters_dict, name, {"$exists": i['value']})
             elif i['exp'] == 'range':
                 try:
-                    filters_dict[i['name']] = {"$gt": float(i['value'].split(
-                        ',')[0]), "$lte": float(i['value'].split(',')[1])}
+                    filters_dict[i['name']] = {"$gt": float(i['value'].split(',')[0]), "$lte": float(i['value'].split(',')[1])}
                 except Exception as e:
                     print(e)
     return filters_dict
@@ -87,57 +83,42 @@ def mysql_filtes(query, model, filtes, search=None):
     """
     if search:
         if len(search) == 1:
-            query = query.filter(
-                or_(getattr(model, search[0]['name']).in_(search[0]['value'])))
+            query = query.filter(or_(getattr(model, search[0]['name']).in_(search[0]['value'])))
         else:
-            query = query.filter(or_(getattr(model, search[0]['name']).in_(
-                search[0]['value']), func.lower(getattr(model, search[1]['name'])).in_(search[1]['value'])))
+            query = query.filter(or_(getattr(model, search[0]['name']).in_(search[0]['value']), func.lower(getattr(model, search[1]['name'])).in_(search[1]['value'])))
     for i in filtes:
         if i['exp'] == "equal":
-            query = query.filter(
-                getattr(model, i['name']) == ("%s" % i['value']))
+            query = query.filter(getattr(model, i['name']) == ("%s" % i['value']))
         elif i['exp'] == "gt":
-            query = query.filter(
-                getattr(model, i['name']) > ("%s" % i['value']))
+            query = query.filter(getattr(model, i['name']) > ("%s" % i['value']))
         elif i['exp'] == "lt":
-            query = query.filter(
-                getattr(model, i['name']) < ("%s" % i['value']))
+            query = query.filter(getattr(model, i['name']) < ("%s" % i['value']))
         elif i['exp'] == "gte":
-            query = query.filter(
-                getattr(model, i['name']) >= ("%s" % i['value']))
+            query = query.filter(getattr(model, i['name']) >= ("%s" % i['value']))
         elif i['exp'] == "lte":
-            query = query.filter(
-                getattr(model, i['name']) <= ("%s" % i['value']))
+            query = query.filter(getattr(model, i['name']) <= ("%s" % i['value']))
         elif i['exp'] == "like":
-            query = query.filter(
-                getattr(model, i['name']).ilike("%%%s%%" % i['value']))
+            query = query.filter(getattr(model, i['name']).ilike("%%%s%%" % i['value']))
         elif i['exp'] == "notContain":
             if isinstance(i['value'], list):
-                query = query.filter(
-                    getattr(model, i['name']).notin_(i['value']))
+                query = query.filter(getattr(model, i['name']).notin_(i['value']))
             else:
-                query = query.filter(
-                    getattr(model, i['name']).notin_(i['value'].split(',')))
+                query = query.filter(getattr(model, i['name']).notin_(i['value'].split(',')))
         elif i['exp'] == "contain":
             if isinstance(i['value'], list):
                 query = query.filter(getattr(model, i['name']).in_(i['value']))
             else:
-                query = query.filter(
-                    getattr(model, i['name']).in_(i['value'].split(',')))
+                query = query.filter(getattr(model, i['name']).in_(i['value'].split(',')))
         elif i['exp'] == "range":
-            query = query.filter(
-                getattr(model, i['name']).like("%%%s%%" % i['value']))
+            query = query.filter(getattr(model, i['name']).like("%%%s%%" % i['value']))
         elif i['exp'] == "notnull":
             query = query.filter(getattr(model, i['name']).isnot(None))
         elif i['exp'] == "startswith":
-            query = query.filter(
-                getattr(model, i['name']).startswith(i['value']))
+            query = query.filter(getattr(model, i['name']).startswith(i['value']))
         elif i['exp'] == "abs":
-            query = query.filter(or_(getattr(model, i['name']) >= (
-                "%s" % i['value']), getattr(model, i['name']) < ("%s" % -i['value'])))
+            query = query.filter(or_(getattr(model, i['name']) >= ("%s" % i['value']), getattr(model, i['name']) < ("%s" % -i['value'])))
         elif i['exp'] == "or_equal":
-            query = query.filter(or_(getattr(model, i['name'][0]) == (
-                "%s" % i['value'][0]), getattr(model, i['name'][1]) == ("%s" % i['value'][1])))
+            query = query.filter(or_(getattr(model, i['name'][0]) == ("%s" % i['value'][0]), getattr(model, i['name'][1]) == ("%s" % i['value'][1])))
         else:
             query = query
     return query

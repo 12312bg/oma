@@ -1,6 +1,14 @@
-#!/usr/bin/env python3
-# _*_ coding: utf-8 _*_
-# @desc : 配置文件
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+'''
+@File    :   config.py
+@Time    :   2023/06/07 16:51:52
+@Author  :   lian
+@Version :   1.0
+@Desc    :   配置文件
+'''
+
+
 import os
 from typing import List
 from pydantic import BaseSettings, AnyHttpUrl
@@ -24,24 +32,32 @@ class Settings(BaseSettings):
     ]
     ALLOWED_CLIENT = ['172.16.6.12', '172.24.20.80']
     ALLOWED_HOST = ['172.16.6.12', '172.24.20.93']
+
     # token
     SECRET_KEY: str = 'c033c18f38fd50f848aea3acc99c7855376c1a8a3bed9e782f9a1044a3dbcea4'
+
     # 过期时间: 60 minutes * 24 hours * 8 days = 8 days
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 8
     TOKEN_TYPE: str = 'Bearer'
+
     # 全局编码
     GLOBAL_ENCODING: str = 'utf-8'
 
     # 数据库Mysql
     DATABASE_ECHO: bool = False
-    DATABASE_URI: str = "mysql+pymysql://bfdadmin:bfd123#@127.0.0.1:3306/ivdc?charset=utf8mb4"
+    DATABASE_URI: str = "mysql+pymysql://bfdadmin:bfd123@172.24.20.6:3306/oma?charset=utf8mb4"
+
     # 日志
     LOGGER_FOLDER: str = "logs"
     LOGGER_NAME: str = '{time:YYYY-MM-DD_HH-mm-ss}.log'
     LOGGER_LEVEL: str = 'INFO'
-
     LOGGER_ROTATION: str = "12:00"
     LOGGER_RETENTION: str = "7 days"
+
+    # zabbix 配置
+    ZABBI_HOST: str = 'http://ops-zabbix.percent.cn/api_jsonrpc.php'
+    ZABBI_USER: str = 'Admin'
+    ZABBI_PWD: str = 'zabbix'
 
     # 是否区分大小写
     class Config:

@@ -9,10 +9,12 @@ from typing import Generator
 from sqlalchemy.pool import NullPool
 
 from core import settings
-
+import pymysql
+pymysql.install_as_MySQLdb()
 # 创建数据库引擎
+print(settings.DATABASE_URI)
 engine = create_engine(settings.DATABASE_URI, poolclass=NullPool, echo=False)
-# print(settings.DATABASE_URI)
+
 # 创建数据库会话
 SessionLocal = sessionmaker(bind=engine, autoflush=False)
 # 声明基类
