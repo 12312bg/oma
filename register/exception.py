@@ -1,6 +1,6 @@
 # @desc : 异常捕获
 import traceback
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError, ProgrammingError
@@ -9,7 +9,7 @@ from starlette.requests import Request
 from starlette.exceptions import HTTPException as coustException
 
 from libs.loggers import logger
-from libs.response import respon_400, respon_exce
+from libs.response import respon_400, respon_exce, respon_200
 
 
 def register_exception(app: FastAPI):

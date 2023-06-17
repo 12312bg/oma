@@ -13,7 +13,7 @@ import random
 from db.base import CRUDBase
 from .models import User
 from .schemas import UserCreate, UserUpdate, UserRegister
-from core.security import get_password_hash, verify_password
+from apps.common.security import get_password_hash, verify_password
 from libs.tools import random_str
 from db.database import Base
 from core.config import settings
@@ -42,7 +42,6 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         :return: 用户对象
         """
         salt = random_str(12)
-        avatar = random.choice(['01', '02', '03'])
         user_password = "test123" + salt
         db_obj = User(
             user_name=user_data.user_name.strip(''),
@@ -50,7 +49,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             user_password=get_password_hash(user_password),
             user_salt=salt,
             create_time=int(time.time()),
-            user_avatar='default' + avatar + '.jpg'
+            user_avatar='default.jpg'
         )
         db.add(db_obj)
         db.commit()

@@ -11,8 +11,9 @@ from fastapi.encoders import jsonable_encoder
 from apps.user.crud import users_db
 from apps.user.models import User
 from apps.common.schemas import TokenPayload
-from core import settings, ALGORITHM
+from apps.common.security import ALGORITHM
 from db.database import get_db
+from core import settings
 
 reusable_oauth2 = OAuth2PasswordBearer(tokenUrl=f"{settings.API_STR}/login/access-token")
 

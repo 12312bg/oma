@@ -2,9 +2,10 @@
 # _*_ coding: utf-8 _*_
 # @desc : 挂载其他app
 from fastapi import FastAPI
-
+from register.cors import register_cors
+from register.exception import register_exception
+from register.middleware import register_middleware
 from core import settings
-
 # Test接口文档配置
 test = FastAPI(
     title='test11',
@@ -24,12 +25,12 @@ user = FastAPI(
     title=settings.PROJECT_TITLE,
     description=settings.PROJECT_TITLE,
     version=settings.PROJECT_VERSION,
-    docs_url=settings.PROJECT_DIR,
+    docs_url='/docs',
 )
 
 
 def register_app(app: FastAPI):
     """ 挂在app """
-    app.mount("/api/v1/test", test, name='test')
-    app.mount("/api/v1/zabbix", zabbix, name='zabbix')
-    app.mount("/api/v1/user", user, name='user')
+    register_exception(user)
+    app.mount("/zabbix", zabbix, name='zabbix')
+    app.mount("/user", user)

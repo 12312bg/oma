@@ -10,6 +10,7 @@
 
 
 import random
+import requests
 
 
 def random_str(num: int):
@@ -19,3 +20,11 @@ def random_str(num: int):
     for i in range(num):
         salt += random.choice(hh)
     return salt
+
+
+def check_ip(ip):
+    url1 = 'http://freeapi.ipip.net/'  # 中国网站
+    url1 = url1 + ip
+    response = requests.get(url1)
+    data = eval(response.text)
+    return data

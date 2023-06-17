@@ -7,12 +7,14 @@ from core import settings
 from register.app import test, zabbix, user
 from apps.test.routers import test_routers
 from apps.zabbix.routers import zabbix_router
-from apps.user.views import user_router
+from apps.user.routers import user_routers
 
 
 def register_router(app: FastAPI):
     """ 注册路由 """
-    # app.include_router(test_routers)
-    test.include_router(test_routers)
-    zabbix.include_router(zabbix_router)
-    user.include_router(user_router)
+
+    user.include_router(user_routers, prefix='/api/v1')
+    test.include_router(test_routers, prefix='/api/v1')
+    zabbix.include_router(zabbix_router, prefix='/api/v1')
+
+    app.include_router(user.router, prefix="/api/v1")

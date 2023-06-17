@@ -4,7 +4,7 @@ from starlette import status
 from starlette.responses import Response
 from fastapi.responses import ORJSONResponse
 
-from core.schemas import SchemasType
+from apps.common.schemas import SchemasType
 
 
 # 因为 data 数据要符合 SchemasType 模型，不符合JSONResponse的序列化

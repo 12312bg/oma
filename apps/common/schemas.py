@@ -1,16 +1,40 @@
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
-'''
-@File    :   schemas.py
-@Time    :   2023/06/09 11:19:10
-@Author  :   lian
-@Version :   1.0
-@Desc    :   None
-'''
+from typing import TypeVar, Generic, Optional
+from pydantic.generics import GenericModel, BaseModel
+
+SchemasType = TypeVar("SchemasType")
+#
+#
+# 普通结果验证
 
 
-from typing import Optional
-from pydantic import BaseModel, Field, Required
+class ResultModel(GenericModel, Generic[SchemasType]):
+    """ 普通结果验证 """
+    code: int = 2000
+    msg: Optional[str] = 'Success'
+    data: SchemasType
+
+
+# 自定义结果 --> data 数据
+class ResultPlus(GenericModel, Generic[SchemasType]):
+    noread_count: Optional[int] = None
+    count: Optional[int] = None
+    dataList: SchemasType
+
+
+# 自定义结果验证
+class ResultPlusModel(GenericModel, Generic[SchemasType]):
+    """ 自定义结果验证 """
+    code: int = 2000
+    msg: Optional[str] = 'Success'
+    data: ResultPlus[SchemasType]
+
+
+# 自定义结果验证
+class ResultPlusModel2(GenericModel, Generic[SchemasType]):
+    """ 自定义结果验证 """
+    code: int = 2000
+    msg: Optional[str] = 'Success'
+    data: SchemasType
 
 
 class Token(BaseModel):
