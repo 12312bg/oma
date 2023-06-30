@@ -1,5 +1,5 @@
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, BackgroundTasks
 from concurrent.futures import ThreadPoolExecutor
 from fastapi.staticfiles import StaticFiles
 from core import settings
@@ -13,7 +13,6 @@ from db.init import create_tables
 app = FastAPI(title=settings.PROJECT_TITLE,
               description=settings.PROJECT_DESCRIPTION, version=settings.PROJECT_VERSION)
 app.mount("/static", StaticFiles(directory="static"), name="static")
-
 create_tables()
 # executor = ThreadPoolExecutor()
 register_app(app)
@@ -22,6 +21,15 @@ register_cors(app)
 register_middleware(app)
 register_exception(app)
 
+
+@app.on_event("startup")
+async def startup_event():
+    # 在这里编写您的代码，例如连接到数据库或其他服务。
+    global_var = "hello world"
+    # app.background_tasks = BackgroundTasks()
+    print('start....')
+
+
 if __name__ == '__main__':
-    uvicorn.run(app='main:app', reload=True, host="0.0.0.0", port=8866)
+    uvicorn.run(app='main:app', workers=10, reload=True, host="0.0.0.0", port=8866)
     # uvicorn.run(app='main:app', workers=10, reload=False, debug=False, host="0.0.0.0", port=8887)

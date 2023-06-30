@@ -1,0 +1,78 @@
+import openstack
+import sys, json
+from openstack import connection
+import requests
+
+openstack.enable_logging(
+    debug=False, path='openstack.log', stream=sys.stdout)
+
+
+class OpenstackApis(object):
+    def __init__(self, auth_url, project_name, username, password, user_domain_name="Default", project_domain_name="Default"):
+        self.auth_url = auth_url
+        self.project_name = project_name
+        self.username = username
+        self.password = password
+        self.user_domain_name = user_domain_name
+        self.project_domain_name = project_domain_name
+        self.conn = self.create_connt()
+        self.headers = {'X-Auth-Token': self.conn.auth_token, 'Content-Type': 'application/json; charset=UTF-8',
+                        'Accept': '*/*'}
+
+    def create_connt(self):
+        conn = openstack.connect(
+            auth_url=self.auth_url,
+            project_name=self.project_name,
+            username=self.username,
+            password=self.password,
+            user_domain_name=self.user_domain_name,
+            project_domain_name=self.project_domain_name,
+            identity_cache_seconds=3000,
+            identity_provider_recheck_frequencies=100
+        )
+        return conn
+
+    def create_image(self, **query):
+        new_image = self.conn.image.create_image(**query)
+        return new_image
+
+    def create_flavor(self, **query):
+        flavor = self.conn.create_flavor(**query)
+
+    def create_net(self):
+        network = self.conn.network.create_network(name='my_network')
+
+    def create_volume(self):
+        pass
+
+    def create_instance(self, **query):
+        vm = self.conn.compute.create_server(**query)
+        return vm
+
+    def get_instance(self, **query):
+        print(self.conn.auth_token)
+        # for i in self.conn.compute.servers(details=True, all_projects=True, **query):
+        #     # print(i.to_dict())
+
+    def cinder_activate(self, params, uuid):
+        cinder_service = self.conn.block_store
+        cinder_endpoint = cinder_service.get_endpoint()
+        ret = requests.post(url=cinder_endpoint + f'/volumes/{uuid}/action', headers=self.headers, data=json.dumps(params), timeout=3)
+        return ret
+
+    def get_volume(self, uuid):
+        pass
+
+
+def get_openstacksdk():
+    username = 'admin'
+    password = 'nimda@2021'
+    user_domain_name = 'Default'
+    project_name = 'admin'
+    project_domain_name = 'Default'
+    auth_url = 'http://172.26.5.220:35357/v3'
+    try:
+        opensdk = OpenstackApis(auth_url, project_name, username, password, user_domain_name, project_domain_name)
+    except:
+        opensdk = None
+    return opensdk

@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+# _*_ coding: utf-8 _*_
+# @desc : user table
+import time
+from sqlalchemy import Boolean, Column, Integer, String, DateTime, text, Table, ForeignKey
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import relationship, backref
+
+Base = declarative_base()
+
+
+class OpenstackInstance(Base):
+    """云主机"""
+    __tablename__ = "openstack_instance"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, comment="用户ID")
+    name = Column(String(300), comment="云主机名称")
+    image_id = Column(String(300), comment="云主机镜像")
+    flavor_id = Column(String(300), comment="云主机类型")
+    networks_ids = Column(String(300), comment="云主机网络")
+    host_id = Column(String(300), comment="云主机主机")
+    instance_name = Column(String(300), comment="云主机kvm")
+    admin_password = Column(String(300), comment="云主机密码")
+    power_state = Column(String(300), comment="云主机密码")
+    ipv4 = Column(String(300), comment="ipv4")
+    ipv6 = Column(String(300), comment="ipv6")
+    ipv4_mac = Column(String(300), comment="ipv4_mac")
+    ipv6_mac = Column(String(300), comment="ipv6_mac")
+    instance_uuid = Column(String(300), comment="云主机UUID")
+    status = Column(String(300), comment="云主机状态,ACTIVE,BUILD,ERROR,DELETED,STOPPED,PAUSED,RESCUED,SUSPENDED,HARD_REBOOT")
+    create_time = Column(Integer, comment="创建时间")
+    update_time = Column(Integer, comment="更新时间")
+    remark = Column(String(320), comment='备注')
+
+
+class OpenstackImage(Base):
+    """镜像"""
+    __tablename__ = "openstack_image"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(320), comment="镜像名称")
+    container_format = Column(String(320), comment="格式")
+    disk_format = Column(String(320), comment="镜像格式")
+    size = Column(Integer, comment="大小M")
+    status = Column(String(320), comment="状态")
+    visibility = Column(String(320), comment="可见性")
+    url = Column(String(320), comment="镜像地址")
+    os_distro = Column(String(320), comment="系统")
+    os_version = Column(String(320), comment="系统版本")
+    hw_disk_bus = Column(String(320), comment="中线")
+    hw_scsi_model = Column(String(320), comment="模式")
+    hw_qemu_guest_agent = Column(String(320), comment="代理")
+    user_id = Column(Integer, comment="用户ID")
+    image_uuid = Column(String(300), comment="镜像UUID")
+    create_time = Column(Integer, comment="创建时间")
+    update_time = Column(Integer, comment="更新时间")
+    remark = Column(String(320), comment='备注')
+
+
+class OpenstackNet(Base):
+    """网络"""
+    __tablename__ = "openstack_net"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(300), comment="网络名称")
+    is_admin_state_up = Column(Boolean, default=True, comment="是否启用")
+    is_shared = Column(Boolean, default=True, comment="是否共享")
+    mtu = Column(Integer, default=1500, comment="mtu")
+    provider_network_type = Column(String(300), comment="网络类型")
+    provider_physical_network = Column(String(300), comment="物理网卡")
+    status = Column(String(300), comment="状态")
+    user_id = Column(Integer, comment="用户ID")
+    net_uuid = Column(String(300), comment="网络UUID")
+    create_time = Column(Integer, comment="创建时间")
+    update_time = Column(Integer, comment="更新时间")
+    remark = Column(String(320), comment='备注')
+
+
+class OpenstackSubNet(Base):
+    """网络"""
+    __tablename__ = "openstack_subnet"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, comment="用户ID")
+    name = Column(String(300), comment="网络名称")
+    network_id = Column(String(300), comment="网络id")
+    dns_nameservers = Column(String(300), comment="网络DNS")
+    gateway_ip = Column(String(300), comment="网络网关")
+    ip_version = Column(Integer, comment="ip版本")
+    allocation_pools = Column(String(300), comment="dhcp池")
+    cidr = Column(String(300), comment="网段")
+    is_dhcp_enabled = Column(Boolean, default=True, comment="网段")
+    status = Column(String(300), comment="状态")
+    subnet_uuid = Column(String(300), comment="网络UUID")
+    create_time = Column(Integer, comment="创建时间")
+    update_time = Column(Integer, comment="更新时间")
+    remark = Column(String(320), comment='备注')
+
+
+class OpenstackVolume(Base):
+    """卷"""
+    __tablename__ = "openstack_volume"
+    id = Column(Integer, primary_key=True, index=True)
+    volume_name = Column(String(300), comment="名称")
+    user_id = Column(Integer, comment="用户ID")
+    volume_type = Column(String(300), comment="类型")
+    snapshot_id = Column(String(300), comment="快照id")
+    volume_uuid = Column(String(300), comment="卷UUID")
+    instance_uuid = Column(String(300), comment="实例uuid")
+    host = Column(String(300), comment="卷UUID")
+    image_id = Column(String(300), comment="镜像id")
+    device_name = Column(String(300), comment="状态")
+    size = Column(Integer, comment="大小/G")
+    status = Column(String(300), comment="状态")
+    create_time = Column(Integer, comment="创建时间")
+    update_time = Column(Integer, comment="更新时间")
+    remark = Column(String(320), comment='备注')
+
+
+class OpenstackFlavor(Base):
+    """类型"""
+    __tablename__ = "openstack_flavor"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, comment="用户ID")
+    flavor_uuid = Column(String(300), comment="套餐UUID")
+    create_time = Column(Integer, comment="创建时间")
+    update_time = Column(Integer, comment="更新时间")
+    remark = Column(String(320), comment='备注')
+
+
+class OpenstackHost(Base):
+    """网络"""
+    __tablename__ = "openstack_host"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, comment="用户ID")
+    host_uuid = Column(String(300), comment="宿主机UUID")
+    create_time = Column(Integer, comment="创建时间")
+    update_time = Column(Integer, comment="更新时间")
+    remark = Column(String(320), comment='备注')
+
+
+class OpenstackResources(Base):
+    """资源"""
+    __tablename__ = "openstack_resources"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, comment="用户ID")
+    cpu = Column(Integer, comment="vcpu/核")
+    mem = Column(Integer, comment="内存/G")
+    volume = Column(Integer, comment="卷/G")
+    net_number = Column(Integer, comment="网络/个")
+    net_sub_number = Column(Integer, comment="子网/个")
+    create_time = Column(Integer, comment="创建时间")
+    update_time = Column(Integer, comment="更新时间")
+    remark = Column(String(320), comment='备注')

@@ -2,6 +2,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from db.database import engine
 from apps.user.models import User, Base
+from apps.openstack.models import *
 
 
 def create_tables():

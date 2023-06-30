@@ -11,7 +11,7 @@ from libs.exception import ExceptionStatus
 import random
 
 from db.base import CRUDBase
-from .models import User
+from .models import User, Role, Menu, Permission
 from .schemas import UserCreate, UserUpdate, UserRegister
 from apps.common.security import get_password_hash, verify_password
 from libs.tools import random_str
@@ -42,7 +42,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         :return: 用户对象
         """
         salt = random_str(12)
-        user_password = "test123" + salt
+        user_password = user_data.user_password + salt
         db_obj = User(
             user_name=user_data.user_name.strip(''),
             user_email=user_data.user_email,
@@ -141,4 +141,19 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         return user.is_active
 
 
+class CRUDRole(CRUDBase[Role, UserCreate, UserUpdate]):
+    pass
+
+
+class CRUDPermission(CRUDBase[Permission, UserCreate, UserUpdate]):
+    pass
+
+
+class CRUDMenu(CRUDBase[Menu, UserCreate, UserUpdate]):
+    pass
+
+
 users_db = CRUDUser(User)
+role_db = CRUDRole(Role)
+menu_db = CRUDMenu(Menu)
+permission_db = CRUDPermission(Permission)

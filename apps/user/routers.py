@@ -8,11 +8,13 @@
 @Desc    :   None
 '''
 
-
 from fastapi import APIRouter
-from .views import user_router, user_login_router
+from .views import user_router, role_router, menu_router, permission_router
 from .login import login_router
 
-user_routers = APIRouter(tags=['users'])
-user_routers.include_router(user_router)
+user_routers = APIRouter()
 user_routers.include_router(login_router)
+user_routers.include_router(user_router)
+user_routers.include_router(role_router)
+user_routers.include_router(menu_router)
+user_routers.include_router(permission_router)

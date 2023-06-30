@@ -1,0 +1,356 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+'''
+@File    :   routes.py
+@Time    :   2023/06/09 15:20:00
+@Author  :   lian
+@Version :   1.0
+@Desc    :   None
+'''
+import time
+import base64
+import threading
+from rich import print
+import asyncio
+from fastapi import FastAPI, BackgroundTasks
+from fastapi.encoders import jsonable_encoder
+from fastapi import APIRouter, Depends, HTTPException
+from db.database import get_db
+from libs.tools import random_str, run_in_background
+from libs.response import respon_200, respon_2000
+from libs.exception import ExceptionStatus
+from .crud import instance_db, image_db, net_db, volume_db, host_db, resource_db, flavor_db
+from .schemas import PageList, DataInfo, DataDelete, OpenstackHostCreate, OpenstackFlavorCreate, OpenstackInstanceCreate, OpenstackResourcesCreate, OpenstackImageCreate, \
+    OpenstackInstanceUpdate, \
+    OpenstackNetUpdate, OpenstackNetCreate, OpenstackHostUpdate, OpenstackImageUpdate, OpenstackFlavorUpdate, OpenstackVolumeUpdate, OpenstackVolumeCreate, \
+    OpenstackResourcesUpdate, VolumeAttachment, VolumeActive
+from .openstakapis import OpenstackApis, get_openstacksdk
+from .opentasks import wait_instance, wait_image_import, wait_volume_create, wait_volume_attachment, wait_volume_status
+
+# from . import opensdk
+
+opensdk = get_openstacksdk()
+background_tasks = BackgroundTasks()
+instance_router = APIRouter(tags=['instance'])
+image_router = APIRouter(tags=['images'])
+net_router = APIRouter(tags=['net'])
+volume_router = APIRouter(tags=['volume'])
+host_router = APIRouter(tags=['host'])
+flavor_router = APIRouter(tags=['flavor'])
+resource_router = APIRouter(tags=['resource'])
+
+username = 'admin'
+password = 'nimda@2021'
+user_domain_name = 'Default'
+project_name = 'admin'
+project_domain_name = 'Default'
+auth_url = 'http://172.26.5.220:35357/v3'
+
+
+@instance_router.post("/instance/list", summary="云主机列表")
+async def instance_list(request_data: PageList, db=Depends(get_db)):
+    data = instance_db.get_list(db=db)
+    return respon_200(data=data)
+
+
+@instance_router.post("/instance/add", summary="云主机添加")
+async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)):
+    vms = OpenstackApis(auth_url, project_name, username, password, user_domain_name, project_domain_name)
+    str_pwd = random_str(12)
+    user_data = "#cloud-config\npassword: {0}\nchpasswd: {{ expire: False }}\n".format(str_pwd)
+    b64_user_data = base64.b64encode(user_data.encode('utf-8')).decode('utf-8')
+    vm_query = {
+        "name": request_data.name,
+        "image_id": request_data.image_id,
+        "networks": jsonable_encoder(request_data.networks_ids),
+        "flavor_id": request_data.flavor_id,
+        "user_data": b64_user_data,
+    }
+    instance = vms.create_instance(**vm_query)
+    del request_data.flavor
+    request_data.admin_password = str_pwd
+    request_data.status = 'BUILD'
+    request_data.instance_uuid = instance.id
+    request_data.create_time = int(time.time())
+    request_data.update_time = int(time.time())
+    request_data.networks_ids = ','.join([net_id.uuid for net_id in request_data.networks_ids])
+    data = instance_db.create_one(db=db, obj_in=request_data)
+    background_thread = threading.Thread(target=wait_instance, args=(vms.conn, instance, db, data))
+    background_thread.start()
+    return respon_200(data=data)
+
+
+@instance_router.post("/instance/delete", summary="云主机删除")
+async def instance_delete(request_data: DataDelete, db=Depends(get_db)):
+    data = instance_db.remove(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@instance_router.post("/instance/info", summary="云主机详情")
+async def instance_inf(request_data: DataInfo, db=Depends(get_db)):
+    data = instance_db.get(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@instance_router.post("/instance/update", summary="云主机更新")
+async def instance_update(request_data: OpenstackInstanceUpdate, db=Depends(get_db)):
+    data = instance_db.create(db=db, user_data=request_data)
+    return respon_200(data=data)
+
+
+# image_router
+@image_router.post("/image/list", summary="镜像列表")
+async def image_list(request_data: PageList, db=Depends(get_db)):
+    data = image_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    return respon_200(data=data)
+
+
+@image_router.post("/image/add", summary="镜像添加")
+async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db)):
+    image_params = {
+        "name": request_data.name,
+        "container_format": request_data.container_format,
+        "disk_format": request_data.disk_format,
+        "visibility": request_data.visibility,
+        "hw_disk_bus": request_data.hw_disk_bus,
+        "hw_qemu_guest_agent": request_data.hw_qemu_guest_agent,
+        "hw_scsi_model": request_data.hw_scsi_model,
+        "allow_duplicates": True
+    }
+    if request_data.url:
+        image = opensdk.create_image(url=request_data.url, **image_params)
+        opensdk.conn.image.import_image(
+            image,
+            method='web-download',
+            uri=request_data.url,
+        )
+    else:
+        image = opensdk.create_image(data='', **image_params)
+
+    request_data.create_time = int(time.time())
+    request_data.update_time = int(time.time())
+    db_obj = image_db.create_one(db=db, obj_in=request_data)
+    background_thread = run_in_background(wait_image_import, args=(opensdk, image, db, db_obj,))
+    return respon_200(data=db_obj)
+
+
+@image_router.post("/image/delete", summary="镜像删除")
+async def image_delete(request_data: DataDelete, db=Depends(get_db)):
+    data = image_db.remove(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@image_router.post("/image/info", summary="镜像详情")
+async def image_inf(request_data: DataInfo, db=Depends(get_db)):
+    data = image_db.get_info(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@image_router.post("/image/update", summary="镜像更新")
+async def image_update(request_data: OpenstackImageUpdate, db=Depends(get_db)):
+    data = image_db.update(db=db, user_data=request_data)
+    return respon_200(data=data)
+
+
+# net_router
+@net_router.post("/net/list", summary="网络列表")
+async def net_list(request_data: PageList, db=Depends(get_db)):
+    data = net_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    return respon_200(data=data)
+
+
+@net_router.post("/net/add", summary="网络添加")
+async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db)):
+    network = opensdk.conn.network.create_network(name='my_network')
+    data = net_db.create_one(db=db, obj_in=request_data)
+    return respon_200(data=data)
+
+
+@net_router.post("/net/delete", summary="网络删除")
+async def net_delete(request_data: DataDelete, db=Depends(get_db)):
+    data = net_db.remove(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@net_router.post("/net/info", summary="网络详情")
+async def net_inf(request_data: DataInfo, db=Depends(get_db)):
+    data = net_db.get_info(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@net_router.post("/net/update", summary="网络更新")
+async def net_update(request_data: OpenstackNetUpdate, db=Depends(get_db)):
+    data = net_db.update(db=db, user_data=request_data)
+    return respon_200(data=data)
+
+
+# volume_router
+@volume_router.post("/volume/list", summary="卷列表")
+async def volume_list(request_data: PageList, db=Depends(get_db)):
+    opensdk.cinder_activate()
+    data = volume_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    return respon_200(data=data)
+
+
+@volume_router.post("/volume/add", summary="卷添加")
+async def volume_add(request_data: OpenstackVolumeCreate, db=Depends(get_db)):
+    vol = {
+        "name": request_data.volume_name,
+        "size": request_data.size,
+        "volume_type": request_data.volume_type
+
+    }
+    volume = opensdk.conn.block_storage.create_volume(**vol)
+    request_data.volume_uuid = volume.id
+    request_data.create_time = int(time.time())
+    request_data.update_time = int(time.time())
+    db_obj = volume_db.create_one(db=db, obj_in=request_data)
+    background_thread = run_in_background(wait_volume_create, args=(opensdk, volume, db, db_obj,))
+    return respon_200(data=db_obj)
+
+
+@volume_router.post("/volume/attachment", summary="卷挂载")
+async def volume_add(request_data: VolumeAttachment, db=Depends(get_db)):
+    db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": request_data.volume_uuid})
+    attachment = opensdk.conn.compute.create_volume_attachment(request_data.instance_uuid, request_data.volume_uuid, device=request_data.device_name)
+    db_obj = volume_db.update_one(db=db, obj_in=request_data, db_obj=db_vol)
+    background_thread = run_in_background(wait_volume_attachment, args=(opensdk, attachment, db, db_obj,))
+    return respon_200(data=db_obj)
+
+
+@volume_router.post("/volume/active", summary="卷操作(分离,扩容,快照)")
+async def volume_add(request_data: VolumeActive, db=Depends(get_db)):
+    volume_uuid = request_data.volume_uuid
+    db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": volume_uuid})
+    if request_data.type == 1:
+        # 分离
+        opensdk.conn.compute.delete_volume_attachment(
+            volume=request_data.volume_uuid,
+            server=db_vol.instance_uuid
+        )
+        db_obj = volume_db.update_one(db=db, obj_in={'status': 'available'}, db_obj=db_vol)
+        run_in_background(wait_volume_status, args=(opensdk, request_data.volume_uuid, db, db_obj, 'available'))
+    elif request_data.type == 2:
+        # 扩容
+        params = {
+            "os-extend": {
+                "new_size": request_data.resize
+            }
+        }
+        ret = opensdk.cinder_activate(params=params, uuid=volume_uuid)
+        run_in_background(wait_volume_status, args=(opensdk, volume_uuid, db, db_vol, 'available'))
+    elif request_data.type == 3:
+        snapshot = opensdk.conn.block_store.create_snapshot(volume_id=volume_uuid, name=request_data.snapshot_name)
+        pass
+    return respon_200(data=db_vol)
+
+
+@volume_router.post("/volume/delete", summary="卷删除")
+async def volume_delete(request_data: DataDelete, db=Depends(get_db)):
+    data = volume_db.remove(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@volume_router.post("/volume/info", summary="卷详情")
+async def permission_inf(request_data: DataInfo, db=Depends(get_db)):
+    data = volume_db.get_info(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@volume_router.post("/volume/update", summary="卷更新")
+async def volume_update(request_data: OpenstackVolumeUpdate, db=Depends(get_db)):
+    data = volume_db.update(db=db, user_data=request_data)
+    return respon_200(data=data)
+
+
+# host_router
+@host_router.post("/host/list", summary="主机列表")
+async def host_list(request_data: PageList, db=Depends(get_db)):
+    data = host_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    return respon_200(data=data)
+
+
+@host_router.post("/host/add", summary="主机添加")
+async def host_add(request_data: OpenstackHostCreate, db=Depends(get_db)):
+    data = host_db.create_one(db=db, obj_in=request_data)
+    return respon_200(data=data)
+
+
+@host_router.post("/host/delete", summary="主机删除")
+async def host_delete(request_data: DataDelete, db=Depends(get_db)):
+    data = host_db.remove(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@host_router.post("/host/info", summary="主机详情")
+async def host_inf(request_data: DataInfo, db=Depends(get_db)):
+    data = host_db.get_info(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@host_router.post("/host/update", summary="主机更新")
+async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db)):
+    data = host_db.update(db=db, user_data=request_data)
+    return respon_200(data=data)
+
+
+# flavor_router
+@flavor_router.post("/flavor/list", summary="类型列表")
+async def flavor_list(request_data: PageList, db=Depends(get_db)):
+    data = flavor_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    return respon_200(data=data)
+
+
+@flavor_router.post("/flavor/add", summary="类型添加")
+async def flavor_add(request_data: OpenstackFlavorCreate, db=Depends(get_db)):
+    data = flavor_db.create_one(db=db, obj_in=request_data)
+    return respon_200(data=data)
+
+
+@flavor_router.post("/flavor/delete", summary="类型删除")
+async def flavor_delete(request_data: DataDelete, db=Depends(get_db)):
+    data = flavor_db.remove(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@flavor_router.post("/flavor/info", summary="类型详情")
+async def flavor_info(request_data: DataInfo, db=Depends(get_db)):
+    data = flavor_db.get_info(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@flavor_router.post("/flavor/update", summary="权限更新")
+async def flavor_update(request_data: OpenstackFlavorUpdate, db=Depends(get_db)):
+    data = flavor_db.update(db=db, user_data=request_data)
+    return respon_200(data=data)
+
+
+# resource_router
+@resource_router.post("/resource/list", summary="资源列表")
+async def resource_list(request_data: PageList, db=Depends(get_db)):
+    data = resource_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    return respon_200(data=data)
+
+
+@resource_router.post("/resource/add", summary="资源添加")
+async def resource_add(request_data: OpenstackResourcesCreate, db=Depends(get_db)):
+    data = resource_db.create_one(db=db, obj_in=request_data)
+    return respon_200(data=data)
+
+
+@resource_router.post("/resource/delete", summary="资源删除")
+async def resource_delete(request_data: OpenstackResourcesUpdate, db=Depends(get_db)):
+    data = resource_db.remove(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@resource_router.post("/resource/info", summary="资源详情")
+async def resource_info(request_data: DataInfo, db=Depends(get_db)):
+    data = resource_db.get_info(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@resource_router.post("/resource/update", summary="资源更新")
+async def resource_update(request_data: OpenstackResourcesUpdate, db=Depends(get_db)):
+    data = resource_db.update(db=db, user_data=request_data)
+    return respon_200(data=data)

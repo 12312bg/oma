@@ -8,13 +8,15 @@ from register.app import test, zabbix, user
 from apps.test.routers import test_routers
 from apps.zabbix.routers import zabbix_router
 from apps.user.routers import user_routers
+from apps.openstack.routers import openstack_routers
 
 
 def register_router(app: FastAPI):
     """ 注册路由 """
 
     user.include_router(user_routers, prefix='/api/v1')
+    user.include_router(openstack_routers, prefix='/api/v1')
     test.include_router(test_routers, prefix='/api/v1')
     zabbix.include_router(zabbix_router, prefix='/api/v1')
 
-    app.include_router(user.router, prefix="/api/v1")
+    # app.include_router(user.router, prefix="/api/v1")

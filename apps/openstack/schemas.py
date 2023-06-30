@@ -1,0 +1,227 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+'''
+@File    :   schemas.py
+@Time    :   2023/06/09 11:19:10
+@Author  :   lian
+@Version :   1.0
+@Desc    :   None
+'''
+import time
+from typing import Optional, List
+from pydantic import BaseModel, Field, Required
+
+
+class PageList(BaseModel):
+    page: int = 1
+    size: int = 10
+
+
+class DataDelete(BaseModel):
+    id: Optional[int] = None
+
+
+class DataInfo(BaseModel):
+    id: Optional[int] = None
+
+
+class NetDict(BaseModel):
+    uuid: Optional[str]
+
+
+class FlavorDict(BaseModel):
+    vcpu: Optional[int]
+    mem: Optional[int]
+    os_disk: Optional[int]
+
+
+class OpenstackInstanceCreate(BaseModel):
+    user_id: Optional[int] = Field(..., description="用户ID")
+    name: Optional[str] = Field(..., description="实例名称")
+    image_id: Optional[str] = Field(..., description="镜像ID")
+    instance_uuid: Optional[str] = Field(None, description="云主机uuid")
+    admin_password: Optional[str] = Field(None, description="云主机root密码")
+    networks_ids: List[NetDict] = Field(..., description="网络")
+    flavor_id: Optional[str] = Field(None, description="类型ID")
+    status: Optional[int] = Field(None, description="状态")
+    create_time: Optional[int] = Field(None, description="创建时间")
+    update_time: Optional[int] = Field(None, description="更新时间")
+    flavor: FlavorDict = Field(None, description="类型")
+    remark: Optional[str] = Field(None, description="备注")
+
+
+class OpenstackInstanceUpdate(BaseModel):
+    id: Optional[int] = Field(..., description="ID")
+    user_id: Optional[int] = Field(..., description="用户ID")
+    instance_uuid: Optional[str] = Field(..., description="云主机uuid")
+    create_time: Optional[int] = Field(..., description="创建时间")
+    update_time: Optional[str] = Field(..., description="更新时间")
+    remark: Optional[str] = Field(None, description="备注")
+
+
+class OpenstackImageCreate(BaseModel):
+    user_id: Optional[int] = Field(None, description="用户ID")
+    name: Optional[str] = Field(..., description="镜像名称")
+    disk_format: Optional[str] = Field('qcow2', description="格式")
+    container_format: Optional[str] = Field('bare', description="格式")
+    visibility: Optional[str] = Field("public", description="可见性")
+    url: Optional[str] = Field("", description="url")
+    os_distro: Optional[str] = Field("", description="系统")
+    os_version: Optional[str] = Field("", description="版本")
+    hw_disk_bus: Optional[str] = Field("scsi", description="总线")
+    hw_scsi_model: Optional[str] = Field("virtio-scsi", description="模式")
+    hw_qemu_guest_agent: Optional[str] = Field("yes", description="代理")
+    create_time: Optional[int] = Field(None, description="创建时间")
+    update_time: Optional[str] = Field(None, description="更新时间")
+    remark: Optional[str] = Field(None, description="备注")
+
+
+class OpenstackImageUpdate(BaseModel):
+    id: Optional[int] = Field(..., description="ID")
+    user_id: Optional[int] = Field(..., description="用户ID")
+    image_uuid: Optional[str] = Field(..., description="云主机uuid")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    update_time: Optional[str] = Field(int(time.time()), description="更新时间")
+    remark: Optional[str] = Field(..., description="备注")
+
+
+class OpenstackNetCreate(BaseModel):
+    name: Optional[str] = Field(..., description="名称")
+    is_admin_state_up: Optional[int] = Field(1, description="是否启用")
+    is_shared: Optional[int] = Field(1, description="是否共享")
+    mtu: Optional[int] = Field(1500, description="mtu")
+    provider_network_type: Optional[str] = Field(..., description="类型")
+    provider_physical_network: Optional[str] = Field(None, description="物理网卡")
+    status: Optional[str] = Field(None, description="状态")
+    user_id: Optional[int] = Field(..., description="用户ID")
+    net_uuid: Optional[str] = Field(None, description="网络uuid")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    update_time: Optional[int] = Field(int(time.time()), description="更新时间")
+    remark: Optional[str] = Field(..., description="备注")
+
+
+class OpenstackNetUpdate(BaseModel):
+    id: Optional[int] = Field(..., description="ID")
+    user_id: Optional[int] = Field(..., description="用户ID")
+    net_uuid: Optional[str] = Field(..., description="网络uuid")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    update_time: Optional[str] = Field(int(time.time()), description="更新时间")
+    remark: Optional[str] = Field(..., description="备注")
+
+
+class OpenstackSubNetCreate(BaseModel):
+    user_id: Optional[int] = Field(..., description="用户ID")
+    name: Optional[str] = Field(..., description="名称")
+    network_id: Optional[str] = Field(..., description="网络id")
+    dns_nameservers: Optional[str] = Field(None, description="Dns")
+    gateway_ip: Optional[str] = Field(None, description="网关")
+    ip_version: Optional[int] = Field(None, description="ip版本")
+    allocation_pools: Optional[str] = Field(None, description="dhcp池")
+    cidr: Optional[str] = Field(..., description="网段")
+    is_dhcp_enabled: Optional[int] = Field(False, description="是否开启dhcp")
+    status: Optional[str] = Field(None, description="状态")
+    subnet_uuid: Optional[str] = Field(..., description="网络uuid")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    update_time: Optional[str] = Field(int(time.time()), description="更新时间")
+    remark: Optional[str] = Field(..., description="备注")
+
+
+class OpenstackSubNetUpdate(BaseModel):
+    id: Optional[int] = Field(..., description="ID")
+    user_id: Optional[int] = Field(..., description="用户ID")
+    subnet_uuid: Optional[str] = Field(..., description="网络uuid")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    update_time: Optional[str] = Field(int(time.time()), description="更新时间")
+    remark: Optional[str] = Field(..., description="备注")
+
+
+class OpenstackVolumeCreate(BaseModel):
+    user_id: Optional[int] = Field(..., description="用户ID")
+    volume_name: Optional[str] = Field(None, description="卷名称")
+    volume_uuid: Optional[str] = Field(None, description="卷uuid")
+    volume_type: Optional[str] = Field(None, description="卷类型")
+    snapshot_id: Optional[str] = Field(None, description="卷快照")
+    host: Optional[str] = Field(None, description="卷主机")
+    image_id: Optional[str] = Field(None, description="卷镜像id")
+    device_name: Optional[str] = Field(None, description="卷盘符")
+    size: Optional[int] = Field(None, description="卷大小")
+    status: Optional[str] = Field('creating', description="状态")
+    create_time: Optional[int] = Field(None, description="创建时间")
+    update_time: Optional[int] = Field(None, description="更新时间")
+    remark: Optional[str] = Field(None, description="备注")
+
+
+class VolumeAttachment(BaseModel):
+    instance_uuid: Optional[str] = Field(..., description="实例uuid")
+    volume_uuid: Optional[str] = Field(..., description="卷uuid")
+    device_name: Optional[str] = Field('/dev/sdb', description="盘符")
+
+
+class VolumeActive(BaseModel):
+    volume_uuid: Optional[str] = Field(..., description="卷uuid")
+    # instance_uuid: Optional[str] = Field(None, description="实例uuid")
+    resize: Optional[int] = Field(None, description="扩容大小")
+    snapshot_name: Optional[str] = Field(None, description="快照name")
+    type: Optional[int] = Field(..., description="类型")
+
+
+class OpenstackVolumeUpdate(BaseModel):
+    id: Optional[int] = Field(..., description="ID")
+    user_id: Optional[int] = Field(..., description="用户ID")
+    volume_uuid: Optional[str] = Field(..., description="卷uuid")
+    create_time: Optional[int] = Field(..., description="创建时间")
+    update_time: Optional[str] = Field(..., description="更新时间")
+    remark: Optional[str] = Field(..., description="备注")
+
+
+class OpenstackHostCreate(BaseModel):
+    user_id: Optional[int] = Field(..., description="用户ID")
+    host_uuid: Optional[str] = Field(..., description="卷uuid")
+    create_time: Optional[int] = Field(..., description="创建时间")
+    update_time: Optional[str] = Field(..., description="更新时间")
+    remark: Optional[str] = Field(..., description="备注")
+
+
+class OpenstackFlavorCreate(BaseModel):
+    user_id: Optional[int] = Field(..., description="用户ID")
+    flavor_uuid: Optional[str] = Field(..., description="卷uuid")
+    create_time: Optional[int] = Field(..., description="创建时间")
+    update_time: Optional[str] = Field(..., description="更新时间")
+    remark: Optional[str] = Field(..., description="备注")
+
+
+class OpenstackFlavorUpdate(BaseModel):
+    id: Optional[int] = Field(..., description="ID")
+    user_id: Optional[int] = Field(..., description="用户ID")
+    flavor_uuid: Optional[str] = Field(..., description="卷uuid")
+    create_time: Optional[int] = Field(..., description="创建时间")
+    update_time: Optional[str] = Field(..., description="更新时间")
+    remark: Optional[str] = Field(..., description="备注")
+
+
+class OpenstackHostUpdate(BaseModel):
+    id: Optional[int] = Field(..., description="ID")
+    user_id: Optional[int] = Field(..., description="用户ID")
+    host_uuid: Optional[str] = Field(..., description="卷uuid")
+    create_time: Optional[int] = Field(..., description="创建时间")
+    update_time: Optional[str] = Field(..., description="更新时间")
+    remark: Optional[str] = Field(..., description="备注")
+
+
+class OpenstackResourcesCreate(BaseModel):
+    user_id: Optional[int] = Field(..., description="用户ID")
+    cpu: Optional[int] = Field(100, description="cpu")
+    mem: Optional[int] = Field(10240, description="mem")
+    volume: Optional[int] = Field(100, description="卷")
+    net_number: Optional[int] = Field(2, description="网络")
+    create_time: Optional[int] = Field(None, description="创建时间")
+    update_time: Optional[int] = Field(None, description="更新时间")
+    remark: Optional[str] = Field(None, description="备注")
+
+
+class OpenstackResourcesUpdate(BaseModel):
+    id: Optional[int] = Field(..., description="ID")
+    user_id: Optional[int] = Field(..., description="用户ID")
+    create_time: Optional[int] = Field(..., description="创建时间")
+    update_time: Optional[int] = Field(..., description="更新时间")
+    remark: Optional[str] = Field(..., description="备注")
