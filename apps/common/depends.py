@@ -2,20 +2,24 @@
 # _*_ coding: utf-8 _*_
 # @desc : 依赖项
 from jose import jwt
+from typing import Annotated
+from redis_om import NotFoundError
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 from fastapi.encoders import jsonable_encoder
-
+from starlette.requests import Request
 from apps.user.crud import users_db
 from apps.user.models import User
+from apps.user.schemas import UserInfo
 from apps.common.schemas import TokenPayload
 from apps.common.security import ALGORITHM
 from db.database import get_db
 from core import settings
 
 reusable_oauth2 = OAuth2PasswordBearer(tokenUrl=f"{settings.API_STR}/login/access-token")
+db = Annotated[Session, Depends(get_db)]
 
 
 # 得到当前用户
@@ -28,6 +32,7 @@ def get_auth_user(db: Session = Depends(get_db), token: str = Depends(reusable_o
     user = users_db.get(db, id=token_data.user_id)
     if not user:
         raise HTTPException(status_code=4040, detail="User not found")
+
     return user
 
 
@@ -46,8 +51,60 @@ def get_active_user(current_user: User = Depends(get_auth_user)) -> User:
     return current_user
 
 
+UserActive = Annotated[User, Depends(get_active_user)]
+
+
 def get_current_active_superuser(current_user: User = Depends(get_auth_user)) -> User:
     """得到当前超级用户"""
     if not users_db.is_superuser(current_user):
         raise HTTPException(status_code=4001, detail="这个用户没有足够的权限！！！")
     return current_user
+
+
+def check_cookie(request: Request, db: db):
+    """ 校验cookie -- 认证"""
+    print(request.get('path'))
+    if request.get("path") in settings.COOKIE_NOT_CHECK:  # 不校验Cookie
+        return
+
+    session = request.cookies.get(settings.COOKIE_KEY)
+    print('session', request.cookies)
+    try:
+        _user = ''
+        # _user = User.get(session)
+        # user_obj = user_crud.get(db, _user.id)  # noqa
+        # assert user_obj, "用户不存在"  # 判断 user_obj 是否存在
+
+        # old_user = UserInfo(**_user.dict())  # 旧用户信息
+        # new_user = UserInfo.from_orm(user_obj)  # 新用户信息
+        # assert old_user.version == new_user.version, "用户权限变更"  # 判断用户权限是否变更
+
+        # assert old_user.dict() == new_user.dict(), "用户信息变更"  # 判断用户信息是否变更
+
+        return _user
+    except NotFoundError:
+        raise ''
+    except AssertionError as e:
+        raise ''
+
+
+CheckCookie = Annotated[User, Depends(check_cookie)]
+
+
+def check_permission(code: list[str] | None = None):
+    """ 校验权限code -- 鉴权"""
+
+    def wrapper(request: Request, db: db, current_user: UserActive):
+        # print(jsonable_encoder(current_user))
+        if not code:
+            # pass
+            # resource = resource_crud.get_resource_by_url(db, request.get("path").replace(settings.API_PREFIX, ""))
+            # if resource and resource.permission_code not in _user.permission_codes:  # 查不到资源, 表示不需要权限
+            raise ''
+        else:
+            pass
+            # if not set(code).issubset(set(_user.permission_codes)):  # 判断一个列表中是否包含另一个列表中的元素
+            # raise ''
+        # return current_user
+
+    return wrapper

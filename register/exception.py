@@ -8,8 +8,8 @@ from sqlalchemy.orm.exc import UnmappedInstanceError
 from starlette.requests import Request
 from starlette.exceptions import HTTPException as coustException
 
-from libs.loggers import logger
-from libs.response import respon_400, respon_exce, respon_200
+from utils.loggers import logger
+from utils.response import respon_400, respon_exce, respon_200
 
 
 def register_exception(app: FastAPI):

@@ -66,6 +66,7 @@ class RoleCreate(BaseModel):
     sort: Optional[int] = Field(..., description="显示顺序")
     create_time: Optional[int] = Field(..., description="创建时间")
     remark: Optional[str] = Field(..., description="备注")
+    role_menus: Optional[list] = []
 
 
 class RoleUpdate(BaseModel):
@@ -130,3 +131,17 @@ class MenuDel(BaseModel):
 
 class MenuInfo(BaseModel):
     id: Optional[int] = Field(..., description="ID")
+
+
+class PermissionCreate(BaseModel):
+    name: Optional[str] = Field(None, description="名称")
+    method: Optional[str] = Field(None, description="方法")
+    api_url: Optional[str] = Field(None, description="api_url")
+    web_url: Optional[str] = Field(None, description="weburl")
+    identification: Optional[str] = Field(..., description="权限标识")
+    visible: Optional[int] = Field(None, description="是否可见")
+    menu_id: Optional[int] = Field(None, description="菜单")
+    sort: Optional[int] = Field(None, description="排序")
+    status: Optional[int] = Field(None, description="状态")
+    create_time: Optional[int] = Field(None, description="创建时间")
+    remark: Optional[str] = Field(None, description="备注")

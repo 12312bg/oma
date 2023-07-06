@@ -16,9 +16,9 @@ from fastapi import FastAPI, BackgroundTasks
 from fastapi.encoders import jsonable_encoder
 from fastapi import APIRouter, Depends, HTTPException
 from db.database import get_db
-from libs.tools import random_str, run_in_background
-from libs.response import respon_200, respon_2000
-from libs.exception import ExceptionStatus
+from utils.tools import random_str, run_in_background
+from utils.response import respon_200, respon_2000
+from utils.exception import ExceptionStatus
 from .crud import instance_db, image_db, net_db, volume_db, host_db, resource_db, flavor_db
 from .schemas import PageList, DataInfo, DataDelete, OpenstackHostCreate, OpenstackFlavorCreate, OpenstackInstanceCreate, OpenstackResourcesCreate, OpenstackImageCreate, \
     OpenstackInstanceUpdate, \
@@ -26,6 +26,9 @@ from .schemas import PageList, DataInfo, DataDelete, OpenstackHostCreate, Openst
     OpenstackResourcesUpdate, VolumeAttachment, VolumeActive
 from .openstakapis import OpenstackApis, get_openstacksdk
 from .opentasks import wait_instance, wait_image_import, wait_volume_create, wait_volume_attachment, wait_volume_status
+from apps.common.depends import check_permission
+from utils.custom_log import my_logger
+from utils.loggers import logger
 
 # from . import opensdk
 
@@ -47,7 +50,7 @@ project_domain_name = 'Default'
 auth_url = 'http://172.26.5.220:35357/v3'
 
 
-@instance_router.post("/instance/list", summary="云主机列表")
+@instance_router.post("/instance/list", dependencies=[Depends(check_permission(["vms:instance:list"]))], summary="云主机列表")
 async def instance_list(request_data: PageList, db=Depends(get_db)):
     data = instance_db.get_list(db=db)
     return respon_200(data=data)

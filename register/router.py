@@ -19,4 +19,5 @@ def register_router(app: FastAPI):
     test.include_router(test_routers, prefix='/api/v1')
     zabbix.include_router(zabbix_router, prefix='/api/v1')
 
-    # app.include_router(user.router, prefix="/api/v1")
+    app.include_router(user_routers, prefix="/api/v1")
+    app.include_router(openstack_routers, prefix="/api/v1")

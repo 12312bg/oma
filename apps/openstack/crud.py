@@ -7,7 +7,7 @@ from sqlalchemy import or_
 import time
 import os
 from fastapi import HTTPException
-from libs.exception import ExceptionStatus
+from utils.exception import ExceptionStatus
 import random
 
 from db.base import CRUDBase
@@ -16,7 +16,7 @@ from .schemas import OpenstackHostCreate, OpenstackFlavorCreate, OpenstackInstan
     OpenstackNetUpdate, OpenstackNetCreate, OpenstackHostUpdate, OpenstackImageUpdate, OpenstackFlavorUpdate, OpenstackVolumeUpdate, OpenstackVolumeCreate, \
     OpenstackResourcesUpdate
 from apps.common.security import get_password_hash, verify_password
-from libs.tools import random_str
+from utils.tools import random_str
 from db.database import Base
 from core.config import settings
 from fastapi.encoders import jsonable_encoder

@@ -6,3 +6,26 @@
 @version:  1.0
 @Desc   :  None
 """
+from typing import Any, Dict, Union, Optional, TypeVar
+from sqlalchemy.orm import Session
+from sqlalchemy import or_
+import time
+import os
+from fastapi import HTTPException
+from utils.exception import ExceptionStatus
+import random
+
+from db.base import CRUDBase
+from .models import SysLogs, SysSeting, SysGlobal
+from .schemas import SysLogsCreate, SysLogsUpdate
+
+
+class CRUDSysLogs(CRUDBase[SysLogs, SysLogsCreate, SysLogsUpdate]):
+    pass
+
+
+class CRUDSysLogs(CRUDBase[SysLogs, SysLogsCreate, SysLogsUpdate]):
+    pass
+
+
+syslog_db = CRUDSysLogs(SysLogsCreate)

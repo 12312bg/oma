@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from libs.response import respon_200, respon_2000
+from utils.response import respon_200, respon_2000
 
 test_router = APIRouter(tags=['test'])
 

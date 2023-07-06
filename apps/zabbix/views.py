@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from libs.response import respon_200, respon_2000
+from utils.response import respon_200, respon_2000
 from .lib import ZabbixData
 from core.config import settings
 zabbix_router = APIRouter(tags=['zabbix'])

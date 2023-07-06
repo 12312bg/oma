@@ -2,38 +2,55 @@
 # _*_ coding: utf-8 _*_
 # @desc : user table
 import time
-from sqlalchemy import Boolean, Column, Integer, String, DateTime, text, Table, ForeignKey
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import relationship, backref
+from sqlalchemy import Boolean, Column, Integer, String, Table, ForeignKey, SmallInteger, Text
+from sqlalchemy.orm import relationship, backref, DeclarativeBase, mapped_column, Mapped
+from db.database import Base
 
-Base = declarative_base()
+users_roles_table = Table(
+    "rbac_users_roles", Base.metadata,
+    Column('id', Integer, primary_key=True, index=True),
+    Column("user_id", Integer, ForeignKey("rbac_users.id"), comment="用户ID"),
+    Column("role_id", Integer, ForeignKey("rbac_roles.id"), comment="角色ID"),
+)
+roles_menus_table = Table(
+    "rbac_roles_menus", Base.metadata,
+    Column('id', Integer, primary_key=True, index=True),
+    Column("menu_id", Integer, ForeignKey("rbac_menu.id"), comment="菜单ID"),
+    Column("role_id", Integer, ForeignKey("rbac_roles.id"), comment="角色ID")
+)
+menus_premission_table = Table(
+    "rbac_menus_permissions", Base.metadata,
+    Column('id', Integer, primary_key=True, index=True),
+    Column("menus_id", Integer, ForeignKey("rbac_menu.id"), comment="菜单ID"),
+    Column("permission_id", Integer, ForeignKey("rbac_permission.id"), comment="权限ID"),
+)
 
-user_role_table = Table(
-    "sys_user_role", Base.metadata,
-    Column('id', Integer, primary_key=True, index=True),
-    Column("user_id", Integer, ForeignKey("sys_users.id"), comment="用户ID"),
-    Column("role_id", Integer, ForeignKey("sys_roles.id"), comment="角色ID"),
-)
-user_menu_table = Table(
-    "sys_user_menu", Base.metadata,
-    Column('id', Integer, primary_key=True, index=True),
-    Column("user_id", Integer, ForeignKey("sys_users.id"), comment="用户ID"),
-    Column("menu_id", Integer, ForeignKey("sys_menu.id"), comment="菜单ID"),
-)
 
-role_premission_table = Table(
-    "sys_role_permisson", Base.metadata,
-    Column('id', Integer, primary_key=True, index=True),
-    Column("permission_id", Integer, ForeignKey("sys_permission.id"), comment="权限ID"),
-    Column("role_id", Integer, ForeignKey("sys_roles.id"), comment="角色ID")
-)
+class Permission(Base):
+    """
+    权限
+    """
+    __tablename__ = "rbac_permission"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(32), comment='权限名')
+    method = Column(String(32), comment='方法')
+    api_url = Column(String(32), comment='api_url地址')
+    web_url = Column(String(32), comment='web_url地址')
+    identification = Column(String(32), unique=True, comment='权限标识')
+    visible = Column(Integer, comment='是否显示')
+    menu_id = Column(Integer, comment='菜单ID')
+    sort = Column(Integer, comment='显示顺序')
+    status = Column(Integer, comment='状态')
+    create_time = Column(Integer, comment='创建时间')
+    remark = Column(String(320), comment='备注')
+    # permission_menus = relationship('Menu', secondary=menus_premission_table, backref='menu_permissions')
 
 
 class Menu(Base):
     """
     菜单
     """
-    __tablename__ = "sys_menu"
+    __tablename__ = "rbac_menu"
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(32), comment='菜单名')
     icon = Column(String(32), comment='图标')
@@ -50,33 +67,15 @@ class Menu(Base):
     pid = Column(String(32), comment='父菜单')
     create_time = Column(Integer, comment='创建时间')
     remark = Column(String(320), comment='备注')
-
-
-class Permission(Base):
-    """
-    权限
-    """
-    __tablename__ = "sys_permission"
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(32), comment='权限名')
-    method = Column(String(32), comment='方法')
-    api_url = Column(String(32), comment='api_url地址')
-    web_url = Column(String(32), comment='web_url地址')
-    identification = Column(String(32), comment='权限标识')
-    visible = Column(Integer, comment='是否显示')
-    menu_id = Column(Integer, comment='菜单ID')
-    sort = Column(Integer, comment='显示顺序')
-    status = Column(Integer, comment='状态')
-    create_time = Column(Integer, comment='创建时间')
-    remark = Column(String(320), comment='备注')
-    permission_roles = relationship('Role', secondary=role_premission_table, back_populates='role_permissions')
+    menu_permissions = relationship('Permission', secondary=menus_premission_table, backref='permission_menus', lazy='joined')
+    # menu_roles = relationship('Role', secondary=roles_menus_table, back_populates='role_menus')
 
 
 class Role(Base):
     """
     角色
     """
-    __tablename__ = "sys_roles"
+    __tablename__ = "rbac_roles"
     Column(String(32), comment='显示顺序')
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(32), comment='角色名')
@@ -85,15 +84,15 @@ class Role(Base):
     sort = Column(Integer, comment='显示顺序')
     create_time = Column(Integer, comment='创建时间')
     remark = Column(String(320), comment='备注')
-    # users = relationship("User", secondary=user_role_table, back_populates="roles")
-    role_permissions = relationship("Permission", secondary=role_premission_table, back_populates="permission_roles", lazy='joined')
+    role_menus = relationship("Menu", secondary=roles_menus_table, backref="menu_roles", lazy='joined', cascade='save-update, delete')
+    # role_users = relationship("User", secondary=users_roles_table, back_populates="user_roles")
 
 
 class User(Base):
     """用户表"""
-    __tablename__ = "sys_users"
+    __tablename__ = "rbac_users"
     id = Column(Integer, primary_key=True, index=True)
-    user_name = Column(String(50), nullable=False, comment='用户名称')
+    user_name = Column(String(150), nullable=False, comment='用户名称')
     user_email = Column(String(32), comment='用户邮箱')
     user_password = Column(String(100), comment='用户密码')
     user_salt = Column(String(100), comment='盐')
@@ -103,9 +102,8 @@ class User(Base):
     is_active = Column(Boolean, default=True)
     create_time = Column(Integer, default=int(time.time()), comment='创建时间')
     update_time = Column(Integer, default=int(time.time()), comment='修改时间')
-    remark = Column(String(320), comment='备注')
-    # roles = relationship("Role", secondary=user_role_table, back_populates="users", lazy='joined')
-    menus = relationship("Menu", secondary=user_menu_table, backref='menu_users', lazy='joined')
+    remark = Column(String(320), default='', comment='备注')
+    user_roles = relationship("Role", secondary=users_roles_table, backref="role_users", lazy='joined')
 
     def to_dict(self):
         model_dict = dict(self.__dict__)
@@ -114,13 +112,12 @@ class User(Base):
 
 
 class UserRoleLink(Base):
-    __table__ = user_role_table
+    __table__ = users_roles_table
 
 
-class RolePermissionLink(Base):
-    __table__ = role_premission_table
+class RoleMenusLink(Base):
+    __table__ = roles_menus_table
 
 
-class UserMenuLink(Base):
-    __table__ = user_menu_table
-# Base.metadata.create_all(engine)
+class MenuPermissionLink(Base):
+    __table__ = menus_premission_table

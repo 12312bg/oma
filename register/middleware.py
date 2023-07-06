@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request, status
 # from starlette.requests import Request
 from fastapi import Response
 from fastapi.responses import JSONResponse
-from libs.loggers import logger
+from utils.loggers import logger
 from core.config import settings
 
 

@@ -7,12 +7,16 @@
 @Version :   1.0
 @Desc    :   None
 '''
+from rich import print
 from fastapi import APIRouter, Depends, HTTPException
 from db.database import get_db
-from libs.response import respon_200, respon_2000
+from utils.response import respon_200, respon_2000
 from .crud import users_db, menu_db, permission_db, role_db
-from .schemas import PageList, UserList, UserCreate, UserDelete, UserInfo, UserUpdate, RoleCreate, RoleUpdate, RoleDel, RoleInfo, MenuDel, MenuCreate, MenuUpdate, MenuInfo
-from libs.exception import ExceptionStatus
+from .schemas import PageList, UserList, UserCreate, UserDelete, UserInfo, UserUpdate, RoleCreate, RoleUpdate, RoleDel, RoleInfo, MenuDel, MenuCreate, MenuUpdate, MenuInfo, \
+    PermissionCreate
+from utils.exception import ExceptionStatus
+from apps.common.depends import get_active_user
+from fastapi.encoders import jsonable_encoder
 
 user_router = APIRouter(tags=['users'])
 role_router = APIRouter(tags=['roles'])
@@ -83,7 +87,18 @@ async def user_update(request_data: RoleUpdate, db=Depends(get_db)):
 
 # menu
 @menu_router.post("/menu/list", summary="菜单列表")
-async def role_list(request_data: PageList, db=Depends(get_db)):
+async def role_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
+    print(jsonable_encoder(_user))
+    data = menu_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    return respon_200(data=data)
+
+
+@menu_router.post("/menu/auth/list", summary="菜单列表")
+async def role_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
+    menu_list = []
+    permission_list = []
+    for i in _user.user_roles:
+        print(jsonable_encoder(i))
     data = menu_db.get_list(db=db, page=request_data.page, size=request_data.size)
     return respon_200(data=data)
 
@@ -120,7 +135,7 @@ async def permission_list(request_data: PageList, db=Depends(get_db)):
 
 
 @permission_router.post("/permission/add", summary="权限添加")
-async def permission_add(request_data: MenuCreate, db=Depends(get_db)):
+async def permission_add(request_data: PermissionCreate, db=Depends(get_db)):
     data = permission_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 

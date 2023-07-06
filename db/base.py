@@ -10,8 +10,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy import text
 
 from db.database import Base
-from libs.exception import ExceptionStatus
-from libs.data_filters import mysql_filtes
+from utils.exception import ExceptionStatus
+from utils.data_filters import mysql_filtes
 
 ModelType = TypeVar("ModelType", bound=Base)
 CreateSchemaType = TypeVar("CreateSchemaType", bound=BaseModel)

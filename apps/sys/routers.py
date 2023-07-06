@@ -9,7 +9,7 @@
 from fastapi import APIRouter, Depends
 from schemas import PageList
 from db.database import get_db
-from libs.response import respon_200
+from utils.response import respon_200
 
 sys_router = APIRouter(tags=['sys'])
 

@@ -22,3 +22,16 @@ class DataDelete(BaseModel):
 
 class DataInfo(BaseModel):
     id: Optional[int] = None
+
+
+class SysLogsCreate(BaseModel):
+    user_id: Optional[int] = None
+    user_ip: Optional[str] = None
+    status: Optional[int] = None
+    type: Optional[str] = None
+    message: Optional[str] = None
+    create_time: Optional[int] = None
+
+
+class SysLogsUpdate(SysLogsCreate):
+    id: Optional[int] = None

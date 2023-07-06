@@ -2,11 +2,25 @@
 # _*_ coding: utf-8 _*_
 # @desc : user table
 import time
-from sqlalchemy import Boolean, Column, Integer, String, DateTime, text, Table, ForeignKey
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import relationship, backref
+import re
+from sqlalchemy import Boolean, Column, Integer, String
+from sqlalchemy.orm import relationship, backref, DeclarativeBase
+from db.database import Base
 
-Base = declarative_base()
+
+class Cluster(Base):
+    __tablename__ = "cloud_clusters"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(300), comment="平台名称")
+    type = Column(Integer, default=0, comment="type 0:openstack")
+    username = Column(String(300), comment="平台用户")
+    password = Column(String(300), comment="平台密码")
+    url = Column(String(300), comment="平台地址")
+    icon = Column(String(300), comment="icon")
+    img = Column(String(300), comment="图片地址")
+    status = Column(Integer, default=0, comment="状态")
+    create_time = Column(Integer, comment="创建时间")
+    remark = Column(String(320), comment='备注')
 
 
 class OpenstackInstance(Base):

@@ -6,7 +6,9 @@ from typing import Any, Union
 from datetime import datetime, timedelta
 from jose import jwt, ExpiredSignatureError, JWTError
 from passlib.context import CryptContext
-
+import base64
+import hashlib
+import time
 from core.config import settings
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -100,3 +102,10 @@ def check_token(token, secret_key=settings.SECRET_KEY, algorithms=ALGORITHM) -> 
     except JWTError:
         print("token验证失败")
     return payload
+
+
+def get_cookie_hash(field: str | dict) -> str:
+    """ 加密 Cookie """
+    sha256_dict = hashlib.sha256()
+    sha256_dict.update((str(field) + str(time.time()) + settings.MD5_SALT).encode("utf-8"))
+    return sha256_dict.hexdigest()

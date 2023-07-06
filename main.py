@@ -8,19 +8,17 @@ from register.exception import register_exception
 from register.middleware import register_middleware
 from register.app import register_app
 from register.router import register_router
-from db.init import create_tables
-
+from db.database import init_db
 app = FastAPI(title=settings.PROJECT_TITLE,
               description=settings.PROJECT_DESCRIPTION, version=settings.PROJECT_VERSION)
 app.mount("/static", StaticFiles(directory="static"), name="static")
-create_tables()
 # executor = ThreadPoolExecutor()
 register_app(app)
 register_router(app)
 register_cors(app)
 register_middleware(app)
 register_exception(app)
-
+init_db(app)
 
 @app.on_event("startup")
 async def startup_event():

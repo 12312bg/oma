@@ -8,13 +8,13 @@
 @Desc    :   None
 '''
 
-
 import os
 import shutil
 from typing import Any
 from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
+from starlette.responses import Response
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from starlette.requests import Request
@@ -23,13 +23,14 @@ from apps.common.schemas import ResultModel
 from apps.common.schemas import Token, TokenDoc
 from apps.common.security import create_access_token
 from apps.common.depends import get_db
-from libs.exception import ExceptionStatus
-from libs.response import respon_200, respon_2000
+from utils.exception import ExceptionStatus
+from utils.response import respon_200, respon_2000
 
 from core.config import settings
 from .crud import users_db
 from .schemas import UserGetToken, UserRegister, UserList
 from .models import User
+from utils.handle_cookie import set_cookie
 
 login_router = APIRouter(tags=['login:登录'])
 
@@ -49,7 +50,7 @@ async def login_access_token(db: Session = Depends(get_db), form_data: OAuth2Pas
 
 # 前端登录
 @login_router.post("/login/token", response_model=ResultModel[Token], summary="获取token")
-async def login_get_token(user_data: UserGetToken, db: Session = Depends(get_db)) -> Any:
+async def login_get_token(user_data: UserGetToken, response: Response, db: Session = Depends(get_db)) -> Any:
     """用户认证获取token值"""
     user = users_db.authenticate(db, user_name=user_data.user_name, user_password=user_data.user_password)
     print(user)
@@ -62,4 +63,5 @@ async def login_get_token(user_data: UserGetToken, db: Session = Depends(get_db)
     access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     token = create_access_token(user.id, expires_delta=access_token_expires)
     user_avatar = f"/api/v1/avatar/{user.user_avatar}"
+    # set_cookie(user.user_name, response, user)
     return respon_200(data={"access_token": token, "token_type": settings.TOKEN_TYPE, "user_id": user.id, 'user_avatar': user_avatar})
