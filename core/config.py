@@ -23,10 +23,11 @@ class Settings(BaseSettings):
     # 接口前缀
     API_STR: str = "/api/v1"
     # 路径
-
+    AVATAE_PATH = os.path.join(BASE_PATH, 'static', 'avatar')
+    os.makedirs(AVATAE_PATH, exist_ok=True)
     # 跨域请求
     CORS_ORIGINS: List[AnyHttpUrl] = [
-        "http://localhost:80",
+        "http://localhost:4000",
     ]
     ALLOWED_CLIENT = ['172.16.6.12', '172.24.20.80']
     ALLOWED_HOST = ['172.16.6.12', '172.24.20.93']

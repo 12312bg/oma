@@ -79,23 +79,29 @@ def generate_license(data, private_key):
     return license
 
 
-def generate_tree_menu(menu_obj_list):
+def generate_tree_menu(menu_obj_list, level=1):
     """ 生成树形菜单 """
-    menu_list = [jsonable_encoder(menu_obj) for menu_obj in menu_obj_list]
+    menu_list = menu_obj_list
     menu_dict = {}
     for menu in menu_list:
         menu_dict[menu["id"]] = menu
         menu_dict[menu["id"]]["children"] = []
+        menu_dict[menu["id"]]["level"] = level
     tree_menu = []
     for menu in menu_list:
-        if menu["level"] == 2:
+        if menu["type"] == 2:
             continue
-
         if menu["pid"] == 0:
+            # menu['component'] = '#'
             tree_menu.append(menu)
         else:
+            # parent_menu = menu_dict.get(menu["pid"])
+            # if parent_menu:
+            #     menu['level'] = parent_menu['level'] + 1  # 设置当前菜单的层级
+            #     if menu['type'] == 0:
+            #         menu['component'] = '#' * menu['level']  # 根据层级设置组件
+            #     parent_menu["children"].append(menu)
             menu_dict[menu["pid"]]["children"].append(menu)  # type: ignore
-
     return tree_menu
 
 
@@ -120,6 +126,23 @@ class IPUtils:
             cls.ip = request.headers["X-Real-IP"]
 
         return cls.ip
+
+
+def build_tree(data, pid=0, level=1):
+    tree = []
+    for item in data:
+        if item['type'] == 2:
+            continue
+        if item['pid'] == pid:
+            if item['type'] == 0:
+                item['component'] = level * "#"
+            children = build_tree(data, item['id'], level + 1)
+            if children:
+                item['children'] = children
+            else:
+                item['children'] = []
+            tree.append(item)
+    return tree
 
 
 def get_current_time():

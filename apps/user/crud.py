@@ -70,7 +70,6 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             user_email=user_data.user_email,
             user_password=get_password_hash(user_password),
             user_salt=salt,
-            area=user_data.area,
             create_time=int(time.time()),
             user_avatar='default.jpg',
         )
@@ -95,11 +94,19 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             update_data = obj_in
         else:
             update_data = obj_in.dict(exclude_unset=True)
-        if update_data.get("password"):
-            hashed_password = get_password_hash(update_data["password"])
-            del update_data["password"]
-            update_data["hashed_password"] = hashed_password
-        return super().update(db, db_obj=db_obj, obj_in=update_data)
+        if update_data.get("user_password"):
+            hashed_password = get_password_hash(update_data["user_password"])
+            del update_data["user_password"]
+            update_data["user_password"] = hashed_password
+        return super().update_one(db, db_obj=db_obj, obj_in=update_data)
+
+    def reset_password(self, db: Session, *, db_obj: User, obj_in: Union[UserUpdate, Dict[str, Any]]) -> Any:
+        if isinstance(obj_in, dict):
+            update_data = obj_in
+        else:
+            update_data = obj_in.dict(exclude_unset=True)
+        hashed_password = get_password_hash(update_data["new_password"])
+        return super().update_one(db, db_obj=db_obj, obj_in={'user_password': hashed_password})
 
     def update_nubmer(self, db: Session, *, db_obj: Any, obj_in: Union[UserUpdate, Dict[str, Any]]) -> ModelType:
         """

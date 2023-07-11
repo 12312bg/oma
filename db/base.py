@@ -46,6 +46,22 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
                 status_code=ExceptionStatus.CODE_4051_EXCE['code'], detail=ExceptionStatus.CODE_4051_EXCE['msg'])
         return db_obj
 
+    def get_one(self, db: Session, *, id: Any, filters: dict = None) -> Optional[ModelType]:
+        """
+        通过 ID 获取对象
+        :param db: Session
+        :param id: ID
+        :param filters: 过滤
+        :return: 查询到的orm模型对象
+        """
+        # print(table_id) # 表名_字段名
+        # return db.execute(f'select * from {table_name} where {table_id} = {id}').first()
+        if filters:
+            db_obj = db.query(self.model).filter(self.model.id == id).filter_by(**filters).first()
+        else:
+            db_obj = db.query(self.model).filter(self.model.id == id).first()
+        return db_obj
+
     def get_info(self, db: Session, *, id: Any, filters: dict = None) -> Optional[ModelType]:
         """
         通过 ID 获取对象
@@ -63,7 +79,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         return db_obj
 
     def get_list(self, db: Session, *, page: int = 1, size: int = 10, filters: dict = None, fields: list = None, filters_exp: list = [], search_exp: list = None, sort='') -> Dict[
-            str, List[ModelType]]:
+        str, List[ModelType]]:
         """
         获取 skip-limit 的对象集
 

@@ -60,6 +60,11 @@ class OpenstackApis(object):
         ret = requests.post(url=cinder_endpoint + f'/volumes/{uuid}/action', headers=self.headers, data=json.dumps(params), timeout=3)
         return ret
 
+    def console_url(self, params, uuid):
+        computer_endpoint = self.conn.compute.get_endpoint()
+        ret = requests.post(url=computer_endpoint + f'/servers/{uuid}/action', headers=self.headers, data=json.dumps(params), timeout=3)
+        return ret
+
     def get_volume(self, uuid):
         pass
 

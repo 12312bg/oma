@@ -30,9 +30,18 @@ class NetDict(BaseModel):
 
 
 class FlavorDict(BaseModel):
-    vcpu: Optional[int]
+    vcpus: Optional[int]
     mem: Optional[int]
     os_disk: Optional[int]
+
+
+class InstanceActive(BaseModel):
+    ids: Optional[list]
+    active: Optional[str]
+    snapshot_name:Optional[str]
+
+class InstanceUUID(BaseModel):
+    instance_uuid: Optional[str]
 
 
 class OpenstackInstanceCreate(BaseModel):
@@ -43,10 +52,12 @@ class OpenstackInstanceCreate(BaseModel):
     admin_password: Optional[str] = Field(None, description="云主机root密码")
     networks_ids: List[NetDict] = Field(..., description="网络")
     flavor_id: Optional[str] = Field(None, description="类型ID")
+    ram: Optional[int] = Field(None, description="ram")
+    vcpus: Optional[int] = Field(None, description="vcpus")
+    disk: Optional[int] = Field(None, description="disk")
     status: Optional[int] = Field(None, description="状态")
     create_time: Optional[int] = Field(None, description="创建时间")
     update_time: Optional[int] = Field(None, description="更新时间")
-    flavor: FlavorDict = Field(None, description="类型")
     remark: Optional[str] = Field(None, description="备注")
 
 

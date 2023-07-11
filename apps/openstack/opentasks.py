@@ -24,7 +24,7 @@ def wait_instance_status(opensdk, instance, db, db_obj, status):
     return data
 
 
-async def wait_instance(conn, instance, db, db_obj):
+def wait_instance_create(conn, instance, db, db_obj):
     # 异步任务的代码
     vms = conn.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=5)
     ipv4 = ''

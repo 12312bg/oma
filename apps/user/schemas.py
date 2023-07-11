@@ -7,22 +7,53 @@
 @Version :   1.0
 @Desc    :   None
 '''
-
-from typing import Optional
+import time
+from typing import Optional, Any
 from pydantic import BaseModel, Field, Required
 
 
 class PageList(BaseModel):
-    page: int = 1
-    size: int = 10
+    page: Optional[int] = 1
+    size: Optional[int] = 10
+
+
+class DataId(BaseModel):
+    id: Optional[int]
+
+
+class UserRest(BaseModel):
+    id: int
+    old_password: Optional[str]
+    new_password: str
+    confirm_password: str
+
+
+class UserOut(BaseModel):
+    user_name: Optional[str] = None
+    nickname: Optional[str] = None
+    user_email: Optional[str] = None
+    user_type: Optional[int] = None
+    user_status: Optional[int] = None
+    user_avatar: Optional[str] = None
+    is_active: Optional[int] = None
+    is_superman: Optional[int] = None
+    create_time: Optional[int] = None
+    update_time: Optional[int] = None
+    remark: Optional[str] = None
+    user_roles: Optional[list] = []
+
+    class Config:
+        orm_mode = True
 
 
 class UserCreate(BaseModel):
     """user add"""
-    user_name: Optional[str] = None
-    user_password: Optional[str] = None
-    user_email: Optional[str] = None
-    remark: Optional[str] = None
+    user_name: str = Field(..., description="登录名")
+    user_password: Optional[str] = Field(..., description="密码")
+    nickname: Optional[str] = Field(..., description="昵称")
+    user_email: Optional[str] = Field(None, description="邮箱")
+    remark: Optional[str] = Field(None, description="角色名")
+    user_roles: Optional[list] = []
 
 
 class UserDelete(BaseModel):
@@ -31,9 +62,11 @@ class UserDelete(BaseModel):
 
 class UserUpdate(BaseModel):
     """user UserUpdate"""
+    id: int
     user_name: Optional[str] = None
     user_email: Optional[str] = None
     remark: Optional[str] = None
+    user_roles: Optional[list] = []
 
 
 class UserInfo(BaseModel):
@@ -77,6 +110,7 @@ class RoleUpdate(BaseModel):
     sort: Optional[int] = Field(..., description="显示顺序")
     create_time: Optional[int] = Field(..., description="创建时间")
     remark: Optional[str] = Field(..., description="备注")
+    role_menus: Optional[list] = []
 
 
 class RoleDel(BaseModel):
@@ -90,20 +124,23 @@ class RoleInfo(BaseModel):
 # role
 class MenuCreate(BaseModel):
     name: Optional[str] = Field(..., description="菜单名")
-    icon: Optional[str] = Field(..., description="图标")
-    view_path: Optional[str] = Field(..., description="视图地址")
-    is_frame: Optional[int] = Field(..., description="是否外部菜单，外部链接")
-    is_cache: Optional[int] = Field(..., description="是否缓存")
-    visible: Optional[int] = Field(..., description="是否显示")
-    spread: Optional[int] = Field(..., description="展开")
-    hidden: Optional[int] = Field(..., description="是否隐藏")
-    status: Optional[int] = Field(..., description="状态")
-    sort: Optional[int] = Field(..., description="排序")
-    type: Optional[int] = Field(..., description="类型")
-    component: Optional[str] = Field(..., description="组件路径")
-    pid: Optional[int] = Field(..., description="父菜单")
-    create_time: Optional[int] = Field(..., description="创建时间")
-    remark: Optional[str] = Field(..., description="备注")
+    icon: Optional[str] = Field(None, description="图标")
+    title: Optional[str] = Field(None, description="路由名称")
+    redirect: Optional[str] = Field(None, description="路由名称")
+    # view_path: Optional[str] = Field(..., description="视图地址")
+    is_frame: Optional[int] = Field(0, description="是否外部菜单，外部链接")
+    is_cache: Optional[int] = Field(0, description="是否缓存")
+    visible: Optional[int] = Field(1, description="是否显示")
+    spread: Optional[int] = Field(0, description="展开")
+    hidden: Optional[int] = Field(0, description="是否隐藏")
+    status: Optional[int] = Field(0, description="状态")
+    sort: Optional[int] = Field(0, description="排序")
+    type: Optional[int] = Field(0, description="类型")
+    component: Optional[str] = Field(None, description="组件路径")
+    pid: Optional[int] = Field(0, description="父菜单")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    remark: Optional[str] = Field(None, description="备注")
+    menu_permissions: Optional[list] = Field([], description="菜单权限")
 
 
 class MenuUpdate(BaseModel):
@@ -123,6 +160,7 @@ class MenuUpdate(BaseModel):
     pid: Optional[int] = Field(..., description="父菜单")
     create_time: Optional[int] = Field(..., description="创建时间")
     remark: Optional[str] = Field(..., description="备注")
+    menu_permissions: Optional[list] = Field([], description="菜单权限")
 
 
 class MenuDel(BaseModel):
@@ -137,11 +175,7 @@ class PermissionCreate(BaseModel):
     name: Optional[str] = Field(None, description="名称")
     method: Optional[str] = Field(None, description="方法")
     api_url: Optional[str] = Field(None, description="api_url")
-    web_url: Optional[str] = Field(None, description="weburl")
     identification: Optional[str] = Field(..., description="权限标识")
-    visible: Optional[int] = Field(None, description="是否可见")
-    menu_id: Optional[int] = Field(None, description="菜单")
-    sort: Optional[int] = Field(None, description="排序")
     status: Optional[int] = Field(None, description="状态")
     create_time: Optional[int] = Field(None, description="创建时间")
     remark: Optional[str] = Field(None, description="备注")

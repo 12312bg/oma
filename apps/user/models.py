@@ -32,18 +32,23 @@ class Permission(Base):
     """
     __tablename__ = "rbac_permission"
     id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(32), comment='权限名')
-    method = Column(String(32), comment='方法')
-    api_url = Column(String(32), comment='api_url地址')
-    web_url = Column(String(32), comment='web_url地址')
-    identification = Column(String(32), unique=True, comment='权限标识')
+    name = Column(String(320), comment='权限名')
+    method = Column(String(320), comment='方法')
+    api_url = Column(String(320), comment='api_url地址')
+    web_url = Column(String(320), comment='web_url地址')
+    identification = Column(String(320), unique=True, comment='权限标识')
     visible = Column(Integer, comment='是否显示')
     menu_id = Column(Integer, comment='菜单ID')
     sort = Column(Integer, comment='显示顺序')
     status = Column(Integer, comment='状态')
     create_time = Column(Integer, comment='创建时间')
     remark = Column(String(320), comment='备注')
+
     # permission_menus = relationship('Menu', secondary=menus_premission_table, backref='menu_permissions')
+    def to_dict(self):
+        model_dict = dict(self.__dict__)
+        del model_dict['_sa_instance_state']
+        return model_dict
 
 
 class Menu(Base):
@@ -55,20 +60,29 @@ class Menu(Base):
     name = Column(String(32), comment='菜单名')
     icon = Column(String(32), comment='图标')
     view_path = Column(String(32), comment='链接地址')
-    is_frame = Column(Integer, comment='是否外部菜单,外连接')
-    is_cache = Column(Integer, comment='是否缓存')
-    visible = Column(Integer, comment='是否显示')
-    spread = Column(Integer, comment='展开')
-    hidden = Column(Integer, comment='是否隐藏')
-    status = Column(Integer, comment='状态')
+    title = Column(String(32), comment='路由名称')
+    redirect = Column(String(32), comment='路由名称')
+    is_frame = Column(Integer, default=0, comment='是否外部菜单,外连接')
+    is_cache = Column(Integer, default=0, comment='是否缓存')
+    visible = Column(Integer, default=1, comment='是否显示')
+    spread = Column(Integer, default=0, comment='展开')
+    hidden = Column(Integer, default=0, comment='是否隐藏')
+    status = Column(Integer, default=0, comment='状态')
     sort = Column(Integer, comment='显示顺序')
     type = Column(Integer, comment='菜单类型')
+    api_url = Column(String(320), comment='api_url地址')
+    web_url = Column(String(320), comment='web_url地址')
     component = Column(String(32), comment='组件路径')
-    pid = Column(String(32), comment='父菜单')
+    pid = Column(Integer, default=0, comment='父菜单')
     create_time = Column(Integer, comment='创建时间')
     remark = Column(String(320), comment='备注')
-    menu_permissions = relationship('Permission', secondary=menus_premission_table, backref='permission_menus', lazy='joined')
+    menu_permissions = relationship('Permission', secondary=menus_premission_table, backref='permission_menus', lazy='joined', cascade='save-update, delete')
+
     # menu_roles = relationship('Role', secondary=roles_menus_table, back_populates='role_menus')
+    def to_dict(self):
+        model_dict = dict(self.__dict__)
+        del model_dict['_sa_instance_state']
+        return model_dict
 
 
 class Role(Base):
@@ -85,21 +99,28 @@ class Role(Base):
     create_time = Column(Integer, comment='创建时间')
     remark = Column(String(320), comment='备注')
     role_menus = relationship("Menu", secondary=roles_menus_table, backref="menu_roles", lazy='joined', cascade='save-update, delete')
+
     # role_users = relationship("User", secondary=users_roles_table, back_populates="user_roles")
+    def to_dict(self):
+        model_dict = dict(self.__dict__)
+        del model_dict['_sa_instance_state']
+        return model_dict
 
 
 class User(Base):
     """用户表"""
     __tablename__ = "rbac_users"
     id = Column(Integer, primary_key=True, index=True)
-    user_name = Column(String(150), nullable=False, comment='用户名称')
+    user_name = Column(String(150), unique=True, nullable=False, comment='用户名称')
+    nickname = Column(String(150), comment='用户昵称')
     user_email = Column(String(32), comment='用户邮箱')
     user_password = Column(String(100), comment='用户密码')
     user_salt = Column(String(100), comment='盐')
     user_type = Column(Integer, default=0, comment='用户类型')
     user_status = Column(Integer, default=1, comment='用户状态')
-    user_avatar = Column(String(255), default='default01.jpg', comment='用户头像')
+    user_avatar = Column(String(255), default='default.jpg', comment='用户头像')
     is_active = Column(Boolean, default=True)
+    is_superman = Column(Integer, default=0, comment='是否超管')
     create_time = Column(Integer, default=int(time.time()), comment='创建时间')
     update_time = Column(Integer, default=int(time.time()), comment='修改时间')
     remark = Column(String(320), default='', comment='备注')
