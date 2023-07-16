@@ -92,7 +92,7 @@ def generate_tree_menu(menu_obj_list, level=1):
         if menu["type"] == 2:
             continue
         if menu["pid"] == 0:
-            # menu['component'] = '#'
+            menu['component'] = '#'
             tree_menu.append(menu)
         else:
             # parent_menu = menu_dict.get(menu["pid"])

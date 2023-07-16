@@ -38,7 +38,8 @@ class FlavorDict(BaseModel):
 class InstanceActive(BaseModel):
     ids: Optional[list]
     active: Optional[str]
-    snapshot_name:Optional[str]
+    snapshot_name: Optional[str]
+
 
 class InstanceUUID(BaseModel):
     instance_uuid: Optional[str]

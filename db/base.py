@@ -102,18 +102,14 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
                 *fields_select).filter_by(**filters).order_by(text(sort))
         else:
             fields_select = self.model
-            data_query = db.query(fields_select).filter_by(
-                **filters).order_by(text(sort))
-        count_query = db.query(func.count(
-            distinct(self.model.id))).filter_by(**filters)
+            data_query = db.query(fields_select).filter_by(**filters).order_by(text(sort))
+        count_query = db.query(func.count(distinct(self.model.id))).filter_by(**filters)
 
         if filters_exp or search_exp:
-            data_query = mysql_filtes(
-                data_query, self.model, filters_exp, search_exp)
-            count_query = mysql_filtes(
-                count_query, self.model, filters_exp, search_exp)
+            data_query = mysql_filtes(data_query, self.model, filters_exp, search_exp)
+            count_query = mysql_filtes(count_query, self.model, filters_exp, search_exp)
 
-        if page == 0 or size == -1:
+        if page == 0 or size == 0:
             data_query = data_query
         else:
             data_query = data_query.offset((page - 1) * size).limit(size)

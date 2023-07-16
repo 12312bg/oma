@@ -72,7 +72,7 @@ class Menu(Base):
     type = Column(Integer, comment='菜单类型')
     api_url = Column(String(320), comment='api_url地址')
     web_url = Column(String(320), comment='web_url地址')
-    component = Column(String(32), comment='组件路径')
+    component = Column(String(320), comment='组件路径')
     pid = Column(Integer, default=0, comment='父菜单')
     create_time = Column(Integer, comment='创建时间')
     remark = Column(String(320), comment='备注')
