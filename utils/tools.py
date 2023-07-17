@@ -80,13 +80,13 @@ def generate_license(data, private_key):
 
 
 def generate_tree_menu(menu_obj_list, level=1):
-    """ 生成树形菜单 """
     menu_list = menu_obj_list
     menu_dict = {}
     for menu in menu_list:
         menu_dict[menu["id"]] = menu
         menu_dict[menu["id"]]["children"] = []
         menu_dict[menu["id"]]["level"] = level
+    menu_list.sort(key=lambda x: x.get("sort", 0))
     tree_menu = []
     for menu in menu_list:
         if menu["type"] == 2:
@@ -95,14 +95,20 @@ def generate_tree_menu(menu_obj_list, level=1):
             menu['component'] = '#'
             tree_menu.append(menu)
         else:
-            # parent_menu = menu_dict.get(menu["pid"])
-            # if parent_menu:
-            #     menu['level'] = parent_menu['level'] + 1  # 设置当前菜单的层级
-            #     if menu['type'] == 0:
-            #         menu['component'] = '#' * menu['level']  # 根据层级设置组件
-            #     parent_menu["children"].append(menu)
-            menu_dict[menu["pid"]]["children"].append(menu)  # type: ignore
+            menu_dict[menu["pid"]]["children"].append(menu)
+
+    # 对每层的子菜单按照 "sort" 字段进行排序
+    for menu in tree_menu:
+        sort_children(menu)
+
     return tree_menu
+
+
+def sort_children(menu):
+    # 递归排序子菜单
+    menu["children"].sort(key=lambda x: x.get("sort", 0))
+    for child in menu["children"]:
+        sort_children(child)
 
 
 class IPUtils:
@@ -112,16 +118,12 @@ class IPUtils:
     def get_ip(cls, request: Request):
         if request.client.host:
             cls.ip = request.client.host
-
         if "X-FORWARDED-FOR" in request.headers:
             cls.ip = request.headers["X-FORWARDED-FOR"]
-
         if "X-Forwarded-For" in request.headers:
             cls.ip = request.headers["X-Forwarded-For"]
-
         if "X-REAL-IP" in request.headers:
             cls.ip = request.headers["X-REAL-IP"]
-
         if "X-Real-IP" in request.headers:
             cls.ip = request.headers["X-Real-IP"]
 

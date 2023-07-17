@@ -103,31 +103,25 @@ async def user_info_reset(request_data: UserRest, db=Depends(get_db), _user=Depe
 
 @user_router.post("/user/auth/info", summary="个人中心用户详情")
 async def user_info(_user=Depends(get_active_user), db=Depends(get_db)):
-    menus = []
     roles = []
     permissions = []
     if _user.user_name == "admin":
-        menus_obj = menu_db.get_list(db=db, page=0)
-        for i in menus_obj['dataList']:
-            delattr(i, "menu_permissions")
-            menus.append(jsonable_encoder(i))
         role_obj = role_db.get_list(db=db, page=0)
         roles = [r.name for r in role_obj['dataList']]
         permissions_obj = permission_db.get_list(db=db, page=0)
         permissions = [p.identification for p in permissions_obj['dataList']]
     else:
-        menus_dict = {}
         for role in _user.user_roles:
             roles.append(role.name)
             for menu in role.role_menus:
                 menu_permissions = menu.menu_permissions
                 for permission in menu_permissions:
                     permissions.append(permission.identification)
-                delattr(menu, 'menu_permissions')
-                menus_dict[str(menu.id)] = jsonable_encoder(menu)
-        menus = menus_dict.values()
-    menus = generate_tree_menu(menus)
-    data = {'menus': menus, "roles": list(set(roles)), "permissions": list(set(permissions)), 'user_info': jsonable_encoder(_user)}
+    delattr(_user, 'user_roles')
+    delattr(_user,'user_password')
+    delattr(_user, 'user_salt')
+    _user.user_avatar = settings.API_STR + '/static/avatar/' + _user.user_avatar
+    data = {"roles": list(set(roles)), "permissions": list(set(permissions)), 'user_info': jsonable_encoder(_user)}
     return respon_200(data=data)
 
 

@@ -145,8 +145,10 @@ class MenuCreate(BaseModel):
 
 class MenuUpdate(BaseModel):
     id: Optional[int] = Field(None, description="ID")
-    name: Optional[str] = Field(None, description="菜单名")
+    name: Optional[str] = Field(None, description="路由名称")
     icon: Optional[str] = Field(None, description="图标")
+    title: Optional[str] = Field(None, description="菜单名")
+    redirect: Optional[str] = Field(None, description="路由名称")
     is_frame: Optional[int] = Field(None, description="是否外部菜单，外部链接")
     is_cache: Optional[int] = Field(None, description="是否缓存")
     visible: Optional[int] = Field(None, description="是否显示")

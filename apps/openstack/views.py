@@ -246,7 +246,7 @@ async def net_update(request_data: OpenstackNetUpdate, db=Depends(get_db)):
 # volume_router
 @volume_router.post("/volume/list", summary="卷列表")
 async def volume_list(request_data: PageList, db=Depends(get_db)):
-    opensdk.cinder_activate()
+    # opensdk.cinder_activate()
     data = volume_db.get_list(db=db, page=request_data.page, size=request_data.size)
     return respon_200(data=data)
 
