@@ -19,15 +19,16 @@ from db.database import get_db
 from utils.tools import random_str, run_in_background
 from utils.response import respon_200, respon_2000
 from utils.exception import ExceptionStatus
-from .crud import instance_db, image_db, net_db, volume_db, host_db, resource_db, flavor_db
+from .crud import instance_db, image_db, net_db, volume_db, host_db, resource_db, flavor_db, cluster_db
 from .schemas import PageList, DataInfo, DataDelete, OpenstackHostCreate, OpenstackFlavorCreate, OpenstackInstanceCreate, OpenstackResourcesCreate, OpenstackImageCreate, \
     OpenstackInstanceUpdate, \
     OpenstackNetUpdate, OpenstackNetCreate, OpenstackHostUpdate, OpenstackImageUpdate, OpenstackFlavorUpdate, OpenstackVolumeUpdate, OpenstackVolumeCreate, \
-    OpenstackResourcesUpdate, VolumeAttachment, VolumeActive, InstanceActive, InstanceUUID
+    OpenstackResourcesUpdate, VolumeAttachment, VolumeActive, InstanceActive, InstanceUUID, ClusterUpdate, ClusterCreate
 from .openstakapis import OpenstackApis, get_openstacksdk
 from .opentasks import wait_instance_create, wait_instance_status, wait_image_import, wait_volume_create, wait_volume_attachment, wait_volume_status
 from apps.common.depends import check_permission
 from .libs import check_flavor
+from apps.user.crud import users_db
 from utils.custom_log import my_logger
 from utils.loggers import logger
 
@@ -54,6 +55,12 @@ auth_url = 'http://172.26.5.220:35357/v3'
 @instance_router.post("/instance/list", dependencies=[Depends(check_permission(["vms:instance:list"]))], summary="云主机列表")
 async def instance_list(request_data: PageList, db=Depends(get_db)):
     data = instance_db.get_list(db=db)
+    for i in data['dataList']:
+        user_obj = users_db.get(db=db, id=i.user_id)
+        i.user_name = user_obj.user_name
+        i.image_name = "Centos"
+        i.flavor_name = "T3"
+        i.host_name = "node001"
     return respon_200(data=data)
 
 
@@ -137,7 +144,7 @@ async def instance_inf(request_data: InstanceActive, db=Depends(get_db)):
         elif request_data.active == 'snapshot_image':
             instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "snapshot_image"})
             image = opensdk.conn.compute.create_server_image(server=_instance.instance_uuid, name=request_data.snapshot_name)
-            image_db.create_one(db=db,obj_in={})
+            image_db.create_one(db=db, obj_in={})
             run_in_background(wait_instance_status, args=(opensdk, instance, db, _instance, "ACTIVE"))
     return respon_200(data='')
 
@@ -349,7 +356,8 @@ async def host_inf(request_data: DataInfo, db=Depends(get_db)):
 
 @host_router.post("/host/update", summary="主机更新")
 async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db)):
-    data = host_db.update(db=db, user_data=request_data)
+    host_obj = host_db.get(db=db, id=request_data.id)
+    data = host_db.update_one(db=db, db_obj=host_obj, obj_in=request_data)
     return respon_200(data=data)
 
 
@@ -412,4 +420,36 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db)):
 @resource_router.post("/resource/update", summary="资源更新")
 async def resource_update(request_data: OpenstackResourcesUpdate, db=Depends(get_db)):
     data = resource_db.update(db=db, user_data=request_data)
+    return respon_200(data=data)
+
+
+# cloud_cluster
+@resource_router.post("/cloud/list", summary="资源列表")
+async def resource_list(request_data: PageList, db=Depends(get_db)):
+    data = resource_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    return respon_200(data=data)
+
+
+@resource_router.post("/cloud/add", summary="资源添加")
+async def resource_add(request_data: ClusterCreate, db=Depends(get_db)):
+    data = resource_db.create_one(db=db, obj_in=request_data)
+    return respon_200(data=data)
+
+
+@resource_router.post("/cloud/delete", summary="资源删除")
+async def resource_delete(request_data: DataInfo, db=Depends(get_db)):
+    data = resource_db.remove(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@resource_router.post("/cloud/info", summary="资源详情")
+async def resource_info(request_data: DataInfo, db=Depends(get_db)):
+    data = resource_db.get_info(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@resource_router.post("/cloud/update", summary="资源更新")
+async def resource_update(request_data: ClusterUpdate, db=Depends(get_db)):
+    cloud_obj = cluster_db.get(db=db, id=request_data.id)
+    data = resource_db.update_one(db=db, db_obj=cloud_obj, obj_in=request_data)
     return respon_200(data=data)

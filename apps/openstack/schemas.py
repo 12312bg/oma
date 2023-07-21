@@ -45,6 +45,33 @@ class InstanceUUID(BaseModel):
     instance_uuid: Optional[str]
 
 
+class ClusterCreate(BaseModel):
+    name: Optional[str] = Field(..., description="云平台名称")
+    type: Optional[int] = Field(1, description="类型")
+    username: Optional[str] = Field(..., description="用户")
+    password: Optional[str] = Field(..., description="密码")
+    url: Optional[str] = Field(..., description="地址")
+    icon: Optional[str] = Field(None, description="图标")
+    img: Optional[str] = Field(None, description="图片")
+    status: Optional[int] = Field(1, description="用户ID")
+    create_time: Optional[int] = Field(int(time.time()), description="用户ID")
+    remark: Optional[str] = Field(None, description="备注")
+
+
+class ClusterUpdate(BaseModel):
+    id: int
+    name: Optional[str] = Field(..., description="云平台名称")
+    type: Optional[int] = Field(1, description="类型")
+    username: Optional[str] = Field(..., description="用户")
+    password: Optional[str] = Field(..., description="密码")
+    url: Optional[str] = Field(..., description="地址")
+    icon: Optional[str] = Field(None, description="图标")
+    img: Optional[str] = Field(None, description="图片")
+    status: Optional[int] = Field(1, description="用户ID")
+    create_time: Optional[int] = Field(int(time.time()), description="用户ID")
+    remark: Optional[str] = Field(None, description="备注")
+
+
 class OpenstackInstanceCreate(BaseModel):
     user_id: Optional[int] = Field(..., description="用户ID")
     name: Optional[str] = Field(..., description="实例名称")
@@ -187,11 +214,29 @@ class OpenstackVolumeUpdate(BaseModel):
 
 
 class OpenstackHostCreate(BaseModel):
-    user_id: Optional[int] = Field(..., description="用户ID")
-    host_uuid: Optional[str] = Field(..., description="卷uuid")
-    create_time: Optional[int] = Field(..., description="创建时间")
-    update_time: Optional[str] = Field(..., description="更新时间")
-    remark: Optional[str] = Field(..., description="备注")
+    name: Optional[str] = Field(..., description="主机名")
+    os_user: Optional[str] = Field(..., description="主机用户")
+    os_password: Optional[str] = Field(..., description="密码")
+    status: Optional[str] = Field(1, description="密码")
+    ipv4: Optional[str] = Field(..., description="ip")
+    type: Optional[int] = Field(1, description="用户ID")
+    user_id: Optional[int] = Field(None, description="用户ID")
+    host_uuid: Optional[str] = Field(None, description="卷uuid")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    update_time: Optional[int] = Field(int(time.time()), description="更新时间")
+    remark: Optional[str] = Field(None, description="备注")
+
+
+class OpenstackHostUpdate(BaseModel):
+    id: Optional[int] = Field(..., description="ID")
+    name: Optional[str] = Field(..., description="主机名")
+    ipv4: Optional[str] = Field(..., description="ip")
+    os_user: Optional[str] = Field(..., description="主机用户")
+    os_password: Optional[str] = Field(..., description="密码")
+    user_id: Optional[int] = Field(None, description="用户ID")
+    host_uuid: Optional[str] = Field(None, description="卷uuid")
+    update_time: Optional[int] = Field(int(time.time()), description="更新时间")
+    remark: Optional[str] = Field(None, description="备注")
 
 
 class OpenstackFlavorCreate(BaseModel):
@@ -206,15 +251,6 @@ class OpenstackFlavorUpdate(BaseModel):
     id: Optional[int] = Field(..., description="ID")
     user_id: Optional[int] = Field(..., description="用户ID")
     flavor_uuid: Optional[str] = Field(..., description="卷uuid")
-    create_time: Optional[int] = Field(..., description="创建时间")
-    update_time: Optional[str] = Field(..., description="更新时间")
-    remark: Optional[str] = Field(..., description="备注")
-
-
-class OpenstackHostUpdate(BaseModel):
-    id: Optional[int] = Field(..., description="ID")
-    user_id: Optional[int] = Field(..., description="用户ID")
-    host_uuid: Optional[str] = Field(..., description="卷uuid")
     create_time: Optional[int] = Field(..., description="创建时间")
     update_time: Optional[str] = Field(..., description="更新时间")
     remark: Optional[str] = Field(..., description="备注")

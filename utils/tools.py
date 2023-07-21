@@ -95,7 +95,10 @@ def generate_tree_menu(menu_obj_list, level=1):
             menu['component'] = '#'
             tree_menu.append(menu)
         else:
-            menu_dict[menu["pid"]]["children"].append(menu)
+            try:
+                menu_dict[menu["pid"]]["children"].append(menu)
+            except:
+                pass
 
     # 对每层的子菜单按照 "sort" 字段进行排序
     for menu in tree_menu:
@@ -130,21 +133,31 @@ class IPUtils:
         return cls.ip
 
 
-def build_tree(data, pid=0, level=1):
-    tree = []
+def build_tree(menu_obj_list, level=1):
+    menu_list = menu_obj_list
+    menu_dict = {}
+    for menu in menu_list:
+        menu_dict[menu["id"]] = menu
+        menu_dict[menu["id"]]["children"] = []
+    menu_list.sort(key=lambda x: x.get("sort", 0))
+    tree_menu = []
+    for menu in menu_list:
+        if menu["pid"] == 0:
+            tree_menu.append(menu)
+        else:
+            menu_dict[menu["pid"]]["children"].append(menu)
+    return tree_menu
+
+
+def get_all_layer_ids(data, pid):
+    layer_ids = []
     for item in data:
-        if item['type'] == 2:
-            continue
-        if item['pid'] == pid:
-            if item['type'] == 0:
-                item['component'] = level * "#"
-            children = build_tree(data, item['id'], level + 1)
-            if children:
-                item['children'] = children
-            else:
-                item['children'] = []
-            tree.append(item)
-    return tree
+        if item['id'] == pid:
+            layer_ids.append(item['id'])
+            parent_ids = get_all_layer_ids(data, item['pid'])
+            layer_ids.extend(parent_ids)
+    print(layer_ids)
+    return layer_ids
 
 
 def get_current_time():
@@ -154,6 +167,12 @@ def get_current_time():
     shanghai_time = datetime.datetime.fromtimestamp(timestamp, offset)  # 将时间戳转换为时区时间
     return shanghai_time.strftime("%Y-%m-%d %H:%M:%S")  # 格式化时间
 
+
+def find_children(parent_id, all_data):
+    children = [data for data in all_data if data['pid'] == parent_id]
+    for child in children:
+        child['children'] = find_children(child['id'], all_data)
+    return children
 # 示例用法
 # private_key, public_key = generate_key_pair()
 # data = {'exp': 'aa', 'SN': 'aaaaeee', "com": '中文'}

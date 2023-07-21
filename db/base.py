@@ -124,11 +124,16 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         :param obj_in: 创建模型
         :return: orm模型对象
         """
+        new_data = {}
         if isinstance(obj_in, dict):
             obj_in_data = obj_in
         else:
             obj_in_data = jsonable_encoder(obj_in)
-        db_obj = self.model(**obj_in_data)  # type: ignore
+        for field in obj_in_data:
+            if hasattr(self.model, field):
+                new_data[field] = obj_in_data[field]
+
+        db_obj = self.model(**new_data)  # type: ignore
         db.add(db_obj)
         db.commit()
         db.refresh(db_obj)

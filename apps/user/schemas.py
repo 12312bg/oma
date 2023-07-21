@@ -52,6 +52,7 @@ class UserCreate(BaseModel):
     user_password: Optional[str] = Field(..., description="密码")
     nickname: Optional[str] = Field(..., description="昵称")
     user_email: Optional[str] = Field(None, description="邮箱")
+    user_phone: Optional[int] = Field(None, description="手机")
     remark: Optional[str] = Field(None, description="角色名")
     user_roles: Optional[list] = []
 
@@ -65,6 +66,8 @@ class UserUpdate(BaseModel):
     id: int
     user_name: Optional[str] = None
     user_email: Optional[str] = None
+    nickname: str
+    user_phone: Optional[int] = Field(None, description="手机")
     remark: Optional[str] = None
     user_roles: Optional[list] = []
 
@@ -141,6 +144,7 @@ class MenuCreate(BaseModel):
     create_time: Optional[int] = Field(int(time.time()), description="创建时间")
     remark: Optional[str] = Field(None, description="备注")
     menu_permissions: Optional[list] = Field([], description="菜单权限")
+    menu_permissions_ids: Optional[list] = Field([], description="菜单权限")
 
 
 class MenuUpdate(BaseModel):
@@ -156,13 +160,14 @@ class MenuUpdate(BaseModel):
     hidden: Optional[int] = Field(None, description="是否隐藏")
     status: Optional[int] = Field(None, description="状态")
     sort: Optional[int] = Field(None, description="排序")
-    web_url:Optional[str] = Field(None, description="组件路径")
+    web_url: Optional[str] = Field(None, description="组件路径")
     type: Optional[int] = Field(None, description="类型")
     component: Optional[str] = Field(None, description="组件路径")
     pid: Optional[int] = Field(None, description="父菜单")
     create_time: Optional[int] = Field(None, description="创建时间")
     remark: Optional[str] = Field(None, description="备注")
     menu_permissions: Optional[list] = Field([], description="菜单权限")
+    menu_permissions_ids: Optional[list] = Field([], description="菜单权限")
 
 
 class MenuDel(BaseModel):
@@ -175,9 +180,26 @@ class MenuInfo(BaseModel):
 
 class PermissionCreate(BaseModel):
     name: Optional[str] = Field(None, description="名称")
-    method: Optional[str] = Field(None, description="方法")
+    method: Optional[str] = Field('POST', description="方法")
     api_url: Optional[str] = Field(None, description="api_url")
     identification: Optional[str] = Field(..., description="权限标识")
-    status: Optional[int] = Field(None, description="状态")
-    create_time: Optional[int] = Field(None, description="创建时间")
+    status: Optional[int] = Field(0, description="状态")
+    pid: Optional[int] = Field(0, description="pid")
+    type: Optional[int] = Field(0, description="类型")
+    sort: Optional[int] = Field(0, description="排序")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    remark: Optional[str] = Field(None, description="备注")
+
+
+class PermissionUpdate(BaseModel):
+    id: int
+    name: Optional[str] = Field(None, description="名称")
+    method: Optional[str] = Field('POST', description="方法")
+    api_url: Optional[str] = Field(None, description="api_url")
+    identification: Optional[str] = Field(..., description="权限标识")
+    status: Optional[int] = Field(0, description="状态")
+    pid: Optional[int] = Field(0, description="pid")
+    type: Optional[int] = Field(0, description="类型")
+    sort: Optional[int] = Field(0, description="排序")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
     remark: Optional[str] = Field(None, description="备注")

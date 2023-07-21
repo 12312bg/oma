@@ -3,7 +3,7 @@
 # @desc : user table
 import time
 import re
-from sqlalchemy import Boolean, Column, Integer, String
+from sqlalchemy import Boolean, Column, Integer, String, BigInteger
 from sqlalchemy.orm import relationship, backref, DeclarativeBase
 from db.database import Base
 
@@ -150,6 +150,14 @@ class OpenstackHost(Base):
     """网络"""
     __tablename__ = "openstack_host"
     id = Column(Integer, primary_key=True, index=True)
+    ipv4 = Column(String(300), comment="ipv4")
+    ipv6 = Column(String(300), comment="ipv6")
+    name = Column(String(300), comment="主机名")
+    os_user = Column(String(300), comment="系统用户")
+    os_password = Column(String(300), comment="密码")
+    sn = Column(String(300), comment="sn")
+    status = Column(String(300), comment="状态")
+    type = Column(Integer, default=1, comment="状态")
     user_id = Column(Integer, comment="用户ID")
     host_uuid = Column(String(300), comment="宿主机UUID")
     create_time = Column(Integer, comment="创建时间")

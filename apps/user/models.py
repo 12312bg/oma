@@ -2,7 +2,7 @@
 # _*_ coding: utf-8 _*_
 # @desc : user table
 import time
-from sqlalchemy import Boolean, Column, Integer, String, Table, ForeignKey, SmallInteger, Text
+from sqlalchemy import Boolean, Column, Integer, String, Table, ForeignKey, SmallInteger, Text, BigInteger
 from sqlalchemy.orm import relationship, backref, DeclarativeBase, mapped_column, Mapped
 from db.database import Base
 
@@ -43,6 +43,8 @@ class Permission(Base):
     status = Column(Integer, comment='状态')
     create_time = Column(Integer, comment='创建时间')
     remark = Column(String(320), comment='备注')
+    type = Column(Integer, comment='菜单类型')
+    pid = Column(Integer, default=0, comment='父菜单')
 
     # permission_menus = relationship('Menu', secondary=menus_premission_table, backref='menu_permissions')
     def to_dict(self):
@@ -57,11 +59,11 @@ class Menu(Base):
     """
     __tablename__ = "rbac_menu"
     id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(32), comment='菜单名')
-    icon = Column(String(32), comment='图标')
-    view_path = Column(String(32), comment='链接地址')
-    title = Column(String(32), comment='路由名称')
-    redirect = Column(String(32), comment='路由名称')
+    name = Column(String(320), comment='菜单名')
+    icon = Column(String(320), comment='图标')
+    view_path = Column(String(320), comment='链接地址')
+    title = Column(String(320), comment='路由名称')
+    redirect = Column(String(320), comment='路由名称')
     is_frame = Column(Integer, default=0, comment='是否外部菜单,外连接')
     is_cache = Column(Integer, default=0, comment='是否缓存')
     visible = Column(Integer, default=1, comment='是否显示')
@@ -111,11 +113,12 @@ class User(Base):
     """用户表"""
     __tablename__ = "rbac_users"
     id = Column(Integer, primary_key=True, index=True)
-    user_name = Column(String(150), unique=True, nullable=False, comment='用户名称')
-    nickname = Column(String(150), comment='用户昵称')
-    user_email = Column(String(32), comment='用户邮箱')
-    user_password = Column(String(100), comment='用户密码')
-    user_salt = Column(String(100), comment='盐')
+    user_name = Column(String(350), unique=True, nullable=False, comment='用户名称')
+    nickname = Column(String(350), comment='用户昵称')
+    user_email = Column(String(320), comment='用户邮箱')
+    user_phone = Column(BigInteger, comment='用户手机')
+    user_password = Column(String(300), comment='用户密码')
+    user_salt = Column(String(300), comment='盐')
     user_type = Column(Integer, default=0, comment='用户类型')
     user_status = Column(Integer, default=1, comment='用户状态')
     user_avatar = Column(String(255), default='default.jpg', comment='用户头像')

@@ -48,6 +48,8 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             user_email=user_data.user_email,
             user_password=get_password_hash(user_password),
             user_salt=salt,
+            nickname=user_data.nickname,
+            user_phone=user_data.user_phone,
             create_time=int(time.time()),
             user_avatar='default.jpg'
         )
