@@ -284,3 +284,49 @@ class OpenstackResourcesUpdate(BaseModel):
     create_time: Optional[int] = Field(..., description="创建时间")
     update_time: Optional[int] = Field(..., description="更新时间")
     remark: Optional[str] = Field(..., description="备注")
+
+
+class OpenstackGroupCreate(BaseModel):
+    name: Optional[str] = Field(..., description="组名称")
+    user_id: Optional[int] = Field(1, description="用户ID")
+    group_uuid: Optional[str] = Field(None, description="UUID")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    update_time: Optional[int] = Field(int(time.time()), description="更新时间")
+    remark: Optional[str] = Field(None, description="备注")
+
+
+class OpenstackGroupUpdate(OpenstackGroupCreate):
+    id: Optional[int] = Field(..., description="ID")
+
+
+class OpenstackGroupRuleCreate(BaseModel):
+    direction: Optional[str] = Field(None, description="方向")
+    protocol: Optional[str] = Field(None, description="协议")
+    ether_type: Optional[str] = Field(None, description="以太网类型")
+    port: Optional[str] = Field(None, description="端口")
+    ip_prefix: Optional[str] = Field(None, description="IP前缀")
+    remote_group: Optional[str] = Field(None, description="远程安全组")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    update_time: Optional[int] = Field(int(time.time()), description="更新时间")
+    remark: Optional[str] = Field(None, description="备注")
+
+
+class OpenstackGroupRuleUpdate(OpenstackGroupCreate):
+    id: Optional[int] = Field(..., description="ID")
+
+
+class OpenstackNatCreate(BaseModel):
+    dip : Optional[str] = Field(None, description="目标IP")
+    dport: Optional[str] = Field(None, description="目标端口")
+    internal_ip: Optional[str] = Field(None, description="内网IP")
+    internal_port: Optional[str] = Field(None, description="内网IP端口")
+    host_ip: Optional[str] = Field(None, description="转发管理IP")
+    status: Optional[str] = Field('1', description="状态")
+    user_id: Optional[int] = Field(1, description="用户ID")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    update_time: Optional[int] = Field(int(time.time()), description="更新时间")
+    remark: Optional[str] = Field(None, description="备注")
+
+
+class OpenstackNatUpdate(OpenstackNatCreate):
+    id: Optional[int] = Field(..., description="ID")

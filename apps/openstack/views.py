@@ -19,13 +19,15 @@ from db.database import get_db
 from utils.tools import random_str, run_in_background
 from utils.response import respon_200, respon_2000
 from utils.exception import ExceptionStatus
-from .crud import instance_db, image_db, net_db, volume_db, host_db, resource_db, flavor_db, cluster_db, subnet_db
+from .crud import instance_db, image_db, net_db, volume_db, host_db, resource_db, flavor_db, cluster_db, subnet_db, safe_group_db, safe_group_rule_db, \
+    network_nat_db
 from .schemas import PageList, DataInfo, DataDelete, OpenstackHostCreate, OpenstackFlavorCreate, \
     OpenstackInstanceCreate, OpenstackResourcesCreate, OpenstackImageCreate, \
     OpenstackInstanceUpdate, \
     OpenstackNetUpdate, OpenstackNetCreate, OpenstackHostUpdate, OpenstackImageUpdate, OpenstackFlavorUpdate, \
     OpenstackVolumeUpdate, OpenstackVolumeCreate, \
-    OpenstackResourcesUpdate, VolumeAttachment, VolumeActive, InstanceActive, InstanceUUID, ClusterUpdate, ClusterCreate
+    OpenstackResourcesUpdate, VolumeAttachment, VolumeActive, InstanceActive, InstanceUUID, ClusterUpdate, ClusterCreate, OpenstackNatUpdate, \
+    OpenstackNatCreate, OpenstackGroupCreate, OpenstackGroupRuleCreate, OpenstackGroupRuleUpdate, OpenstackGroupUpdate
 from .openstakapis import OpenstackApis, get_openstacksdk
 from .opentasks import wait_instance_create, wait_instance_status, wait_image_import, wait_volume_create, \
     wait_volume_attachment, wait_volume_status
@@ -46,7 +48,7 @@ volume_router = APIRouter(tags=['volume'])
 host_router = APIRouter(tags=['host'])
 flavor_router = APIRouter(tags=['flavor'])
 resource_router = APIRouter(tags=['resource'])
-
+safe_router = APIRouter(tags=['resource'])
 username = 'admin'
 password = 'nimda@2021'
 user_domain_name = 'Default'
@@ -436,7 +438,7 @@ async def resource_add(request_data: OpenstackResourcesCreate, db=Depends(get_db
 
 
 @resource_router.post("/resource/delete", summary="资源删除")
-async def resource_delete(request_data: OpenstackResourcesUpdate, db=Depends(get_db)):
+async def resource_delete(request_data: DataDelete, db=Depends(get_db)):
     data = resource_db.remove(db=db, id=request_data.id)
     return respon_200(data=data)
 
@@ -454,32 +456,130 @@ async def resource_update(request_data: OpenstackResourcesUpdate, db=Depends(get
 
 
 # cloud_cluster
-@resource_router.post("/cloud/list", summary="资源列表")
+@resource_router.post("/cloud/list", summary="云账号列表")
 async def resource_list(request_data: PageList, db=Depends(get_db)):
     data = resource_db.get_list(db=db, page=request_data.page, size=request_data.size)
     return respon_200(data=data)
 
 
-@resource_router.post("/cloud/add", summary="资源添加")
+@resource_router.post("/cloud/add", summary="云账号添加")
 async def resource_add(request_data: ClusterCreate, db=Depends(get_db)):
     data = resource_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 
 
-@resource_router.post("/cloud/delete", summary="资源删除")
-async def resource_delete(request_data: DataInfo, db=Depends(get_db)):
+@resource_router.post("/cloud/delete", summary="云账号删除")
+async def resource_delete(request_data: DataDelete, db=Depends(get_db)):
     data = resource_db.remove(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
-@resource_router.post("/cloud/info", summary="资源详情")
+@resource_router.post("/cloud/info", summary="云账号详情")
 async def resource_info(request_data: DataInfo, db=Depends(get_db)):
     data = resource_db.get_info(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
-@resource_router.post("/cloud/update", summary="资源更新")
+@resource_router.post("/cloud/update", summary="云账号更新")
 async def resource_update(request_data: ClusterUpdate, db=Depends(get_db)):
     cloud_obj = cluster_db.get(db=db, id=request_data.id)
     data = resource_db.update_one(db=db, db_obj=cloud_obj, obj_in=request_data)
+    return respon_200(data=data)
+
+
+# safe group
+@safe_router.post("/safe/group/list", summary="安全组列表")
+async def safe_group_list(request_data: PageList, db=Depends(get_db)):
+    data = safe_group_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    return respon_200(data=data)
+
+
+@safe_router.post("/safe/group/add", summary="安全组添加")
+async def safe_group_add(request_data: OpenstackGroupCreate, db=Depends(get_db)):
+    data = safe_group_db.create_one(db=db, obj_in=request_data)
+    return respon_200(data=data)
+
+
+@safe_router.post("/safe/group/delete", summary="安全组删除")
+async def safe_group_delete(request_data: DataDelete, db=Depends(get_db)):
+    data = safe_group_db.remove(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@safe_router.post("/safe/group/info", summary="安全组详情")
+async def safe_group_info(request_data: DataInfo, db=Depends(get_db)):
+    data = safe_group_db.get_info(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@safe_router.post("/safe/group/update", summary="安全组更新")
+async def safe_group_update(request_data: OpenstackGroupUpdate, db=Depends(get_db)):
+    group_obj = safe_group_db.get(db=db, id=request_data.id)
+    data = safe_group_db.update_one(db=db, db_obj=group_obj, obj_in=request_data)
+    return respon_200(data=data)
+
+
+# safe group rule
+@safe_router.post("/safe/rule/list", summary="安全组规则列表")
+async def safe_group_rule_list(request_data: PageList, db=Depends(get_db)):
+    data = safe_group_rule_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    return respon_200(data=data)
+
+
+@safe_router.post("/safe/rule/add", summary="安全组规则添加")
+async def safe_group_rule_add(request_data: OpenstackGroupRuleCreate, db=Depends(get_db)):
+    data = safe_group_rule_db.create_one(db=db, obj_in=request_data)
+    return respon_200(data=data)
+
+
+@safe_router.post("/safe/rule/delete", summary="安全组规则删除")
+async def safe_group_rule_delete(request_data: DataDelete, db=Depends(get_db)):
+    for i in request_data.ids:
+        data = safe_group_rule_db.remove(db=db, id=int(i))
+    return respon_200(data='')
+
+
+@safe_router.post("/safe/rule/info", summary="安全组规则详情")
+async def safe_group_rule_info(request_data: DataInfo, db=Depends(get_db)):
+    data = safe_group_rule_db.get_info(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@safe_router.post("/safe/rule/update", summary="安全组规则更新")
+async def safe_group_rule_update(request_data: OpenstackGroupRuleUpdate, db=Depends(get_db)):
+    group_obj = safe_group_rule_db.get(db=db, id=request_data.id)
+    data = safe_group_rule_db.update_one(db=db, db_obj=group_obj, obj_in=request_data)
+    return respon_200(data=data)
+
+
+# safe group nat
+@safe_router.post("/safe/nat/list", summary="网络转发列表")
+async def safe_nat_list(request_data: PageList, db=Depends(get_db)):
+    data = network_nat_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    return respon_200(data=data)
+
+
+@safe_router.post("/safe/nat/add", summary="网络转发添加")
+async def safe_nat_add(request_data: OpenstackNatCreate, db=Depends(get_db)):
+    data = network_nat_db.create_one(db=db, obj_in=request_data)
+    return respon_200(data=data)
+
+
+@safe_router.post("/safe/nat/delete", summary="网络转发删除")
+async def safe_nat_delete(request_data: DataDelete, db=Depends(get_db)):
+    for i in request_data.ids:
+        data = network_nat_db.remove(db=db, id=int(i))
+    return respon_200(data='')
+
+
+@safe_router.post("/safe/nat/info", summary="网络转发详情")
+async def safe_nat_info(request_data: DataInfo, db=Depends(get_db)):
+    data = network_nat_db.get_info(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@safe_router.post("/safe/nat/update", summary="网络转发更新")
+async def safe_nat_update(request_data: OpenstackNatUpdate, db=Depends(get_db)):
+    group_obj = network_nat_db.get(db=db, id=request_data.id)
+    data = network_nat_db.update_one(db=db, db_obj=group_obj, obj_in=request_data)
     return respon_200(data=data)

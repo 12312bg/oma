@@ -5,12 +5,13 @@ from typing import Any, Dict, Union, Optional, TypeVar
 
 from db.base import CRUDBase
 from .models import OpenstackImage, OpenstackHost, OpenstackFlavor, OpenstackResources, OpenstackInstance, OpenstackVolume, OpenstackNet, \
-    OpenstackSubNet, Cluster
+    OpenstackSubNet, Cluster, OpenstackGroup, OpenstackGroupRule, NetworkNat
 from .schemas import OpenstackHostCreate, OpenstackFlavorCreate, OpenstackInstanceCreate, OpenstackResourcesCreate, OpenstackImageCreate, \
     OpenstackInstanceUpdate, \
     OpenstackNetUpdate, OpenstackNetCreate, OpenstackHostUpdate, OpenstackImageUpdate, OpenstackFlavorUpdate, OpenstackVolumeUpdate, \
     OpenstackVolumeCreate, \
-    OpenstackResourcesUpdate, ClusterCreate, ClusterUpdate, OpenstackSubNetCreate, OpenstackSubNetUpdate
+    OpenstackResourcesUpdate, ClusterCreate, ClusterUpdate, OpenstackSubNetCreate, OpenstackSubNetUpdate, OpenstackGroupUpdate, OpenstackGroupCreate, \
+    OpenstackGroupRuleUpdate, OpenstackGroupRuleCreate, OpenstackNatCreate, OpenstackNatUpdate
 from db.database import Base
 
 ModelType = TypeVar("ModelType", bound=Base)
@@ -52,6 +53,18 @@ class CRUDCloud(CRUDBase[Cluster, ClusterCreate, ClusterUpdate]):
     pass
 
 
+class CRUDSafeGroup(CRUDBase[OpenstackGroup, OpenstackGroupCreate, OpenstackGroupUpdate]):
+    pass
+
+
+class CRUDSafeGroupRule(CRUDBase[OpenstackGroupRule, OpenstackGroupRuleCreate, OpenstackGroupRuleUpdate]):
+    pass
+
+
+class CRUDNetworkNat(CRUDBase[NetworkNat, OpenstackNatCreate, OpenstackNatUpdate]):
+    pass
+
+
 instance_db = CRUDInstance(OpenstackInstance)
 image_db = CRUDImages(OpenstackImage)
 host_db = CRUDHost(OpenstackHost)
@@ -61,3 +74,6 @@ subnet_db = CRUDSubNet(OpenstackSubNet)
 volume_db = CRUDVolumes(OpenstackVolume)
 resource_db = CRUDResources(OpenstackResources)
 cluster_db = CRUDCloud(Cluster)
+safe_group_db = CRUDSafeGroup(OpenstackGroup)
+safe_group_rule_db = CRUDSafeGroupRule(OpenstackGroupRule)
+network_nat_db = CRUDNetworkNat(NetworkNat)

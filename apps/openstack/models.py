@@ -170,6 +170,33 @@ class OpenstackHost(Base):
     remark = Column(String(320), comment='备注')
 
 
+class OpenstackGroup(Base):
+    __tablename__ = "openstack_group"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, comment="用户ID")
+    name = Column(String(300), comment="组名")
+    group_uuid = Column(String(300), comment="uuid")
+    create_time = Column(Integer, comment="创建时间")
+    update_time = Column(Integer, comment="更新时间")
+    remark = Column(String(320), comment='备注')
+
+
+class OpenstackGroupRule(Base):
+    __tablename__ = "openstack_group_rule"
+    id = Column(Integer, primary_key=True, index=True)
+    direction = Column(String(300), comment="方向")
+    protocol = Column(String(300), comment="协议")
+    ether_type = Column(String(300), comment="以太网类型")
+    port = Column(String(300), comment="端口范围")
+    ip_prefix = Column(String(300), comment="远端IP前缀")
+    group_id = Column(Integer, default=1, comment="组id")
+    status = Column(String(300), comment="状态")
+    remote_group = Column(String(300), comment="远端安全组")
+    create_time = Column(Integer, comment="创建时间")
+    update_time = Column(Integer, comment="更新时间")
+    remark = Column(String(320), comment='备注')
+
+
 class OpenstackResources(Base):
     """资源"""
     __tablename__ = "openstack_resources"
@@ -182,4 +209,19 @@ class OpenstackResources(Base):
     net_sub_number = Column(Integer, comment="子网/个")
     create_time = Column(Integer, comment="创建时间")
     update_time = Column(Integer, comment="更新时间")
+    remark = Column(String(320), comment='备注')
+
+
+class NetworkNat(Base):
+    """网络转发"""
+    __tablename__ = "safe_network_nat"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, comment="用户ID")
+    dip = Column(String(300), comment="目标IP")
+    dport = Column(String(300), comment="目标端口")
+    internal_ip = Column(String(300), comment="内网IP")
+    internal_port = Column(String(300), comment="内网IP端口")
+    host_ip = Column(String(300), comment="转发管理IP")
+    status = Column(String(300), comment="状态")
+    create_time = Column(Integer, comment="创建时间")
     remark = Column(String(320), comment='备注')
