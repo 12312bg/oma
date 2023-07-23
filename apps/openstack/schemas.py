@@ -8,7 +8,7 @@
 @Desc    :   None
 '''
 import time
-from typing import Optional, List
+from typing import Optional, List, Any
 from pydantic import BaseModel, Field, Required
 
 
@@ -19,6 +19,7 @@ class PageList(BaseModel):
 
 class DataDelete(BaseModel):
     id: Optional[int] = None
+    ids: Optional[list] = None
 
 
 class DataInfo(BaseModel):
@@ -124,30 +125,6 @@ class OpenstackImageUpdate(BaseModel):
     remark: Optional[str] = Field(..., description="备注")
 
 
-class OpenstackNetCreate(BaseModel):
-    name: Optional[str] = Field(..., description="名称")
-    is_admin_state_up: Optional[int] = Field(1, description="是否启用")
-    is_shared: Optional[int] = Field(1, description="是否共享")
-    mtu: Optional[int] = Field(1500, description="mtu")
-    provider_network_type: Optional[str] = Field(..., description="类型")
-    provider_physical_network: Optional[str] = Field(None, description="物理网卡")
-    status: Optional[str] = Field(None, description="状态")
-    user_id: Optional[int] = Field(..., description="用户ID")
-    net_uuid: Optional[str] = Field(None, description="网络uuid")
-    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
-    update_time: Optional[int] = Field(int(time.time()), description="更新时间")
-    remark: Optional[str] = Field(..., description="备注")
-
-
-class OpenstackNetUpdate(BaseModel):
-    id: Optional[int] = Field(..., description="ID")
-    user_id: Optional[int] = Field(..., description="用户ID")
-    net_uuid: Optional[str] = Field(..., description="网络uuid")
-    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
-    update_time: Optional[str] = Field(int(time.time()), description="更新时间")
-    remark: Optional[str] = Field(..., description="备注")
-
-
 class OpenstackSubNetCreate(BaseModel):
     user_id: Optional[int] = Field(..., description="用户ID")
     name: Optional[str] = Field(..., description="名称")
@@ -165,6 +142,40 @@ class OpenstackSubNetCreate(BaseModel):
     remark: Optional[str] = Field(..., description="备注")
 
 
+class OpenstackNetCreate(BaseModel):
+    name: Optional[str] = Field(..., description="名称")
+    is_admin_state_up: Optional[int] = Field(1, description="是否启用")
+    is_shared: Optional[int] = Field(1, description="是否共享")
+    mtu: Optional[int] = Field(1500, description="mtu")
+    provider_network_type: Optional[str] = Field(None, description="类型")
+    provider_physical_network: Optional[str] = Field(None, description="物理网卡")
+    status: Optional[str] = Field(0, description="状态")
+    user_id: Optional[int] = Field(1, description="用户ID")
+    net_uuid: Optional[str] = Field(None, description="网络uuid")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    update_time: Optional[int] = Field(int(time.time()), description="更新时间")
+    remark: Optional[str] = Field(None, description="备注")
+    is_subnet: Optional[bool] = Field(None, description="是否创建子网")
+    subnet_name: Optional[str] = Field(None, description="子网名称")
+    subnet_mask: Optional[str] = Field(None, description="子网网络")
+    subnet_ipversion: Optional[str] = Field(None, description="IP版本")
+    subnet_gateway: Optional[str] = Field(None, description="网关地址")
+    subnet_is_gateway: Optional[bool] = Field(False, description="是否禁用网关")
+    subnet_is_pools: Optional[bool] = Field(None, description="是否禁用DHCP")
+    subnet_pools: Optional[str] = Field(None, description="是否禁用DHCP")
+    subnet_dns: Optional[str] = Field(None, description="DNS")
+    subnet_route: Optional[str] = Field(None, description="路由")
+
+
+class OpenstackNetUpdate(BaseModel):
+    id: Optional[int] = Field(..., description="ID")
+    user_id: Optional[int] = Field(..., description="用户ID")
+    net_uuid: Optional[str] = Field(..., description="网络uuid")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    update_time: Optional[str] = Field(int(time.time()), description="更新时间")
+    remark: Optional[str] = Field(..., description="备注")
+
+
 class OpenstackSubNetUpdate(BaseModel):
     id: Optional[int] = Field(..., description="ID")
     user_id: Optional[int] = Field(..., description="用户ID")
@@ -175,7 +186,7 @@ class OpenstackSubNetUpdate(BaseModel):
 
 
 class OpenstackVolumeCreate(BaseModel):
-    user_id: Optional[int] = Field(..., description="用户ID")
+    user_id: Optional[int] = Field(1, description="用户ID")
     volume_name: Optional[str] = Field(None, description="卷名称")
     volume_uuid: Optional[str] = Field(None, description="卷uuid")
     volume_type: Optional[str] = Field(None, description="卷类型")
@@ -240,20 +251,20 @@ class OpenstackHostUpdate(BaseModel):
 
 
 class OpenstackFlavorCreate(BaseModel):
-    user_id: Optional[int] = Field(..., description="用户ID")
-    flavor_uuid: Optional[str] = Field(..., description="卷uuid")
-    create_time: Optional[int] = Field(..., description="创建时间")
-    update_time: Optional[str] = Field(..., description="更新时间")
-    remark: Optional[str] = Field(..., description="备注")
+    user_id: Optional[int] = Field(1, description="用户ID")
+    name: Optional[str] = Field(..., description="名称")
+    flavor_uuid: Optional[str] = Field(None, description="卷uuid")
+    ram: Optional[int] = Field(None, description="内存")
+    disk: Optional[int] = Field(None, description="硬盘")
+    vcpus: Optional[int] = Field(None, description="cpu")
+    status: Optional[str] = Field('1', description="状态")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    update_time: Optional[str] = Field(int(time.time()), description="更新时间")
+    remark: Optional[str] = Field(None, description="备注")
 
 
-class OpenstackFlavorUpdate(BaseModel):
+class OpenstackFlavorUpdate(OpenstackFlavorCreate):
     id: Optional[int] = Field(..., description="ID")
-    user_id: Optional[int] = Field(..., description="用户ID")
-    flavor_uuid: Optional[str] = Field(..., description="卷uuid")
-    create_time: Optional[int] = Field(..., description="创建时间")
-    update_time: Optional[str] = Field(..., description="更新时间")
-    remark: Optional[str] = Field(..., description="备注")
 
 
 class OpenstackResourcesCreate(BaseModel):

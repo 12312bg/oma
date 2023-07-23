@@ -15,7 +15,8 @@ from utils.response import respon_200, respon_2000
 from apps.common.schemas import ResultModel
 from .crud import users_db, menu_db, permission_db, role_db
 from .models import Role, Menu, Permission
-from .schemas import PageList, DataId, UserList, UserCreate, UserDelete, UserInfo, UserUpdate, RoleCreate, RoleUpdate, RoleDel, RoleInfo, MenuDel, MenuCreate, MenuUpdate, MenuInfo, \
+from .schemas import PageList, DataId, UserList, UserCreate, UserDelete, UserInfo, UserUpdate, RoleCreate, RoleUpdate, \
+    RoleDel, RoleInfo, MenuDel, MenuCreate, MenuUpdate, MenuInfo, \
     PermissionCreate, UserOut, UserRest, PermissionUpdate
 from utils.exception import ExceptionStatus
 from apps.common.depends import get_active_user
@@ -56,8 +57,9 @@ async def user_add(request_data: UserCreate, db=Depends(get_db)):
 
 @user_router.post("/user/delete", summary="用户删除==sys:user:del")
 async def user_delete(request_data: UserDelete, db=Depends(get_db)):
-    data = users_db.remove(db=db, id=request_data.id)
-    return respon_200(data=data)
+    for i in request_data.ids:
+        data = users_db.remove(db=db, id=int(i))
+    return respon_200(data='')
 
 
 @user_router.post("/user/info", summary="用户详情==sys:user:info", response_model=ResultModel[UserOut])
@@ -86,10 +88,11 @@ async def user_update(request_data: UserUpdate, db=Depends(get_db)):
 
 @user_router.post("/user/reset", summary="用户重置密码==sys:user:resetpwd")
 async def user_update(request_data: UserRest, db=Depends(get_db)):
-    if request_data.new_password != request_data.confirm_password:
-        raise HTTPException(status_code=ExceptionStatus.CODE_4006_USER.get("code"), detail=ExceptionStatus.CODE_4006_USER.get('msg'))
+    # if request_data.new_password != request_data.confirm_password:
+    #     raise HTTPException(status_code=ExceptionStatus.CODE_4006_USER.get("code"),
+    #                         detail=ExceptionStatus.CODE_4006_USER.get('msg'))
     _user = users_db.get(db=db, id=request_data.id)
-    data = users_db.reset_password(db=db, db_obj=_user, obj_in=request_data)
+    data = users_db.reset_password(db=db, db_obj=_user, obj_in={'new_password': request_data.user_password})
     return respon_200(data=data)
 
 
@@ -98,7 +101,8 @@ async def user_info_reset(request_data: UserRest, db=Depends(get_db), _user=Depe
     if users_db.authenticate(db=db, user_name=_user.user_name, user_password=request_data.old_password):
         data = users_db.reset_password(db=db, db_obj=_user, obj_in=request_data)
     else:
-        raise HTTPException(status_code=ExceptionStatus.CODE_4005_USER.get('code'), detail=ExceptionStatus.CODE_4005_USER.get('msg'))
+        raise HTTPException(status_code=ExceptionStatus.CODE_4005_USER.get('code'),
+                            detail=ExceptionStatus.CODE_4005_USER.get('msg'))
     return respon_200(data=data)
 
 
@@ -141,15 +145,17 @@ async def upload_avatar(file: UploadFile, db=Depends(get_db), _user=Depends(get_
 @role_router.post("/role/list", summary="角色列表==sys:role:list")
 async def role_list(request_data: PageList, db=Depends(get_db)):
     data = role_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    for i in data['dataList']:
+        i.role_menus_ids = [m.id for m in i.role_menus]
     return respon_200(data=data)
 
 
 @role_router.post("/role/add", summary="角色添加==sys:role:add")
 async def role_add(request_data: RoleCreate, db=Depends(get_db)):
+    print(jsonable_encoder(request_data))
     role_menus = request_data.role_menus
-    delattr(request_data, 'role_menus')
     _role = role_db.create_one(db=db, obj_in=request_data)
-    for i in role_menus:
+    for i in request_data.role_menus_ids:
         _menu = menu_db.get_one(db=db, id=int(i))
         _role.role_menus.append(_menu)
     db.commit()
@@ -158,6 +164,7 @@ async def role_add(request_data: RoleCreate, db=Depends(get_db)):
 
 @role_router.post("/role/delete", summary="角色删除==sys:role:del")
 async def role_delete(request_data: RoleDel, db=Depends(get_db)):
+    print(jsonable_encoder(request_data))
     data = role_db.remove(db=db, id=request_data.id)
     return respon_200(data=data)
 
@@ -170,7 +177,7 @@ async def role_inf(request_data: RoleInfo, db=Depends(get_db)):
 
 @role_router.post("/role/update", summary="角色更新==sys:role:update")
 async def user_update(request_data: RoleUpdate, db=Depends(get_db)):
-    menus_ids = [m.id for m in request_data.role_menus]
+    menus_ids = request_data.role_menus_ids
     _role = role_db.get(db=db, id=request_data.id)
     data = role_db.update_one(db=db, db_obj=_role, obj_in=request_data)
     menus_obj = db.query(Menu).filter(Menu.id.in_(menus_ids)).all()
@@ -182,7 +189,6 @@ async def user_update(request_data: RoleUpdate, db=Depends(get_db)):
 # menu
 @menu_router.post("/menu/list", summary="菜单列表==sys:menu:list")
 async def menu_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
-    print(jsonable_encoder(request_data))
     menus = []
     roles = []
     permissions = []

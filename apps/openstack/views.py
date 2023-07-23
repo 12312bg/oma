@@ -19,13 +19,16 @@ from db.database import get_db
 from utils.tools import random_str, run_in_background
 from utils.response import respon_200, respon_2000
 from utils.exception import ExceptionStatus
-from .crud import instance_db, image_db, net_db, volume_db, host_db, resource_db, flavor_db, cluster_db
-from .schemas import PageList, DataInfo, DataDelete, OpenstackHostCreate, OpenstackFlavorCreate, OpenstackInstanceCreate, OpenstackResourcesCreate, OpenstackImageCreate, \
+from .crud import instance_db, image_db, net_db, volume_db, host_db, resource_db, flavor_db, cluster_db, subnet_db
+from .schemas import PageList, DataInfo, DataDelete, OpenstackHostCreate, OpenstackFlavorCreate, \
+    OpenstackInstanceCreate, OpenstackResourcesCreate, OpenstackImageCreate, \
     OpenstackInstanceUpdate, \
-    OpenstackNetUpdate, OpenstackNetCreate, OpenstackHostUpdate, OpenstackImageUpdate, OpenstackFlavorUpdate, OpenstackVolumeUpdate, OpenstackVolumeCreate, \
+    OpenstackNetUpdate, OpenstackNetCreate, OpenstackHostUpdate, OpenstackImageUpdate, OpenstackFlavorUpdate, \
+    OpenstackVolumeUpdate, OpenstackVolumeCreate, \
     OpenstackResourcesUpdate, VolumeAttachment, VolumeActive, InstanceActive, InstanceUUID, ClusterUpdate, ClusterCreate
 from .openstakapis import OpenstackApis, get_openstacksdk
-from .opentasks import wait_instance_create, wait_instance_status, wait_image_import, wait_volume_create, wait_volume_attachment, wait_volume_status
+from .opentasks import wait_instance_create, wait_instance_status, wait_image_import, wait_volume_create, \
+    wait_volume_attachment, wait_volume_status
 from apps.common.depends import check_permission
 from .libs import check_flavor
 from apps.user.crud import users_db
@@ -52,7 +55,8 @@ project_domain_name = 'Default'
 auth_url = 'http://172.26.5.220:35357/v3'
 
 
-@instance_router.post("/instance/list", dependencies=[Depends(check_permission(["vms:instance:list"]))], summary="云主机列表")
+@instance_router.post("/instance/list", dependencies=[Depends(check_permission(["vms:instance:list"]))],
+                      summary="云主机列表")
 async def instance_list(request_data: PageList, db=Depends(get_db)):
     data = instance_db.get_list(db=db)
     for i in data['dataList']:
@@ -70,7 +74,9 @@ async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)
     if request_data.flavor_id:
         flavor_uuid = request_data.flavor_id
     else:
-        flavor_uuid = check_flavor(opensdk, {'ram': request_data.ram, "vcpus": request_data.vcpus, "disk": request_data.disk}, db)
+        flavor_uuid = check_flavor(opensdk,
+                                   {'ram': request_data.ram, "vcpus": request_data.vcpus, "disk": request_data.disk},
+                                   db)
     # 网络
     if request_data.networks_ids:
         networks_ids = jsonable_encoder(request_data.networks_ids)
@@ -143,7 +149,8 @@ async def instance_inf(request_data: InstanceActive, db=Depends(get_db)):
             run_in_background(wait_instance_status, args=(opensdk, instance, db, _instance, "ACTIVE"))
         elif request_data.active == 'snapshot_image':
             instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "snapshot_image"})
-            image = opensdk.conn.compute.create_server_image(server=_instance.instance_uuid, name=request_data.snapshot_name)
+            image = opensdk.conn.compute.create_server_image(server=_instance.instance_uuid,
+                                                             name=request_data.snapshot_name)
             image_db.create_one(db=db, obj_in={})
             run_in_background(wait_instance_status, args=(opensdk, instance, db, _instance, "ACTIVE"))
     return respon_200(data='')
@@ -222,20 +229,35 @@ async def image_update(request_data: OpenstackImageUpdate, db=Depends(get_db)):
 @net_router.post("/net/list", summary="网络列表")
 async def net_list(request_data: PageList, db=Depends(get_db)):
     data = net_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    for i in data['dataList']:
+        _user = users_db.get_one(db=db, id=i.user_id)
+        i.username = ''
+        if _user:
+            i.username = _user.user_name
     return respon_200(data=data)
 
 
 @net_router.post("/net/add", summary="网络添加")
 async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db)):
+    print(jsonable_encoder(request_data))
     network = opensdk.conn.network.create_network(name='my_network')
-    data = net_db.create_one(db=db, obj_in=request_data)
-    return respon_200(data=data)
+    _net = net_db.create_one(db=db, obj_in=request_data)
+    if request_data.is_subnet:
+        subnet_data = {'name': request_data.subnet_name, 'dns_nameservers': request_data.subnet_dns,
+                       'gateway_ip': request_data.subnet_gateway, 'ip_version': request_data.subnet_ipversion,
+                       'allocation_pools': request_data.subnet_pools, 'cidr': request_data.subnet_mask,
+                       'is_dhcp_enabled': request_data.subnet_is_pools, 'is_gateway_enabled': request_data.subnet_is_gateway, 'net_id': _net.id}
+        _subnet = subnet_db.create_one(db=db, obj_in=subnet_data)
+    return respon_200(data=_net)
 
 
 @net_router.post("/net/delete", summary="网络删除")
 async def net_delete(request_data: DataDelete, db=Depends(get_db)):
-    data = net_db.remove(db=db, id=request_data.id)
-    return respon_200(data=data)
+    print(jsonable_encoder(request_data))
+    if request_data.ids:
+        for i in request_data.ids:
+            data = net_db.remove(db=db, id=int(i))
+    return respon_200(data="")
 
 
 @net_router.post("/net/info", summary="网络详情")
@@ -246,7 +268,8 @@ async def net_inf(request_data: DataInfo, db=Depends(get_db)):
 
 @net_router.post("/net/update", summary="网络更新")
 async def net_update(request_data: OpenstackNetUpdate, db=Depends(get_db)):
-    data = net_db.update(db=db, user_data=request_data)
+    _net = net_db.get(db=db, id=request_data.id)
+    data = net_db.update_one(db=db, db_obj=_net, obj_in=request_data)
     return respon_200(data=data)
 
 
@@ -255,6 +278,11 @@ async def net_update(request_data: OpenstackNetUpdate, db=Depends(get_db)):
 async def volume_list(request_data: PageList, db=Depends(get_db)):
     # opensdk.cinder_activate()
     data = volume_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    for i in data['dataList']:
+        i.username = ''
+        _user = users_db.get_one(db=db, id=i.user_id)
+        if _user:
+            i.username = _user.user_name
     return respon_200(data=data)
 
 
@@ -278,7 +306,8 @@ async def volume_add(request_data: OpenstackVolumeCreate, db=Depends(get_db)):
 @volume_router.post("/volume/attachment", summary="卷挂载")
 async def volume_add(request_data: VolumeAttachment, db=Depends(get_db)):
     db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": request_data.volume_uuid})
-    attachment = opensdk.conn.compute.create_volume_attachment(request_data.instance_uuid, request_data.volume_uuid, device=request_data.device_name)
+    attachment = opensdk.conn.compute.create_volume_attachment(request_data.instance_uuid, request_data.volume_uuid,
+                                                               device=request_data.device_name)
     db_obj = volume_db.update_one(db=db, obj_in=request_data, db_obj=db_vol)
     background_thread = run_in_background(wait_volume_attachment, args=(opensdk, attachment, db, db_obj,))
     return respon_200(data=db_obj)
@@ -376,8 +405,9 @@ async def flavor_add(request_data: OpenstackFlavorCreate, db=Depends(get_db)):
 
 @flavor_router.post("/flavor/delete", summary="类型删除")
 async def flavor_delete(request_data: DataDelete, db=Depends(get_db)):
-    data = flavor_db.remove(db=db, id=request_data.id)
-    return respon_200(data=data)
+    for i in request_data.ids:
+        data = flavor_db.remove(db=db, id=int(i))
+    return respon_200(data='')
 
 
 @flavor_router.post("/flavor/info", summary="类型详情")

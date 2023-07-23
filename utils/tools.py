@@ -156,7 +156,6 @@ def get_all_layer_ids(data, pid):
             layer_ids.append(item['id'])
             parent_ids = get_all_layer_ids(data, item['pid'])
             layer_ids.extend(parent_ids)
-    print(layer_ids)
     return layer_ids
 
 

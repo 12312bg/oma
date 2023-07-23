@@ -78,7 +78,7 @@ class Menu(Base):
     pid = Column(Integer, default=0, comment='父菜单')
     create_time = Column(Integer, comment='创建时间')
     remark = Column(String(320), comment='备注')
-    menu_permissions = relationship('Permission', secondary=menus_premission_table, backref='permission_menus', lazy='joined', cascade='save-update, delete')
+    menu_permissions = relationship('Permission', secondary=menus_premission_table, backref='permission_menus', lazy='joined', cascade='save-update')
 
     # menu_roles = relationship('Role', secondary=roles_menus_table, back_populates='role_menus')
     def to_dict(self):
@@ -100,7 +100,7 @@ class Role(Base):
     sort = Column(Integer, comment='显示顺序')
     create_time = Column(Integer, comment='创建时间')
     remark = Column(String(320), comment='备注')
-    role_menus = relationship("Menu", secondary=roles_menus_table, backref="menu_roles", lazy='joined', cascade='save-update, delete')
+    role_menus = relationship("Menu", secondary=roles_menus_table, backref="menu_roles", lazy='joined',cascade='save-update')
 
     # role_users = relationship("User", secondary=users_roles_table, back_populates="user_roles")
     def to_dict(self):

@@ -4,10 +4,13 @@
 from typing import Any, Dict, Union, Optional, TypeVar
 
 from db.base import CRUDBase
-from .models import OpenstackImage, OpenstackHost, OpenstackFlavor, OpenstackResources, OpenstackInstance, OpenstackVolume, OpenstackNet, OpenstackSubNet, Cluster
-from .schemas import OpenstackHostCreate, OpenstackFlavorCreate, OpenstackInstanceCreate, OpenstackResourcesCreate, OpenstackImageCreate, OpenstackInstanceUpdate, \
-    OpenstackNetUpdate, OpenstackNetCreate, OpenstackHostUpdate, OpenstackImageUpdate, OpenstackFlavorUpdate, OpenstackVolumeUpdate, OpenstackVolumeCreate, \
-    OpenstackResourcesUpdate, ClusterCreate, ClusterUpdate
+from .models import OpenstackImage, OpenstackHost, OpenstackFlavor, OpenstackResources, OpenstackInstance, OpenstackVolume, OpenstackNet, \
+    OpenstackSubNet, Cluster
+from .schemas import OpenstackHostCreate, OpenstackFlavorCreate, OpenstackInstanceCreate, OpenstackResourcesCreate, OpenstackImageCreate, \
+    OpenstackInstanceUpdate, \
+    OpenstackNetUpdate, OpenstackNetCreate, OpenstackHostUpdate, OpenstackImageUpdate, OpenstackFlavorUpdate, OpenstackVolumeUpdate, \
+    OpenstackVolumeCreate, \
+    OpenstackResourcesUpdate, ClusterCreate, ClusterUpdate, OpenstackSubNetCreate, OpenstackSubNetUpdate
 from db.database import Base
 
 ModelType = TypeVar("ModelType", bound=Base)
@@ -41,7 +44,11 @@ class CRUDVolumes(CRUDBase[OpenstackVolume, OpenstackVolumeCreate, OpenstackVolu
     pass
 
 
-class CRUDcloud(CRUDBase[Cluster, ClusterCreate, ClusterUpdate]):
+class CRUDSubNet(CRUDBase[OpenstackSubNet, OpenstackSubNetCreate, OpenstackSubNetUpdate]):
+    pass
+
+
+class CRUDCloud(CRUDBase[Cluster, ClusterCreate, ClusterUpdate]):
     pass
 
 
@@ -50,6 +57,7 @@ image_db = CRUDImages(OpenstackImage)
 host_db = CRUDHost(OpenstackHost)
 flavor_db = CRUDFlavor(OpenstackFlavor)
 net_db = CRUDNet(OpenstackNet)
+subnet_db = CRUDSubNet(OpenstackSubNet)
 volume_db = CRUDVolumes(OpenstackVolume)
 resource_db = CRUDResources(OpenstackResources)
-cluster_db = CRUDcloud(Cluster)
+cluster_db = CRUDCloud(Cluster)

@@ -23,9 +23,10 @@ class DataId(BaseModel):
 
 class UserRest(BaseModel):
     id: int
+    user_password: Optional[str]
     old_password: Optional[str]
-    new_password: str
-    confirm_password: str
+    new_password: Optional[str]
+    confirm_password: Optional[str]
 
 
 class UserOut(BaseModel):
@@ -58,7 +59,8 @@ class UserCreate(BaseModel):
 
 
 class UserDelete(BaseModel):
-    id: int
+    id: Optional[int] = None
+    ids: Optional[list] = []
 
 
 class UserUpdate(BaseModel):
@@ -97,12 +99,13 @@ class UserGetToken(BaseModel):
 # role
 class RoleCreate(BaseModel):
     name: Optional[str] = Field(..., description="角色名")
-    role_key: Optional[str] = Field(..., description="角色key")
-    status: Optional[int] = Field(..., description="角色状态")
-    sort: Optional[int] = Field(..., description="显示顺序")
-    create_time: Optional[int] = Field(..., description="创建时间")
-    remark: Optional[str] = Field(..., description="备注")
+    role_key: Optional[str] = Field(None, description="角色key")
+    status: Optional[int] = Field(None, description="角色状态")
+    sort: Optional[int] = Field(0, description="显示顺序")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    remark: Optional[str] = Field(None, description="备注")
     role_menus: Optional[list] = []
+    role_menus_ids: Optional[list] = []
 
 
 class RoleUpdate(BaseModel):
@@ -114,6 +117,7 @@ class RoleUpdate(BaseModel):
     create_time: Optional[int] = Field(..., description="创建时间")
     remark: Optional[str] = Field(..., description="备注")
     role_menus: Optional[list] = []
+    role_menus_ids: Optional[list] = []
 
 
 class RoleDel(BaseModel):

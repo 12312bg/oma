@@ -3,7 +3,7 @@
 # @desc : user table
 import time
 import re
-from sqlalchemy import Boolean, Column, Integer, String, BigInteger
+from sqlalchemy import Boolean, Column, Integer, String, BigInteger, ForeignKey
 from sqlalchemy.orm import relationship, backref, DeclarativeBase
 from db.database import Base
 
@@ -89,6 +89,7 @@ class OpenstackNet(Base):
     create_time = Column(Integer, comment="创建时间")
     update_time = Column(Integer, comment="更新时间")
     remark = Column(String(320), comment='备注')
+    sub_net = relationship('OpenstackSubNet', backref='network_subnet', lazy='joined', cascade='save-update, delete')
 
 
 class OpenstackSubNet(Base):
@@ -100,12 +101,14 @@ class OpenstackSubNet(Base):
     network_id = Column(String(300), comment="网络id")
     dns_nameservers = Column(String(300), comment="网络DNS")
     gateway_ip = Column(String(300), comment="网络网关")
-    ip_version = Column(Integer, comment="ip版本")
+    ip_version = Column(String(300), comment="ip版本")
     allocation_pools = Column(String(300), comment="dhcp池")
     cidr = Column(String(300), comment="网段")
     is_dhcp_enabled = Column(Boolean, default=True, comment="网段")
+    is_gateway_enabled = Column(Boolean, default=True, comment="网段")
     status = Column(String(300), comment="状态")
     subnet_uuid = Column(String(300), comment="网络UUID")
+    net_id = Column(Integer, ForeignKey('openstack_net.id'), comment='关联主网络')
     create_time = Column(Integer, comment="创建时间")
     update_time = Column(Integer, comment="更新时间")
     remark = Column(String(320), comment='备注')
@@ -136,10 +139,12 @@ class OpenstackFlavor(Base):
     __tablename__ = "openstack_flavor"
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, comment="用户ID")
+    name = Column(String(300), comment="套餐名称")
     flavor_uuid = Column(String(300), comment="套餐UUID")
     ram = Column(Integer, comment="ram")
     vcpus = Column(Integer, comment="vcpus")
     disk = Column(Integer, comment="disk")
+    is_shared = Column(Boolean, default=True, comment="是否共享")
     status = Column(String(300), comment="状态")
     create_time = Column(Integer, comment="创建时间")
     update_time = Column(Integer, comment="更新时间")
