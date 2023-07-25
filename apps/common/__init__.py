@@ -6,3 +6,4 @@
 @version:  1.0
 @Desc   :  None
 """
+from apps.openstack.crud import resource_db

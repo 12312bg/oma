@@ -17,6 +17,7 @@ from apps.common.schemas import TokenPayload
 from apps.common.security import ALGORITHM
 from db.database import get_db
 from core import settings
+from . import resource_db
 
 reusable_oauth2 = OAuth2PasswordBearer(tokenUrl=f"{settings.API_STR}/login/access-token")
 db = Annotated[Session, Depends(get_db)]
@@ -66,7 +67,6 @@ def check_cookie(request: Request, db: db):
     print(request.get('path'))
     if request.get("path") in settings.COOKIE_NOT_CHECK:  # 不校验Cookie
         return
-
     session = request.cookies.get(settings.COOKIE_KEY)
     print('session', request.cookies)
     try:
@@ -74,13 +74,10 @@ def check_cookie(request: Request, db: db):
         # _user = User.get(session)
         # user_obj = user_crud.get(db, _user.id)  # noqa
         # assert user_obj, "用户不存在"  # 判断 user_obj 是否存在
-
         # old_user = UserInfo(**_user.dict())  # 旧用户信息
         # new_user = UserInfo.from_orm(user_obj)  # 新用户信息
         # assert old_user.version == new_user.version, "用户权限变更"  # 判断用户权限是否变更
-
         # assert old_user.dict() == new_user.dict(), "用户信息变更"  # 判断用户信息是否变更
-
         return _user
     except NotFoundError:
         raise ''
@@ -91,20 +88,29 @@ def check_cookie(request: Request, db: db):
 CheckCookie = Annotated[User, Depends(check_cookie)]
 
 
-def check_permission(code: list[str] | None = None):
+def check_permission(permission: list[str] | None = None):
     """ 校验权限code -- 鉴权"""
 
     def wrapper(request: Request, db: db, current_user: UserActive):
         # print(jsonable_encoder(current_user))
-        if not code:
+        if current_user.id == 1:
+            pass
+            # return current_user
+        if not permission:
             # pass
             # resource = resource_crud.get_resource_by_url(db, request.get("path").replace(settings.API_PREFIX, ""))
             # if resource and resource.permission_code not in _user.permission_codes:  # 查不到资源, 表示不需要权限
             raise ''
         else:
-            pass
+            print(request._body)
+            print(request.url)
             # if not set(code).issubset(set(_user.permission_codes)):  # 判断一个列表中是否包含另一个列表中的元素
             # raise ''
         # return current_user
 
     return wrapper
+
+
+def check_resource(user, request):
+    resource_db.get_filter(db=db, filters={'user_id': user.id})
+    return True

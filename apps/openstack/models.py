@@ -83,6 +83,7 @@ class OpenstackNet(Base):
     mtu = Column(Integer, default=1500, comment="mtu")
     provider_network_type = Column(String(300), comment="网络类型")
     provider_physical_network = Column(String(300), comment="物理网卡")
+    provider_segmentation_id = Column(Integer,comment='vlan id')
     status = Column(String(300), comment="状态")
     user_id = Column(Integer, comment="用户ID")
     net_uuid = Column(String(300), comment="网络UUID")

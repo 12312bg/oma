@@ -149,6 +149,7 @@ class OpenstackNetCreate(BaseModel):
     mtu: Optional[int] = Field(1500, description="mtu")
     provider_network_type: Optional[str] = Field(None, description="类型")
     provider_physical_network: Optional[str] = Field(None, description="物理网卡")
+    provider_segmentation_id: Optional[int] = Field(None, description="vlanid")
     status: Optional[str] = Field(0, description="状态")
     user_id: Optional[int] = Field(1, description="用户ID")
     net_uuid: Optional[str] = Field(None, description="网络uuid")
@@ -169,20 +170,16 @@ class OpenstackNetCreate(BaseModel):
 
 class OpenstackNetUpdate(BaseModel):
     id: Optional[int] = Field(..., description="ID")
-    user_id: Optional[int] = Field(..., description="用户ID")
-    net_uuid: Optional[str] = Field(..., description="网络uuid")
-    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
-    update_time: Optional[str] = Field(int(time.time()), description="更新时间")
-    remark: Optional[str] = Field(..., description="备注")
+    name: Optional[str] = Field(..., description="名称")
+    is_admin_state_up: Optional[int] = Field(1, description="是否启用")
+    is_shared: Optional[int] = Field(1, description="是否共享")
+    provider_network_type: Optional[str] = Field(None, description="类型")
+    provider_physical_network: Optional[str] = Field(None, description="物理网卡")
+    provider_segmentation_id: Optional[int] = Field(None, description="vlanid")
 
 
 class OpenstackSubNetUpdate(BaseModel):
     id: Optional[int] = Field(..., description="ID")
-    user_id: Optional[int] = Field(..., description="用户ID")
-    subnet_uuid: Optional[str] = Field(..., description="网络uuid")
-    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
-    update_time: Optional[str] = Field(int(time.time()), description="更新时间")
-    remark: Optional[str] = Field(..., description="备注")
 
 
 class OpenstackVolumeCreate(BaseModel):
@@ -316,7 +313,7 @@ class OpenstackGroupRuleUpdate(OpenstackGroupCreate):
 
 
 class OpenstackNatCreate(BaseModel):
-    dip : Optional[str] = Field(None, description="目标IP")
+    dip: Optional[str] = Field(None, description="目标IP")
     dport: Optional[str] = Field(None, description="目标端口")
     internal_ip: Optional[str] = Field(None, description="内网IP")
     internal_port: Optional[str] = Field(None, description="内网IP端口")

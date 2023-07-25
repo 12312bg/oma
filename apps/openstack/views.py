@@ -10,8 +10,11 @@
 import time
 import base64
 import threading
+import uuid
+
 from rich import print
 import asyncio
+
 from fastapi import FastAPI, BackgroundTasks
 from fastapi.encoders import jsonable_encoder
 from fastapi import APIRouter, Depends, HTTPException
@@ -31,9 +34,10 @@ from .schemas import PageList, DataInfo, DataDelete, OpenstackHostCreate, Openst
 from .openstakapis import OpenstackApis, get_openstacksdk
 from .opentasks import wait_instance_create, wait_instance_status, wait_image_import, wait_volume_create, \
     wait_volume_attachment, wait_volume_status
-from apps.common.depends import check_permission
+from apps.common.depends import check_permission, get_active_user
 from .libs import check_flavor
 from apps.user.crud import users_db
+from .openstack_active import OpenstackActive
 from utils.custom_log import my_logger
 from utils.loggers import logger
 
@@ -49,12 +53,14 @@ host_router = APIRouter(tags=['host'])
 flavor_router = APIRouter(tags=['flavor'])
 resource_router = APIRouter(tags=['resource'])
 safe_router = APIRouter(tags=['resource'])
-username = 'admin'
-password = 'nimda@2021'
-user_domain_name = 'Default'
-project_name = 'admin'
-project_domain_name = 'Default'
-auth_url = 'http://172.26.5.220:35357/v3'
+
+
+# username = 'admin'
+# password = 'nimda@2021'
+# user_domain_name = 'Default'
+# project_name = 'admin'
+# project_domain_name = 'Default'
+# auth_url = 'http://172.26.5.220:35357/v3'
 
 
 @instance_router.post("/instance/list", dependencies=[Depends(check_permission(["vms:instance:list"]))],
@@ -76,9 +82,7 @@ async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)
     if request_data.flavor_id:
         flavor_uuid = request_data.flavor_id
     else:
-        flavor_uuid = check_flavor(opensdk,
-                                   {'ram': request_data.ram, "vcpus": request_data.vcpus, "disk": request_data.disk},
-                                   db)
+        flavor_uuid = check_flavor(opensdk, {'ram': request_data.ram, "vcpus": request_data.vcpus, "disk": request_data.disk}, db)
     # 网络
     if request_data.networks_ids:
         networks_ids = jsonable_encoder(request_data.networks_ids)
@@ -241,23 +245,73 @@ async def net_list(request_data: PageList, db=Depends(get_db)):
 
 @net_router.post("/net/add", summary="网络添加")
 async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db)):
-    print(jsonable_encoder(request_data))
-    network = opensdk.conn.network.create_network(name='my_network')
+    # print(jsonable_encoder(request_data))
+    net_data = {
+        'name': request_data.name,
+        'admin_state_up': True,
+        'provider_network_type': request_data.provider_network_type,
+        'provider_physical_network': request_data.provider_physical_network,
+        'provider_segmentation_id': request_data.provider_segmentation_id,
+        'shared': request_data.is_shared}
+    network = OpenstackActive.openstack_add_net(**net_data)
+    request_data.net_uuid = network.id
     _net = net_db.create_one(db=db, obj_in=request_data)
-    if request_data.is_subnet:
-        subnet_data = {'name': request_data.subnet_name, 'dns_nameservers': request_data.subnet_dns,
-                       'gateway_ip': request_data.subnet_gateway, 'ip_version': request_data.subnet_ipversion,
-                       'allocation_pools': request_data.subnet_pools, 'cidr': request_data.subnet_mask,
-                       'is_dhcp_enabled': request_data.subnet_is_pools, 'is_gateway_enabled': request_data.subnet_is_gateway, 'net_id': _net.id}
-        _subnet = subnet_db.create_one(db=db, obj_in=subnet_data)
+
+    if request_data.is_subnet and request_data.subnet_name and request_data.subnet_ipversion and request_data.subnet_mask:
+        dhcp_pool = []
+        if not request_data.subnet_gateway:
+            request_data.subnet_gateway = None
+        if request_data.subnet_pools:
+            for i in request_data.subnet_pools.split('\n'):
+                dhcp_pool.append({'start': i.split(',')[0], 'end': i.split(',')[1]})
+        if request_data.subnet_dns:
+            subnet_dns = request_data.subnet_dns.split('\n')
+        else:
+            subnet_dns = None
+        if request_data.subnet_is_pools:
+            subbet_data = {
+                'network_id': network.id,
+                'name': request_data.subnet_name,
+                'cidr': request_data.subnet_mask,
+                'ip_version': request_data.subnet_ipversion[-1],
+                'gateway_ip': request_data.subnet_gateway,
+                'enable_dhcp': request_data.subnet_is_pools,
+                'dns_nameservers': subnet_dns,
+                'allocation_pools': dhcp_pool
+            }
+        else:
+            subbet_data = {
+                'network_id': network.id,
+                'name': request_data.subnet_name,
+                'cidr': request_data.subnet_mask,
+                'ip_version': request_data.subnet_ipversion[-1],
+                'gateway_ip': request_data.subnet_gateway,
+                'enable_dhcp': request_data.subnet_is_pools
+            }
+        try:
+            subnet = opensdk.conn.network.create_subnet(**subbet_data)
+        except:
+            # opensdk.conn.network.delete_network(network.id)
+            raise HTTPException(status_code=ExceptionStatus.CODE_4101_EXCE['code'], detail=ExceptionStatus.CODE_4101_EXCE['msg'])
+
+        if request_data.is_subnet:
+            subnet_data = {
+                'name': request_data.subnet_name, 'dns_nameservers': request_data.subnet_dns,
+                'gateway_ip': request_data.subnet_gateway, 'ip_version': request_data.subnet_ipversion,
+                'allocation_pools': request_data.subnet_pools, 'cidr': request_data.subnet_mask,
+                'is_dhcp_enabled': request_data.subnet_is_pools, 'is_gateway_enabled': request_data.subnet_is_gateway,
+                'net_id': _net.id, 'user_id': request_data.user_id, 'subnet_uuid': subnet.id, 'create_time': request_data.create_time,
+                'status': request_data.status}
+            _subnet = subnet_db.create_one(db=db, obj_in=subnet_data)
     return respon_200(data=_net)
 
 
 @net_router.post("/net/delete", summary="网络删除")
 async def net_delete(request_data: DataDelete, db=Depends(get_db)):
-    print(jsonable_encoder(request_data))
     if request_data.ids:
         for i in request_data.ids:
+            _net = net_db.get(db=db, id=int(i))
+            OpenstackActive.openstack_delete_net(_net.net_uuid)
             data = net_db.remove(db=db, id=int(i))
     return respon_200(data="")
 
@@ -271,6 +325,14 @@ async def net_inf(request_data: DataInfo, db=Depends(get_db)):
 @net_router.post("/net/update", summary="网络更新")
 async def net_update(request_data: OpenstackNetUpdate, db=Depends(get_db)):
     _net = net_db.get(db=db, id=request_data.id)
+    print(jsonable_encoder(request_data))
+    network = opensdk.conn.network.get_network(_net.net_uuid)
+    network.name = request_data.name
+    network.shared = request_data.is_shared
+    network.provider_network_type = request_data.provider_network_type
+    network.provider_physical_network = request_data.provider_physical_network
+    network.provider_segmentation_id = request_data.provider_segmentation_id
+    opensdk.conn.network.update_network(network)
     data = net_db.update_one(db=db, db_obj=_net, obj_in=request_data)
     return respon_200(data=data)
 
@@ -393,14 +455,25 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db)):
 
 
 # flavor_router
-@flavor_router.post("/flavor/list", summary="类型列表")
+@flavor_router.post("/flavor/list", dependencies=[Depends(check_permission(["vms:flavor:list"]))], summary="类型列表")
 async def flavor_list(request_data: PageList, db=Depends(get_db)):
     data = flavor_db.get_list(db=db, page=request_data.page, size=request_data.size)
     return respon_200(data=data)
 
 
-@flavor_router.post("/flavor/add", summary="类型添加")
-async def flavor_add(request_data: OpenstackFlavorCreate, db=Depends(get_db)):
+@flavor_router.post("/flavor/add", dependencies=[Depends(check_permission(["vms:flavor:add"]))], summary="类型添加")
+async def flavor_add(request_data: OpenstackFlavorCreate, db=Depends(get_db), _user=Depends(get_active_user)):
+    _flavor = flavor_db.get_filter(db=db, filters={'ram': request_data.ram, 'vcpus': request_data.vcpus, 'disk': request_data.disk})
+    if _flavor:
+        raise HTTPException(status_code=ExceptionStatus.CODE_4301_EXCE['code'], detail=ExceptionStatus.CODE_4301_EXCE['msg'])
+    flavor_data = {
+        "name": uuid.uuid1().hex,
+        'ram': request_data.ram * 1024,
+        'vcpus': request_data.vcpus,
+        'disk': request_data.disk
+    }
+    flavor = OpenstackActive.openstack_add_flavor(**flavor_data)
+    request_data.flavor_uuid = flavor.id
     data = flavor_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 
@@ -408,6 +481,8 @@ async def flavor_add(request_data: OpenstackFlavorCreate, db=Depends(get_db)):
 @flavor_router.post("/flavor/delete", summary="类型删除")
 async def flavor_delete(request_data: DataDelete, db=Depends(get_db)):
     for i in request_data.ids:
+        _flavor = flavor_db.get(db=db, id=int(i))
+        OpenstackActive.openstack_delete_flavor(_flavor.flavor_uuid)
         data = flavor_db.remove(db=db, id=int(i))
     return respon_200(data='')
 
@@ -418,9 +493,10 @@ async def flavor_info(request_data: DataInfo, db=Depends(get_db)):
     return respon_200(data=data)
 
 
-@flavor_router.post("/flavor/update", summary="权限更新")
+@flavor_router.post("/flavor/update", summary="类型更新")
 async def flavor_update(request_data: OpenstackFlavorUpdate, db=Depends(get_db)):
-    data = flavor_db.update(db=db, user_data=request_data)
+    _flavor = flavor_db.get(db=db, id=request_data.id)
+    data = flavor_db.update_one(db=db, db_obj=_flavor, obj_in=request_data)
     return respon_200(data=data)
 
 
@@ -582,4 +658,18 @@ async def safe_nat_info(request_data: DataInfo, db=Depends(get_db)):
 async def safe_nat_update(request_data: OpenstackNatUpdate, db=Depends(get_db)):
     group_obj = network_nat_db.get(db=db, id=request_data.id)
     data = network_nat_db.update_one(db=db, db_obj=group_obj, obj_in=request_data)
+    return respon_200(data=data)
+
+
+@safe_router.post("/cloud/user/static", summary="资源统计")
+async def cloud_user_info(request_data: OpenstackNatUpdate, db=Depends(get_db)):
+    """
+    :param request_data:
+    :param db:
+    :return:
+    虚拟机总数据量
+    """
+    data = {
+        "vms_count": 10,
+    }
     return respon_200(data=data)
