@@ -82,8 +82,19 @@ class OpenstackActive:
 
     @staticmethod
     @exception_handler_decorator
-    def openstack_create_security_group_rule(**kwargs):
-        security_group_rule = opensdk.conn.create_security_group_rule(**kwargs)
+    def openstack_create_security_group_rule(request_data):
+        rule_data = {
+            "security_group_id": request_data.security_group_id,
+            "direction": request_data.direction,
+            "ethertype": request_data.ethertype,
+            "protocol": request_data.protocol,
+            "port_range_min": request_data.port_range_min,
+            "port_range_max": request_data.port_range_max,
+            "remote_ip_prefix": request_data.remote_ip_prefix,
+            "remote_group_id": request_data.remote_group_id
+        }
+        print(rule_data)
+        security_group_rule = opensdk.conn.network.create_security_group_rule(**rule_data)
         return security_group_rule
 
     @staticmethod

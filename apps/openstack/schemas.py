@@ -297,12 +297,18 @@ class OpenstackGroupUpdate(OpenstackGroupCreate):
 
 
 class OpenstackGroupRuleCreate(BaseModel):
+    user_id: Optional[int] = Field(1, description="用户ID")
     direction: Optional[str] = Field(None, description="方向")
     protocol: Optional[str] = Field(None, description="协议")
-    ether_type: Optional[str] = Field(None, description="以太网类型")
-    port: Optional[str] = Field(None, description="端口")
-    ip_prefix: Optional[str] = Field(None, description="IP前缀")
-    remote_group: Optional[str] = Field(None, description="远程安全组")
+    ethertype: Optional[str] = Field(None, description="以太网类型")
+    port_range_max: Optional[int] = Field(None, description="端口")
+    port_range_min: Optional[int] = Field(None, description="端口")
+    remote_ip_prefix: Optional[str] = Field(None, description="IP前缀")
+    remote_group_id: Optional[str] = Field(None, description="远程安全组")
+    security_group_id: Optional[str] = Field(None, description="安全组")
+    port: Optional[str] = Field(None, description="安全组")
+    rule_uuid: Optional[str] = Field(None, description="rule_uuid")
+    status: Optional[str] = Field('1', description="状态")
     create_time: Optional[int] = Field(int(time.time()), description="创建时间")
     update_time: Optional[int] = Field(int(time.time()), description="更新时间")
     remark: Optional[str] = Field(None, description="备注")

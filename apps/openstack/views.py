@@ -597,13 +597,34 @@ async def safe_group_update(request_data: OpenstackGroupUpdate, db=Depends(get_d
 
 # safe group rule
 @safe_router.post("/safe/rule/list", summary="安全组规则列表")
-async def safe_group_rule_list(request_data: PageList, db=Depends(get_db)):
+async def safe_group_rule_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     data = safe_group_rule_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    for i in data['dataList']:
+        i.username = ''
+        _user = users_db.get_one(db=db, id=i.user_id)
+        if _user:
+            i.username = _user.user_name
     return respon_200(data=data)
 
 
 @safe_router.post("/safe/rule/add", summary="安全组规则添加")
 async def safe_group_rule_add(request_data: OpenstackGroupRuleCreate, db=Depends(get_db)):
+    print(jsonable_encoder(request_data))
+    group = safe_group_db.get_filter(db=db, filters={'name': 'default'})
+    if not request_data.port_range_max:
+        request_data.port_range_max = request_data.port_range_min
+    if request_data.remote_group_id == "default":
+        request_data.remote_group_id = group.group_uuid
+    else:
+        if not request_data.remote_ip_prefix:
+            if request_data.ethertype == "ipv4":
+                request_data.remote_ip_prefix = '0.0.0.0/0'
+            if request_data.ethertype == "ipv6":
+                request_data.remote_ip_prefix = '::/0'
+
+    request_data.security_group_id = group.group_uuid
+    _rule = OpenstackActive.openstack_create_security_group_rule(request_data)
+    request_data.rule_uuid = _rule.id
     data = safe_group_rule_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 
@@ -611,6 +632,8 @@ async def safe_group_rule_add(request_data: OpenstackGroupRuleCreate, db=Depends
 @safe_router.post("/safe/rule/delete", summary="安全组规则删除")
 async def safe_group_rule_delete(request_data: DataDelete, db=Depends(get_db)):
     for i in request_data.ids:
+        _rule = safe_group_rule_db.get(db=db, id=int(i))
+        OpenstackActive.openstack_delete_security_group_rule(_rule.rule_uuid)
         data = safe_group_rule_db.remove(db=db, id=int(i))
     return respon_200(data='')
 
