@@ -1,0 +1,91 @@
+# -*- coding: utf-8 -*-
+"""
+@author :  llq
+@file   :  data_format.py
+@time   :  2023/7/28  10:48
+@version:  1.0
+@Desc   :  None
+"""
+import time
+
+
+class OpenstackFormats:
+    instance_data = {
+        'add': {
+            'status': 'status',
+            'instance_uuid': 'id',
+            'name': 'name',
+            'hostname': 'hostname',
+            'user_id': 'user_id',
+            'image_id': 'image.id',
+            'flavor_name': 'flavor.id',
+            'host_id': 'host_id',
+            'ipv4': 'addresses',
+            'ipv6': 'addresses',
+            'networks_names': 'addresses',
+            'instance_name': 'instance_name',
+            'admin_password': 'admin_password',
+            'power_state': 'power_state',
+            'ipv4_mac': 'addresses',
+            'ipv6_mac': 'addresses',
+            'ram': 'flavor.ram',
+            'disk': 'flavor.disk',
+            'vcpus': 'flavor.vcpus',
+            "create_time": 'created_at'
+        },
+        'default': {
+            'user_id': 1
+        }
+    }
+    images = {
+        "fileds": {
+            "name": 'name',
+            "container_format": 'container_format',
+            "disk_format": 'disk_format',
+            "size": "size",
+            "status": "status",
+            "visibility": "visibility",
+            "url": "url",
+            "os_distro": "os_distro",
+            "os_version": "os_version",
+            "hw_disk_bus": "hw_disk_bus",
+            "hw_scsi_model": "hw_scsi_model",
+            "hw_qemu_guest_agent": "hw_qemu_guest_agent",
+            "image_uuid": "id",
+            "create_time": "created_at",
+            "user_id": "user_id"
+        },
+        "default": {"user_id": 1}
+    }
+    volume = {
+        "fileds": {
+            "volume_name": "name",
+            "user_id": "user_id",
+            "volume_type": "volume_type",
+            "snapshot_id": "snapshot_id",
+            "volume_uuid": "id",
+            "instance_uuid": "attachments",
+            "host": "host",
+            "image_id": "image_id",
+            "device_name": "attachments",
+            "size": "size",
+            "status": "status",
+            "create_time": "created_at",
+        },
+        "default": {"user_id": 1}
+    }
+    flavor = {
+        "fileds": {
+            "user_id": "user_id",
+            "name": "name",
+            "flavor_uuid": "id",
+            "ram": "ram",
+            "vcpus": "vcpus",
+            "disk": "disk",
+            "is_shared": "is_shared",
+            "is_disabled": "is_disabled",
+            "status": "status",
+            "create_time": "create_time"
+        },
+        "default": {"user_id": 1, "is_shared": False, "status": "1", "create_time": int(time.time())}
+    }

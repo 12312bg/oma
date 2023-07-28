@@ -78,7 +78,8 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
             db_obj = db.query(self.model).filter(self.model.id == id).first()
         return db_obj
 
-    def get_list(self, db: Session, *, page: int = 1, size: int = 10, filters: dict = None, fields: list = None, filters_exp: list = [], search_exp: list = None, sort='') -> Dict[
+    def get_list(self, db: Session, *, page: int = 1, size: int = 10, filters: dict = None, fields: list = None, filters_exp: list = [],
+                 search_exp: list = None, sort='') -> Dict[
         str, List[ModelType]]:
         """
         获取 skip-limit 的对象集
@@ -166,6 +167,8 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         :param obj_in: 更新模型 或者 字典数据
         :return: orm模型对象
         """
+        if isinstance(db_obj, dict):
+            db_obj = self.get(db=db, id=db_obj['id'])
         obj_data = jsonable_encoder(db_obj)
         if isinstance(obj_in, dict):
             update_data = obj_in

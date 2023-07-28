@@ -1,0 +1,216 @@
+# -*- coding: utf-8 -*-
+"""
+@author :  llq
+@file   :  openstack.py
+@time   :  2023/7/25  18:11
+@version:  1.0
+@Desc   :  None
+"""
+import argparse
+import sys, json, sys, readline
+from datetime import datetime
+from apps.openstack.crud import instance_db, image_db, volume_db, flavor_db, net_db, network_nat_db
+from db.database import get_dbs
+from apps.openstack.openstack_active import OpenstackActive
+from apps.openstack.data_format import OpenstackFormats
+from apps.openstack.models import OpenstackInstance
+from sqlalchemy import inspect
+
+db = get_dbs()
+
+
+def get_instance():
+    db = get_dbs()
+    try:
+        instance = OpenstackActive.openstack_list_instance()
+        for i in instance:
+            comm = {'networks_names': [], 'ipv4': [], 'ipv6': []}
+            for net in i.addresses:
+                comm['networks_names'].append(net)
+                for ipinfo in i.addresses[net]:
+                    if ipinfo['version'] == 6:
+                        comm['ipv6'].append({'ip': ipinfo.get('addr'), 'mac': ipinfo.get('OS-EXT-IPS-MAC:mac_addr'), 'type': ipinfo.get('OS-EXT-IPS:type')})
+                    else:
+                        comm['ipv4'].append({'ip': ipinfo.get('addr'), 'mac': ipinfo.get('OS-EXT-IPS-MAC:mac_addr'), 'type': ipinfo.get('OS-EXT-IPS:type')})
+            new_data = {}
+            _add = OpenstackFormats.instance_data['add']
+            for k, v in _add.items():
+                if k == "networks_names":
+                    new_data['networks_names'] = json.dumps(comm.get('networks_names'))
+                elif k == 'ipv4':
+                    new_data['ipv4'] = json.dumps([ip.get('ip') for ip in comm.get('ipv4')])
+                elif k == 'ipv6':
+                    new_data['ipv6'] = json.dumps([ip.get('ip') for ip in comm.get('ipv6')])
+                elif k == 'ipv4_mac':
+                    new_data['ipv4_mac'] = json.dumps([ip.get('mac') for ip in comm.get('ipv4')])
+                elif k == 'ipv6_mac':
+                    new_data['ipv6_mac'] = json.dumps([ip.get('mac') for ip in comm.get('ipv6')])
+                elif k == 'user_id':
+                    new_data[k] = OpenstackFormats.instance_data['default'][k]
+                elif k == 'create_time':
+                    dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
+                    new_data[k] = int(dt_obj.timestamp())
+                elif k == 'ram':
+                    new_data[k] = int(eval(f'i.{v}') / 1024)
+                else:
+                    new_data[k] = eval(f'i.{v}')
+            _instance = instance_db.get_filter(db=db, filters={'instance_uuid': i.id})
+            if _instance:
+                try:
+                    instance_db.update_one(db=db, db_obj=_instance, obj_in=new_data)
+                    print('===')
+                except Exception as e:
+                    print(e)
+            else:
+                try:
+                    instance_db.create_one(db=db, obj_in=new_data)
+                except Exception as e:
+                    print(e)
+    except Exception as e:
+        print(e)
+
+
+def get_images():
+    images = OpenstackActive.openstack_list_image()
+    _add = OpenstackFormats.images['fileds']
+    for i in images:
+        try:
+            new_data = {}
+            for k, v in _add.items():
+                if k == "size":
+                    new_data[k] = int(eval(f'i.{v}') / 1024 / 1024)
+                elif k == "create_time":
+                    dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
+                    new_data[k] = int(dt_obj.timestamp())
+                elif k == "user_id":
+                    new_data[k] = OpenstackFormats.images['default'][k]
+                else:
+                    new_data[k] = eval(f'i.{v}')
+            _image = image_db.get_filter(db=db, filters={'image_uuid': i.id})
+            if _image:
+                image_db.update_one(db=db, db_obj=_image, obj_in=new_data)
+            else:
+                image_db.create_one(db=db, obj_in=new_data)
+        except:
+            pass
+
+
+def get_volumes():
+    try:
+        volumes = OpenstackActive.openstack_list_volume()
+        _fileds = OpenstackFormats.volume['fileds']
+        for i in volumes:
+            new_data = {}
+            for k, v in _fileds.items():
+                if k == "size":
+                    new_data[k] = int(eval(f'i.{v}') / 1024)
+                elif k == "instance_uuid":
+                    if eval(f'i.{v}'):
+                        new_data[k] = eval(f'i.{v}')[0]['server_id']
+                    else:
+                        new_data[k] = ""
+                elif k == "create_time":
+                    dt_obj = datetime.strptime(eval(f'i.{v}').split('.')[0], "%Y-%m-%dT%H:%M:%S")
+                    new_data[k] = int(dt_obj.timestamp())
+                elif k == "device_name":
+                    if eval(f'i.{v}'):
+                        new_data[k] = eval(f'i.{v}')[0]['device']
+                    else:
+                        new_data[k] = ""
+                elif k == "user_id":
+                    new_data[k] = OpenstackFormats.volume['default'][k]
+                else:
+                    new_data[k] = eval(f'i.{v}')
+            _volume = volume_db.get_filter(db=db, filters={'volume_uuid': i.id})
+            if _volume:
+                volume_db.update_one(db=db, db_obj=_volume, obj_in=new_data)
+            else:
+                volume_db.create_one(db=db, obj_in=new_data)
+    except Exception as e:
+        print(e)
+
+
+def get_flavor():
+    try:
+        flavor = OpenstackActive.openstack_list_flavor()
+        _fileds = OpenstackFormats.flavor['fileds']
+        for i in flavor:
+            new_data = {}
+            for k, v in _fileds.items():
+                if k == "ram":
+                    new_data[k] = int(eval(f'i.{v}') / 1024)
+                else:
+                    if not hasattr(i, v):
+                        new_data[k] = OpenstackFormats.flavor['default'][k]
+                    else:
+                        new_data[k] = eval(f'i.{v}')
+            _flavor = flavor_db.get_filter(db=db, filters={'flavor_uuid': i.id})
+            if _flavor:
+                del new_data['name']
+                flavor_db.update_one(db=db, db_obj=_flavor, obj_in=new_data)
+            else:
+                flavor_db.create_one(db=db, obj_in=new_data)
+    except Exception as e:
+        print(e)
+
+
+def main():
+    # 显示命令提示符
+    prompt = '(openstack) '
+    parser = argparse.ArgumentParser(prog='oms.py', description='OMS command-line utility')
+    # 添加顶级参数（可选）
+    parser.add_argument('-v', '--verbose', action='store_true', help='Verbose mode')
+    # 创建子命令解析器
+    subparsers = parser.add_subparsers(dest='command', help='Available commands')
+    # 创建 'user' 子命令解析器
+    user_parser = subparsers.add_parser('user', help='User related commands')
+    user_subparsers = user_parser.add_subparsers(dest='subcommand', help='Available user commands')
+    # 创建 'user list' 子命令
+    user_list_parser = user_subparsers.add_parser('list', help='List all users')
+    # 创建 'user add' 子命令
+    user_add_parser = user_subparsers.add_parser('add', help='Add a user')
+    user_add_parser.add_argument('username', type=str, help='Username of the user')
+    user_add_parser.add_argument('email', type=str, help='Email of the user')
+    # 配置自动补全
+    readline.set_completer_delims(' \t\n')
+    readline.parse_and_bind('tab: complete')
+    # print(OpenstackInstance.__table__.columns.keys())
+    args = parser.parse_args()
+    inspector = inspect(OpenstackInstance)
+    columns = inspector.columns
+    # get_instance()
+    # get_images()
+    # get_volumes()
+    get_flavor()
+    # 在这里编写相应子命令的逻辑
+    if args.command == 'user':
+        get_instance()
+        if args.subcommand == 'list':
+            # 处理 'user list' 命令
+            print('Listing all users...')
+        elif args.subcommand == 'add':
+            # 处理 'user add' 命令
+            print(f'Adding new user: {args.username}, Email: {args.email}')
+        else:
+            # 未知的 'user' 子命令
+            parser.print_help()
+    else:
+        # 未知的顶级命令
+        # parser.print_help()
+        while True:
+            # 获取用户输入
+            user_input = input(prompt)
+            # 处理用户输入
+            if user_input == 'quit':
+                break
+            elif user_input == "instance":
+                get_volumes()
+            elif user_input.strip() in ['-h', '--help']:
+                parser.print_help()
+            else:
+                # 在这里添加处理命令的代码
+                print(f'Running command: {user_input}')
+
+
+if __name__ == '__main__':
+    main()

@@ -8,6 +8,8 @@
 @Desc    :   None
 """
 from .crud import instance_db, image_db, net_db, volume_db, host_db, resource_db, flavor_db
+from utils.loggers import logger
+from openstack import exceptions
 
 
 def wait_instance_status(opensdk, instance, db, db_obj, status):
@@ -77,7 +79,8 @@ def wait_volume_create(opensdk, volume, db, db_obj):
     try:
         img = opensdk.conn.block_storage.wait_for_status(volume, status='available')
         data = volume_db.update_one(db=db, db_obj=db_obj, obj_in={"status": img.status})
-    except:
+    except Exception as e:
+        print('eeee', e)
         data = None
     return data
 
@@ -102,11 +105,11 @@ def wait_volume_status(opensdk, volume, db, db_obj, status):
         if isinstance(volume, str):
             volume = opensdk.conn.block_storage.get_volume(volume)
         img = opensdk.conn.block_storage.wait_for_status(volume, status=status)
-        update_data = {
-            "status": img.status
-        }
-        data = volume_db.update_one(db=db, db_obj=db_obj, obj_in=update_data)
-    except:
+        data = volume_db.update_one(db=db, db_obj=db_obj, obj_in={'status': img.status})
+    except exceptions.ResourceNotFound:
+        data = volume_db.remove(db=db, id=db_obj.id)
+    except Exception as e:
+        logger.error(e)
         data = None
     return data
 

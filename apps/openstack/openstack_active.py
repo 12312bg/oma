@@ -28,24 +28,35 @@ def excep_code(e):
 
 def exception_handler_decorator(func):
     def wrapper(*args, **kwargs):
+
+        is_except = True
+        if not kwargs.get('is_except') is None:
+            is_except = kwargs.pop('is_except')
         try:
             return func(*args, **kwargs)
         except exceptions.BadRequestException as e:
             logger.error(e)
-            print('BadRequestException')
-            excep_code(e)
+            if is_except:
+                excep_code(e)
+            else:
+                return e
         except exceptions.ConflictException as e:
             logger.error(e)
-            print('ConflictException')
-            excep_code(e)
+            if is_except:
+                excep_code(e)
+            return e
         except exceptions.SDKException as e:
             logger.error(e)
-            print('SDKException')
-            raise HTTPException(status_code=ExceptionStatus.CODE_4111_EXCE['code'], detail=ExceptionStatus.CODE_4111_EXCE['msg'])
+            if is_except:
+                raise HTTPException(status_code=ExceptionStatus.CODE_4111_EXCE['code'], detail=ExceptionStatus.CODE_4111_EXCE['msg'])
+            else:
+                return e
         except Exception as e:
-            print('Exception')
             logger.error(e)
-            raise HTTPException(status_code=ExceptionStatus.CODE_4110_EXCE['code'], detail=ExceptionStatus.CODE_4110_EXCE['msg'])
+            if is_except:
+                raise HTTPException(status_code=ExceptionStatus.CODE_4110_EXCE['code'], detail=ExceptionStatus.CODE_4110_EXCE['msg'])
+            else:
+                return e
 
     return wrapper
 
@@ -82,6 +93,12 @@ class OpenstackActive:
 
     @staticmethod
     @exception_handler_decorator
+    def openstack_delete_volume(uuid):
+        flavor = opensdk.conn.block_storage.delete_volume(uuid)
+        return flavor
+
+    @staticmethod
+    @exception_handler_decorator
     def openstack_create_security_group_rule(request_data):
         rule_data = {
             "security_group_id": request_data.security_group_id,
@@ -93,7 +110,6 @@ class OpenstackActive:
             "remote_ip_prefix": request_data.remote_ip_prefix,
             "remote_group_id": request_data.remote_group_id
         }
-        print(rule_data)
         security_group_rule = opensdk.conn.network.create_security_group_rule(**rule_data)
         return security_group_rule
 
@@ -102,3 +118,45 @@ class OpenstackActive:
     def openstack_delete_security_group_rule(uuid):
         security_group_rule = opensdk.conn.delete_security_group_rule(uuid)
         return security_group_rule
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_list_instance(**kwargs):
+        instance = opensdk.conn.compute.servers(details=True,  **kwargs)
+        return instance
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_list_volume(**kwargs):
+        volumes = opensdk.conn.block_store.volumes(details=True, all_projects=all, **kwargs)
+        return volumes
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_list_net(**kwargs):
+        network = opensdk.conn.networks(details=True, all_projects=all, **kwargs)
+        return network
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_list_subnet(**kwargs):
+        subnetwork = opensdk.conn.network.subnets()(details=True, all_projects=all, **kwargs)
+        return subnetwork
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_list_ports(**kwargs):
+        ports = opensdk.conn.network.ports()(details=True, all_projects=all, **kwargs)
+        return ports
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_list_image(**kwargs):
+        images = opensdk.conn.image.images(details=True, all_projects=all, **kwargs)
+        return images
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_list_flavor(**kwargs):
+        flavor = opensdk.conn.compute.flavors(details=True, all_projects=all, **kwargs)
+        return flavor

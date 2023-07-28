@@ -8,7 +8,7 @@
 @Desc    :   None
 '''
 import time
-import base64
+import base64, json
 import threading
 import uuid
 
@@ -70,8 +70,12 @@ async def instance_list(request_data: PageList, db=Depends(get_db)):
     for i in data['dataList']:
         user_obj = users_db.get(db=db, id=i.user_id)
         i.user_name = user_obj.user_name
+        i.ipv4 = json.loads(i.ipv4)
+        i.ipv4_mac = json.loads(i.ipv4_mac)
+        i.ipv6_mac = json.loads(i.ipv6_mac)
+        i.ipv6 = json.loads(i.ipv6)
+        i.networks_names = json.loads(i.networks_names)
         i.image_name = "Centos"
-        i.flavor_name = "T3"
         i.host_name = "node001"
     return respon_200(data=data)
 
@@ -351,20 +355,24 @@ async def volume_list(request_data: PageList, db=Depends(get_db)):
 
 
 @volume_router.post("/volume/add", summary="卷添加")
-async def volume_add(request_data: OpenstackVolumeCreate, db=Depends(get_db)):
-    vol = {
-        "name": request_data.volume_name,
-        "size": request_data.size,
-        "volume_type": request_data.volume_type
-
-    }
-    volume = opensdk.conn.block_storage.create_volume(**vol)
-    request_data.volume_uuid = volume.id
-    request_data.create_time = int(time.time())
-    request_data.update_time = int(time.time())
-    db_obj = volume_db.create_one(db=db, obj_in=request_data)
-    background_thread = run_in_background(wait_volume_create, args=(opensdk, volume, db, db_obj,))
-    return respon_200(data=db_obj)
+async def volume_add(request_data: OpenstackVolumeCreate, db=Depends(get_db), _user=Depends(get_active_user)):
+    print(jsonable_encoder(request_data))
+    for v in request_data.dataDisk:
+        vol = {
+            "name": v.get('volume_name'),
+            "size": v.get('size'),
+            "volume_type": 'ceph'
+        }
+        volume = opensdk.conn.block_storage.create_volume(**vol)
+        request_data.user_id = _user.id
+        request_data.volume_uuid = volume.id
+        request_data.volume_name = v.get('volume_name')
+        request_data.size = v.get('size')
+        request_data.create_time = int(time.time())
+        request_data.update_time = int(time.time())
+        db_obj = volume_db.create_one(db=db, obj_in=request_data)
+        background_thread = run_in_background(wait_volume_create, args=(opensdk, volume, db, jsonable_encoder(db_obj)))
+    return respon_200(data='')
 
 
 @volume_router.post("/volume/attachment", summary="卷挂载")
@@ -406,8 +414,12 @@ async def volume_add(request_data: VolumeActive, db=Depends(get_db)):
 
 @volume_router.post("/volume/delete", summary="卷删除")
 async def volume_delete(request_data: DataDelete, db=Depends(get_db)):
-    data = volume_db.remove(db=db, id=request_data.id)
-    return respon_200(data=data)
+    for i in request_data.ids:
+        _vol = volume_db.get(db=db, id=int(i))
+        volume_db.update_one(db=db, db_obj=_vol, obj_in={'status': 'deleting'})
+        OpenstackActive.openstack_delete_volume(_vol.volume_uuid)
+        run_in_background(wait_volume_status, args=(opensdk, _vol.volume_uuid, db, _vol, 'deleted'))
+    return respon_200(data='')
 
 
 @volume_router.post("/volume/info", summary="卷详情")

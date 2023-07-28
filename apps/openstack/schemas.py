@@ -183,6 +183,7 @@ class OpenstackSubNetUpdate(BaseModel):
 
 
 class OpenstackVolumeCreate(BaseModel):
+    dataDisk: Optional[list] = None
     user_id: Optional[int] = Field(1, description="用户ID")
     volume_name: Optional[str] = Field(None, description="卷名称")
     volume_uuid: Optional[str] = Field(None, description="卷uuid")
