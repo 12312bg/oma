@@ -43,9 +43,9 @@ class OpenstackFormats:
             "container_format": 'container_format',
             "disk_format": 'disk_format',
             "size": "size",
+            "image_type": 'properties.image_type',
             "status": "status",
             "visibility": "visibility",
-            "url": "url",
             "os_distro": "os_distro",
             "os_version": "os_version",
             "hw_disk_bus": "hw_disk_bus",
@@ -53,7 +53,12 @@ class OpenstackFormats:
             "hw_qemu_guest_agent": "hw_qemu_guest_agent",
             "image_uuid": "id",
             "create_time": "created_at",
-            "user_id": "user_id"
+            "user_id": "user_id",
+            "hw_vif_model": "hw_vif_model",
+            "hw_video_model": "hw_video_model",
+            "hw_firmware_type": "properties.hw_firmware_type",
+            "hw_cdrom_bus": "properties.hw_cdrom_bus",
+            "os_type": "os_type"
         },
         "default": {"user_id": 1}
     }

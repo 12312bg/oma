@@ -17,15 +17,16 @@ import random
 
 from db.base import CRUDBase
 from .models import SysLogs, SysSeting, SysGlobal
-from .schemas import SysLogsCreate, SysLogsUpdate
+from .schemas import SysLogsCreate, SysLogsUpdate, SysGlobalCreate, SysGlobalUpdate
 
 
 class CRUDSysLogs(CRUDBase[SysLogs, SysLogsCreate, SysLogsUpdate]):
     pass
 
 
-class CRUDSysLogs(CRUDBase[SysLogs, SysLogsCreate, SysLogsUpdate]):
+class CRUDGlobal(CRUDBase[SysGlobal, SysGlobalCreate, SysGlobalUpdate]):
     pass
 
 
-syslog_db = CRUDSysLogs(SysLogsCreate)
+syslog_db = CRUDSysLogs(SysLogs)
+global_db = CRUDGlobal(SysGlobal)

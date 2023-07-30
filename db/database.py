@@ -3,8 +3,7 @@
 # @desc : database
 import re
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, DeclarativeBase, mapped_column, relationship, Mapped, declared_attr
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from typing import Generator
 from sqlalchemy.pool import NullPool
 
@@ -13,7 +12,6 @@ import pymysql
 
 pymysql.install_as_MySQLdb()
 # 创建数据库引擎
-print(settings.DATABASE_URI)
 engine = create_engine(settings.DATABASE_URI, poolclass=NullPool, echo=False)
 
 # 创建数据库会话

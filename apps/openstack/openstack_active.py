@@ -3,6 +3,7 @@ from openstack import exceptions
 from .openstakapis import OpenstackApis, get_openstacksdk
 from utils.exception import ExceptionStatus
 from utils.loggers import logger
+from fastapi import BackgroundTasks
 
 opensdk = get_openstacksdk()
 
@@ -93,6 +94,25 @@ class OpenstackActive:
 
     @staticmethod
     @exception_handler_decorator
+    def openstack_import_image(image, method, uri):
+        image = opensdk.conn.image.import_image(image, method=method, uri=uri)
+        return image
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_upload_image(image, file):
+        image = opensdk.conn.image.upload(image, file)
+        return image
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_update_image(image_id, **kwargs):
+        print(kwargs, image_id)
+        image = opensdk.conn.image.update_image(image=image_id, **kwargs)
+        return image
+
+    @staticmethod
+    @exception_handler_decorator
     def openstack_delete_volume(uuid):
         flavor = opensdk.conn.block_storage.delete_volume(uuid)
         return flavor
@@ -122,7 +142,7 @@ class OpenstackActive:
     @staticmethod
     @exception_handler_decorator
     def openstack_list_instance(**kwargs):
-        instance = opensdk.conn.compute.servers(details=True,  **kwargs)
+        instance = opensdk.conn.compute.servers(details=True, **kwargs)
         return instance
 
     @staticmethod
@@ -146,7 +166,7 @@ class OpenstackActive:
     @staticmethod
     @exception_handler_decorator
     def openstack_list_ports(**kwargs):
-        ports = opensdk.conn.network.ports()(details=True, all_projects=all, **kwargs)
+        ports = opensdk.conn.network.ports(details=True, all_projects=all, **kwargs)
         return ports
 
     @staticmethod

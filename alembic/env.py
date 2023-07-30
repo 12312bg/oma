@@ -4,6 +4,7 @@ from sqlalchemy import pool
 from alembic import context
 from db.database import Base
 from apps.user.models import *
+from apps.sys.models import *
 from apps.openstack.models import *
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -15,7 +15,7 @@ import uuid
 from rich import print
 import asyncio
 
-from fastapi import FastAPI, BackgroundTasks
+from fastapi import FastAPI, BackgroundTasks, UploadFile, File
 from fastapi.encoders import jsonable_encoder
 from fastapi import APIRouter, Depends, HTTPException
 from db.database import get_db
@@ -33,7 +33,7 @@ from .schemas import PageList, DataInfo, DataDelete, OpenstackHostCreate, Openst
     OpenstackNatCreate, OpenstackGroupCreate, OpenstackGroupRuleCreate, OpenstackGroupRuleUpdate, OpenstackGroupUpdate
 from .openstakapis import OpenstackApis, get_openstacksdk
 from .opentasks import wait_instance_create, wait_instance_status, wait_image_import, wait_volume_create, \
-    wait_volume_attachment, wait_volume_status
+    wait_volume_attachment, wait_volume_status, wait_image_status
 from apps.common.depends import check_permission, get_active_user
 from .libs import check_flavor
 from apps.user.crud import users_db
@@ -184,43 +184,63 @@ async def instance_vnc(request_data: InstanceUUID, db=Depends(get_db)):
 # image_router
 @image_router.post("/image/list", summary="镜像列表")
 async def image_list(request_data: PageList, db=Depends(get_db)):
-    data = image_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    data = image_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
     return respon_200(data=data)
 
 
 @image_router.post("/image/add", summary="镜像添加")
 async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db)):
+    print(jsonable_encoder(request_data))
     image_params = {
         "name": request_data.name,
         "container_format": request_data.container_format,
         "disk_format": request_data.disk_format,
         "visibility": request_data.visibility,
         "hw_disk_bus": request_data.hw_disk_bus,
+        "hw_vif_model": request_data.hw_vif_model,
+        "hw_video_model": request_data.hw_video_model,
+        "hw_firmware_type": request_data.hw_firmware_type,
+        "hw_cdrom_bus": request_data.hw_cdrom_bus,
+        "hw_boot_menu": request_data.hw_boot_menu,
+        "os_type": request_data.os_type,
+        "os_distro": request_data.os_distro,
+        "os_version": request_data.os_version,
         "hw_qemu_guest_agent": request_data.hw_qemu_guest_agent,
         "hw_scsi_model": request_data.hw_scsi_model,
         "allow_duplicates": True
     }
-    if request_data.url:
-        image = opensdk.create_image(url=request_data.url, **image_params)
-        opensdk.conn.image.import_image(
-            image,
-            method='web-download',
-            uri=request_data.url,
-        )
-    else:
-        image = opensdk.create_image(data='', **image_params)
-
+    image = opensdk.create_image(url=request_data.image_soure_value, **image_params)
     request_data.create_time = int(time.time())
     request_data.update_time = int(time.time())
+    request_data.image_uuid = image.id
+    request_data.status = image.id
     db_obj = image_db.create_one(db=db, obj_in=request_data)
+    if request_data.image_soure == 'url':
+        OpenstackActive.openstack_import_image(
+            image,
+            method='web-download',
+            uri=request_data.image_soure_value
+        )
+    else:
+        OpenstackActive.openstack_upload_image(image, request_data.file.file)
+    db_obj = image_db.update_one(db=db, db_obj=db_obj, obj_in={'status': 'importing'})
     background_thread = run_in_background(wait_image_import, args=(opensdk, image, db, db_obj,))
     return respon_200(data=db_obj)
 
 
 @image_router.post("/image/delete", summary="镜像删除")
 async def image_delete(request_data: DataDelete, db=Depends(get_db)):
-    data = image_db.remove(db=db, id=request_data.id)
-    return respon_200(data=data)
+    for i in request_data.ids:
+        _image = image_db.get_one(db=db, id=int(i))
+        image_db.update_one(db=db, db_obj=_image, obj_in={'status': 'deleted'})
+        if _image.image_uuid:
+            image = opensdk.conn.image.delete_image(_image.image_uuid)
+            if image is None:
+                data = image_db.remove(db=db, id=int(i))
+            # run_in_background(wait_image_status, args=(opensdk, _image.image_uuid, db, jsonable_encoder(_image), 'None', 'delete'))
+        else:
+            data = image_db.remove(db=db, id=int(i))
+    return respon_200(data='data')
 
 
 @image_router.post("/image/info", summary="镜像详情")
@@ -231,14 +251,29 @@ async def image_inf(request_data: DataInfo, db=Depends(get_db)):
 
 @image_router.post("/image/update", summary="镜像更新")
 async def image_update(request_data: OpenstackImageUpdate, db=Depends(get_db)):
-    data = image_db.update(db=db, user_data=request_data)
-    return respon_200(data=data)
+    open_data = {}
+    open_dict = jsonable_encoder(request_data)
+    for i in open_dict:
+        if i == "id":
+            pass
+        elif i == "hw_boot_menu":
+            if open_dict.get(i):
+                open_data[i] = 'true'
+            else:
+                open_data[i] = 'false'
+        else:
+            if open_dict.get(i):
+                open_data[i] = open_dict.get(i)
+    _image = image_db.get(db=db, id=request_data.id)
+    OpenstackActive.openstack_update_image(_image.image_uuid, **open_data)
+    data = image_db.update_one(db=db, db_obj=_image, obj_in=request_data)
+    return respon_200(data=data, msg='修改成功')
 
 
 # net_router
 @net_router.post("/net/list", summary="网络列表")
 async def net_list(request_data: PageList, db=Depends(get_db)):
-    data = net_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    data = net_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
     for i in data['dataList']:
         _user = users_db.get_one(db=db, id=i.user_id)
         i.username = ''
@@ -345,7 +380,7 @@ async def net_update(request_data: OpenstackNetUpdate, db=Depends(get_db)):
 @volume_router.post("/volume/list", summary="卷列表")
 async def volume_list(request_data: PageList, db=Depends(get_db)):
     # opensdk.cinder_activate()
-    data = volume_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    data = volume_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
     for i in data['dataList']:
         i.username = ''
         _user = users_db.get_one(db=db, id=i.user_id)
@@ -356,7 +391,6 @@ async def volume_list(request_data: PageList, db=Depends(get_db)):
 
 @volume_router.post("/volume/add", summary="卷添加")
 async def volume_add(request_data: OpenstackVolumeCreate, db=Depends(get_db), _user=Depends(get_active_user)):
-    print(jsonable_encoder(request_data))
     for v in request_data.dataDisk:
         vol = {
             "name": v.get('volume_name'),
@@ -376,7 +410,7 @@ async def volume_add(request_data: OpenstackVolumeCreate, db=Depends(get_db), _u
 
 
 @volume_router.post("/volume/attachment", summary="卷挂载")
-async def volume_add(request_data: VolumeAttachment, db=Depends(get_db)):
+async def volume_attachment(request_data: VolumeAttachment, db=Depends(get_db)):
     db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": request_data.volume_uuid})
     attachment = opensdk.conn.compute.create_volume_attachment(request_data.instance_uuid, request_data.volume_uuid,
                                                                device=request_data.device_name)
@@ -386,7 +420,7 @@ async def volume_add(request_data: VolumeAttachment, db=Depends(get_db)):
 
 
 @volume_router.post("/volume/active", summary="卷操作(分离,扩容,快照)")
-async def volume_add(request_data: VolumeActive, db=Depends(get_db)):
+async def volume_active(request_data: VolumeActive, db=Depends(get_db)):
     volume_uuid = request_data.volume_uuid
     db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": volume_uuid})
     if request_data.type == 1:
@@ -417,8 +451,11 @@ async def volume_delete(request_data: DataDelete, db=Depends(get_db)):
     for i in request_data.ids:
         _vol = volume_db.get(db=db, id=int(i))
         volume_db.update_one(db=db, db_obj=_vol, obj_in={'status': 'deleting'})
-        OpenstackActive.openstack_delete_volume(_vol.volume_uuid)
-        run_in_background(wait_volume_status, args=(opensdk, _vol.volume_uuid, db, _vol, 'deleted'))
+        if _vol.volume_uuid:
+            OpenstackActive.openstack_delete_volume(_vol.volume_uuid)
+            run_in_background(wait_volume_status, args=(opensdk, _vol.volume_uuid, db, jsonable_encoder(_vol), 'deleted'))
+        else:
+            data = volume_db.remove(db=db, id=int(i))
     return respon_200(data='')
 
 
@@ -437,7 +474,7 @@ async def volume_update(request_data: OpenstackVolumeUpdate, db=Depends(get_db))
 # host_router
 @host_router.post("/host/list", summary="主机列表")
 async def host_list(request_data: PageList, db=Depends(get_db)):
-    data = host_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    data = host_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
     return respon_200(data=data)
 
 
@@ -469,7 +506,7 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db)):
 # flavor_router
 @flavor_router.post("/flavor/list", dependencies=[Depends(check_permission(["vms:flavor:list"]))], summary="类型列表")
 async def flavor_list(request_data: PageList, db=Depends(get_db)):
-    data = flavor_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    data = flavor_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
     return respon_200(data=data)
 
 
@@ -515,7 +552,7 @@ async def flavor_update(request_data: OpenstackFlavorUpdate, db=Depends(get_db))
 # resource_router
 @resource_router.post("/resource/list", summary="资源列表")
 async def resource_list(request_data: PageList, db=Depends(get_db)):
-    data = resource_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    data = resource_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
     return respon_200(data=data)
 
 
@@ -610,7 +647,7 @@ async def safe_group_update(request_data: OpenstackGroupUpdate, db=Depends(get_d
 # safe group rule
 @safe_router.post("/safe/rule/list", summary="安全组规则列表")
 async def safe_group_rule_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
-    data = safe_group_rule_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    data = safe_group_rule_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
     for i in data['dataList']:
         i.username = ''
         _user = users_db.get_one(db=db, id=i.user_id)

@@ -9,6 +9,7 @@
 import time
 from typing import Optional, List
 from pydantic import BaseModel, Field, Required
+from fastapi import UploadFile, File
 
 
 class PageList(BaseModel):
@@ -35,3 +36,15 @@ class SysLogsCreate(BaseModel):
 
 class SysLogsUpdate(SysLogsCreate):
     id: Optional[int] = None
+
+
+class SysGlobalCreate(BaseModel):
+    lgoin_logo: Optional[str] = None
+    index_logo: Optional[str] = None
+    title: Optional[str] = None
+    create_time: Optional[int] = int(time.time())
+    file: UploadFile = File(None)
+
+
+class SysGlobalUpdate(SysGlobalCreate):
+    id: Optional[int]

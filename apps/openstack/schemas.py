@@ -10,6 +10,7 @@
 import time
 from typing import Optional, List, Any
 from pydantic import BaseModel, Field, Required
+from fastapi import UploadFile, File
 
 
 class PageList(BaseModel):
@@ -100,29 +101,49 @@ class OpenstackInstanceUpdate(BaseModel):
 
 
 class OpenstackImageCreate(BaseModel):
-    user_id: Optional[int] = Field(None, description="用户ID")
+    user_id: Optional[int] = Field(1, description="用户ID")
     name: Optional[str] = Field(..., description="镜像名称")
+    file: UploadFile = File(None)
+    image_uuid: Optional[str] = Field(None, description="image_uuid")
     disk_format: Optional[str] = Field('qcow2', description="格式")
+    image_type: Optional[str] = Field('Image', description="类型")
+    image_soure: Optional[str] = Field('Image', description="镜像源类型")
+    image_soure_value: Optional[str] = Field('Image', description="镜像源")
     container_format: Optional[str] = Field('bare', description="格式")
     visibility: Optional[str] = Field("public", description="可见性")
+    status: Optional[str] = Field(None, description="状态")
     url: Optional[str] = Field("", description="url")
+    os_type: Optional[str] = Field("", description="系统类型")
     os_distro: Optional[str] = Field("", description="系统")
     os_version: Optional[str] = Field("", description="版本")
     hw_disk_bus: Optional[str] = Field("scsi", description="总线")
+    hw_vif_model: Optional[str] = Field("virtio", description="网卡类型")
+    hw_video_model: Optional[str] = Field("virtio", description="显卡类型")
+    hw_firmware_type: Optional[str] = Field("bios", description="固件类型")
+    hw_cdrom_bus: Optional[str] = Field("bios", description="光驱类型")
+    hw_boot_menu: Optional[bool] = Field(False, description="是否显示启动菜单")
     hw_scsi_model: Optional[str] = Field("virtio-scsi", description="模式")
     hw_qemu_guest_agent: Optional[str] = Field("yes", description="代理")
-    create_time: Optional[int] = Field(None, description="创建时间")
-    update_time: Optional[str] = Field(None, description="更新时间")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    update_time: Optional[str] = Field(int(time.time()), description="更新时间")
     remark: Optional[str] = Field(None, description="备注")
 
 
 class OpenstackImageUpdate(BaseModel):
     id: Optional[int] = Field(..., description="ID")
-    user_id: Optional[int] = Field(..., description="用户ID")
-    image_uuid: Optional[str] = Field(..., description="云主机uuid")
-    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
-    update_time: Optional[str] = Field(int(time.time()), description="更新时间")
-    remark: Optional[str] = Field(..., description="备注")
+    name: Optional[str] = Field(..., description="镜像名称")
+    visibility: Optional[str] = Field("public", description="可见性")
+    os_type: Optional[str] = Field(None, description="系统类型")
+    os_distro: Optional[str] = Field(None, description="系统")
+    os_version: Optional[str] = Field(None, description="版本")
+    hw_disk_bus: Optional[str] = Field(None, description="总线")
+    hw_vif_model: Optional[str] = Field(None, description="网卡类型")
+    hw_video_model: Optional[str] = Field(None, description="显卡类型")
+    hw_firmware_type: Optional[str] = Field(None, description="固件类型")
+    hw_cdrom_bus: Optional[str] = Field(None, description="光驱类型")
+    hw_boot_menu: Optional[bool] = Field(None, description="是否显示启动菜单")
+    hw_scsi_model: Optional[str] = Field(None, description="模式")
+    hw_qemu_guest_agent: Optional[str] = Field("yes", description="代理")
 
 
 class OpenstackSubNetCreate(BaseModel):

@@ -9,8 +9,7 @@
 from sqlalchemy import Boolean, Column, Integer, String, DateTime, text, Table, ForeignKey
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship, backref
-
-Base = declarative_base()
+from db.database import Base
 
 
 class SysSeting(Base):
@@ -21,6 +20,10 @@ class SysSeting(Base):
 class SysDict(Base):
     __tablename__ = "sys_dict"
     id = Column(Integer, primary_key=True, index=True)
+    lable = Column(String(300), comment="lable")
+    value = Column(String(300), comment="value")
+    title = Column(String(300), comment="title")
+    create_time = Column(Integer, comment="创建时间")
 
 
 class SysGlobal(Base):
@@ -28,12 +31,13 @@ class SysGlobal(Base):
     id = Column(Integer, primary_key=True, index=True)
     lgoin_logo = Column(String(300), comment="登录logo")
     index_logo = Column(String(300), comment="主页logo")
+    title = Column(String(300), comment="title")
     create_time = Column(Integer, comment="创建时间")
 
 
 class SysLogs(Base):
     """操作日志"""
-    __tablename__ = "sys_global"
+    __tablename__ = "sys_logs"
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, comment="用户id")
     user_ip = Column(String(300), comment="Ip")

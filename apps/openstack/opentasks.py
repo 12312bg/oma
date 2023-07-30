@@ -70,7 +70,29 @@ def wait_image_import(opensdk, image, db, db_obj):
                 "status": img.status
             }
         data = image_db.update_one(db=db, db_obj=db_obj, obj_in=update)
-    except:
+    except Exception as e:
+        logger.error(e)
+        data = None
+    return data
+
+
+def wait_image_status(opensdk, image, db, db_obj, status, active=''):
+    try:
+        if active == "delete":
+            image = opensdk.conn.image.delete_image(image)
+            if image is None:
+                data = image_db.remove(db=db, id=db_obj.get('id'))
+        else:
+            img = opensdk.conn.image.wait_for_task(image.id, status=status, failures=['ERROR'], interval=10, wait=3000)
+            update_data = {
+                "status": img.status
+            }
+            data = image_db.update_one(db=db, db_obj=db_obj, obj_in=update_data)
+    except exceptions.ResourceNotFound as e:
+        logger.error(e)
+        data = image_db.remove(db=db, id=db_obj.get('id'))
+    except Exception as e:
+        logger.error(e)
         data = None
     return data
 
@@ -107,20 +129,8 @@ def wait_volume_status(opensdk, volume, db, db_obj, status):
         img = opensdk.conn.block_storage.wait_for_status(volume, status=status)
         data = volume_db.update_one(db=db, db_obj=db_obj, obj_in={'status': img.status})
     except exceptions.ResourceNotFound:
-        data = volume_db.remove(db=db, id=db_obj.id)
+        data = volume_db.remove(db=db, id=db_obj.get('id'))
     except Exception as e:
         logger.error(e)
-        data = None
-    return data
-
-
-def wait_image_status(opensdk, image, db, db_obj, status):
-    try:
-        img = opensdk.conn.image.wait_for_status(image, status=status)
-        update_data = {
-            "status": img.status
-        }
-        data = image_db.update_one(db=db, db_obj=db_obj, obj_in=update_data)
-    except:
         data = None
     return data

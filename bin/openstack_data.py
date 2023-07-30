@@ -15,6 +15,7 @@ from apps.openstack.openstack_active import OpenstackActive
 from apps.openstack.data_format import OpenstackFormats
 from apps.openstack.models import OpenstackInstance
 from sqlalchemy import inspect
+from utils.custom_log import my_logger
 
 db = get_dbs()
 
@@ -29,9 +30,11 @@ def get_instance():
                 comm['networks_names'].append(net)
                 for ipinfo in i.addresses[net]:
                     if ipinfo['version'] == 6:
-                        comm['ipv6'].append({'ip': ipinfo.get('addr'), 'mac': ipinfo.get('OS-EXT-IPS-MAC:mac_addr'), 'type': ipinfo.get('OS-EXT-IPS:type')})
+                        comm['ipv6'].append(
+                            {'ip': ipinfo.get('addr'), 'mac': ipinfo.get('OS-EXT-IPS-MAC:mac_addr'), 'type': ipinfo.get('OS-EXT-IPS:type')})
                     else:
-                        comm['ipv4'].append({'ip': ipinfo.get('addr'), 'mac': ipinfo.get('OS-EXT-IPS-MAC:mac_addr'), 'type': ipinfo.get('OS-EXT-IPS:type')})
+                        comm['ipv4'].append(
+                            {'ip': ipinfo.get('addr'), 'mac': ipinfo.get('OS-EXT-IPS-MAC:mac_addr'), 'type': ipinfo.get('OS-EXT-IPS:type')})
             new_data = {}
             _add = OpenstackFormats.instance_data['add']
             for k, v in _add.items():
@@ -74,25 +77,40 @@ def get_images():
     images = OpenstackActive.openstack_list_image()
     _add = OpenstackFormats.images['fileds']
     for i in images:
+        if i.properties is None:
+            i.properties = {}
+        ii = i.to_dict()
         try:
             new_data = {}
             for k, v in _add.items():
                 if k == "size":
-                    new_data[k] = int(eval(f'i.{v}') / 1024 / 1024)
+                    if eval(f'i.{v}'):
+                        new_data[k] = int(eval(f'i.{v}'))
+                elif k in ["image_type"]:
+                    if i.properties.get(k):
+                        new_data[k] = i.properties.get(k)
+                    else:
+                        new_data[k] = "Image"
+                elif k in ['hw_firmware_type', 'hw_cdrom_bus']:
+                    if i.properties.get(k):
+                        new_data[k] = i.properties.get(k)
+                    else:
+                        new_data[k] = None
                 elif k == "create_time":
                     dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
                     new_data[k] = int(dt_obj.timestamp())
                 elif k == "user_id":
                     new_data[k] = OpenstackFormats.images['default'][k]
                 else:
-                    new_data[k] = eval(f'i.{v}')
+                    new_data[k] = ii.get(v)
             _image = image_db.get_filter(db=db, filters={'image_uuid': i.id})
             if _image:
                 image_db.update_one(db=db, db_obj=_image, obj_in=new_data)
             else:
                 image_db.create_one(db=db, obj_in=new_data)
-        except:
-            pass
+        except Exception as e:
+            my_logger.error(e)
+            print('===', e)
 
 
 def get_volumes():
@@ -103,7 +121,7 @@ def get_volumes():
             new_data = {}
             for k, v in _fileds.items():
                 if k == "size":
-                    new_data[k] = int(eval(f'i.{v}') / 1024)
+                    new_data[k] = int(eval(f'i.{v}'))
                 elif k == "instance_uuid":
                     if eval(f'i.{v}'):
                         new_data[k] = eval(f'i.{v}')[0]['server_id']
@@ -179,9 +197,9 @@ def main():
     inspector = inspect(OpenstackInstance)
     columns = inspector.columns
     # get_instance()
-    # get_images()
+    get_images()
     # get_volumes()
-    get_flavor()
+    # get_flavor()
     # 在这里编写相应子命令的逻辑
     if args.command == 'user':
         get_instance()
