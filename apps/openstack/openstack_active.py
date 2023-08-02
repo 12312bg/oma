@@ -154,13 +154,19 @@ class OpenstackActive:
     @staticmethod
     @exception_handler_decorator
     def openstack_list_net(**kwargs):
-        network = opensdk.conn.networks(details=True, all_projects=all, **kwargs)
+        network = opensdk.conn.network.networks(details=True, all_projects=all, **kwargs)
         return network
 
     @staticmethod
     @exception_handler_decorator
     def openstack_list_subnet(**kwargs):
-        subnetwork = opensdk.conn.network.subnets()(details=True, all_projects=all, **kwargs)
+        subnetwork = opensdk.conn.network.subnets(details=True, all_projects=all, **kwargs)
+        return subnetwork
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_list_netports(**kwargs):
+        subnetwork = opensdk.conn.network.ports(details=True, all_projects=all, **kwargs)
         return subnetwork
 
     @staticmethod

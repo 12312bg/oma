@@ -79,7 +79,7 @@ def generate_license(data, private_key):
     return license
 
 
-def generate_tree_menu(menu_obj_list, level=1):
+def generate_tree_menu(menu_obj_list, level=1, menu_type=0):
     menu_list = menu_obj_list
     menu_dict = {}
     for menu in menu_list:
@@ -89,7 +89,7 @@ def generate_tree_menu(menu_obj_list, level=1):
     menu_list.sort(key=lambda x: x.get("sort", 0))
     tree_menu = []
     for menu in menu_list:
-        if menu["type"] == 2:
+        if menu["type"] == 2 and menu_type == 0:
             continue
         if menu["pid"] == 0:
             menu['component'] = '#'
@@ -99,7 +99,6 @@ def generate_tree_menu(menu_obj_list, level=1):
                 menu_dict[menu["pid"]]["children"].append(menu)
             except:
                 pass
-
     # 对每层的子菜单按照 "sort" 字段进行排序
     for menu in tree_menu:
         sort_children(menu)

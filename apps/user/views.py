@@ -19,7 +19,7 @@ from .schemas import PageList, DataId, UserList, UserCreate, UserDelete, UserInf
     RoleDel, RoleInfo, MenuDel, MenuCreate, MenuUpdate, MenuInfo, \
     PermissionCreate, UserOut, UserRest, PermissionUpdate
 from utils.exception import ExceptionStatus
-from apps.common.depends import get_active_user
+from apps.common.depends import get_active_user, insert_logs
 from fastapi.encoders import jsonable_encoder
 from core.config import settings
 from utils.tools import generate_tree_menu, build_tree, find_children, get_all_layer_ids
@@ -216,8 +216,6 @@ async def menu_list(request_data: PageList, db=Depends(get_db), _user=Depends(ge
                 menu_permissions = menu.menu_permissions
                 for permission in menu_permissions:
                     permissions.append(permission.identification)
-                # delattr(menu, 'menu_permissions')
-                # print(jsonable_encoder(menu_permissions))
                 menu.menu_permissions = menu_permissions
                 menus_dict[str(menu.id)] = jsonable_encoder(menu)
         menus = menus_dict.values()
@@ -231,16 +229,35 @@ async def menu_auth_list(request_data: PageList, db=Depends(get_db), _user=Depen
     menus = []
     roles = []
     permissions = []
-    for role in _user.user_roles:
-        roles.append(role.name)
-        for menu in role.role_menus:
-            menu_permissions = menu.menu_permissions
-            for permission in menu_permissions:
-                permissions.append(permission.identification)
-            delattr(menu, 'menu_permissions')
-            menus.append(jsonable_encoder(menu))
-    data = {'menus': menus, "roles": roles, "permissions": permissions}
-    # data = menu_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    all_permission = permission_db.get_list(db=db, page=0)
+    if _user.id == 1:
+        menus_obj = menu_db.get_list(db=db, page=0)
+        for i in menus_obj['dataList']:
+            permissions_ids = []
+            for ii in i.menu_permissions:
+                layer_id = get_all_layer_ids(jsonable_encoder(all_permission['dataList']), ii.pid)
+                layer_id.append(ii.id)
+                permissions_ids.append(layer_id)
+            i.menu_permissions_names = [p.identification for p in i.menu_permissions]
+            i.menu_permissions_ids = permissions_ids
+            menus.append(jsonable_encoder(i))
+        role_obj = role_db.get_list(db=db, page=0)
+        roles = [r.name for r in role_obj['dataList']]
+        permissions_obj = permission_db.get_list(db=db, page=0)
+        permissions = [p.identification for p in permissions_obj['dataList']]
+    else:
+        menus_dict = {}
+        for role in _user.user_roles:
+            roles.append(role.name)
+            for menu in role.role_menus:
+                menu_permissions = menu.menu_permissions
+                for permission in menu_permissions:
+                    permissions.append(permission.identification)
+                menu.menu_permissions = menu_permissions
+                menus_dict[str(menu.id)] = jsonable_encoder(menu)
+        menus = menus_dict.values()
+    menus = generate_tree_menu(menus, menu_type=2)
+    data = {'menus': menus, "roles": list(set(roles)), "permissions": list(set(permissions))}
     return respon_200(data=data)
 
 

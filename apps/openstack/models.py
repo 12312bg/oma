@@ -121,7 +121,28 @@ class OpenstackSubNet(Base):
     is_gateway_enabled = Column(Boolean, default=True, comment="网段")
     status = Column(String(300), comment="状态")
     subnet_uuid = Column(String(300), comment="网络UUID")
-    net_id = Column(Integer, ForeignKey('openstack_net.id'), comment='关联主网络')
+    net_id = Column(Integer, ForeignKey('openstack_net.id'))
+    create_time = Column(Integer, comment="创建时间")
+    update_time = Column(Integer, comment="更新时间")
+    remark = Column(String(320), comment='备注')
+    # network_subnet = relationship('OpenstackSubNet', backref='sub_net', lazy='joined', cascade='save-update, delete')
+
+
+class OpenstackNetPorts(Base):
+    """网络"""
+    __tablename__ = "openstack_net_ports"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(300), comment="name")
+    user_id = Column(Integer, comment="用户ID")
+    allowed_address_pairs = Column(String(300), comment="允许IP地址")
+    binding_host_id = Column(String(300), comment="主机名")
+    device_id = Column(String(300), comment="实例uuid")
+    device_owner = Column(String(300), comment="device_owner")
+    mac_address = Column(String(300), comment="mac_address")
+    network_id = Column(String(300), comment="网络uuid")
+    port_uuid = Column(String(300), comment="port_uuid")
+    fixed_ips = Column(String(300), comment="fixed_ips")
+    status = Column(String(300), comment="状态")
     create_time = Column(Integer, comment="创建时间")
     update_time = Column(Integer, comment="更新时间")
     remark = Column(String(320), comment='备注')

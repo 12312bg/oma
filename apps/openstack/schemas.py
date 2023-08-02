@@ -160,7 +160,7 @@ class OpenstackSubNetCreate(BaseModel):
     subnet_uuid: Optional[str] = Field(..., description="网络uuid")
     create_time: Optional[int] = Field(int(time.time()), description="创建时间")
     update_time: Optional[str] = Field(int(time.time()), description="更新时间")
-    remark: Optional[str] = Field(..., description="备注")
+    remark: Optional[str] = Field(None, description="备注")
 
 
 class OpenstackNetCreate(BaseModel):
@@ -171,7 +171,7 @@ class OpenstackNetCreate(BaseModel):
     provider_network_type: Optional[str] = Field(None, description="类型")
     provider_physical_network: Optional[str] = Field(None, description="物理网卡")
     provider_segmentation_id: Optional[int] = Field(None, description="vlanid")
-    status: Optional[str] = Field(0, description="状态")
+    status: Optional[str] = Field('ACTIVE', description="状态")
     user_id: Optional[int] = Field(1, description="用户ID")
     net_uuid: Optional[str] = Field(None, description="网络uuid")
     create_time: Optional[int] = Field(int(time.time()), description="创建时间")
@@ -201,6 +201,27 @@ class OpenstackNetUpdate(BaseModel):
 
 class OpenstackSubNetUpdate(BaseModel):
     id: Optional[int] = Field(..., description="ID")
+
+
+class OpenstackNetPortCreate(BaseModel):
+    name: Optional[str] = Field(None, description="物理网卡")
+    user_id: Optional[int] = Field(1, description="用户ID")
+    allowed_address_pairs: Optional[str] = Field(None, description="物理网卡")
+    binding_host_id: Optional[str] = Field(None, description="物理网卡")
+    device_id: Optional[str] = Field(None, description="物理网卡")
+    device_owner: Optional[str] = Field(None, description="物理网卡")
+    mac_address: Optional[str] = Field(None, description="物理网卡")
+    network_id: Optional[str] = Field(None, description="物理网卡")
+    port_uuid: Optional[str] = Field(None, description="物理网卡")
+    fixed_ips: Optional[str] = Field(None, description="物理网卡")
+    status: Optional[str] = Field(None, description="物理网卡")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    update_time: Optional[str] = Field(int(time.time()), description="更新时间")
+    remark: Optional[str] = Field(None, description="备注")
+
+
+class OpenstackNetPortUpdate(OpenstackNetPortCreate):
+    id: Optional[int]
 
 
 class OpenstackVolumeCreate(BaseModel):

@@ -130,7 +130,7 @@ class RoleInfo(BaseModel):
 
 # role
 class MenuCreate(BaseModel):
-    name: Optional[str] = Field(..., description="菜单名")
+    name: Optional[str] = Field(None, description="菜单名")
     icon: Optional[str] = Field(None, description="图标")
     title: Optional[str] = Field(None, description="路由名称")
     redirect: Optional[str] = Field(None, description="路由名称")

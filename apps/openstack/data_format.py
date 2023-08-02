@@ -10,6 +10,59 @@ import time
 
 
 class OpenstackFormats:
+    network = {
+        'fileds': {
+            "name": 'name',
+            "is_admin_state_up": "is_admin_state_up",
+            "is_shared": 'is_shared',
+            "mtu": "mtu",
+            "provider_network_type": "provider_network_type",
+            "provider_physical_network": "provider_physical_network",
+            "provider_segmentation_id": "provider_segmentation_id",
+            "status": "status",
+            "net_uuid": "id",
+            'user_id': 'user_id',
+            "create_time": "created_at"
+        },
+        'default': {
+            'user_id': 1
+        }
+    }
+    net_port = {
+        "fileds": {
+            "name": "name",
+            "user_id": "user_id",
+            "allowed_address_pairs": "allowed_address_pairs",
+            "binding_host_id": "binding_host_id",
+            "device_id": "device_id",
+            "device_owner": "device_owner",
+            "mac_address": "mac_address",
+            "network_id": "network_id",
+            "port_uuid": "id",
+            "fixed_ips": "fixed_ips",
+            "status": "status",
+            "create_time": "created_at",
+        },
+        "default": {"user_id": 1}
+    }
+    sub_net = {
+        "fileds": {
+            "name": "name",
+            "network_id": "network_id",
+            "dns_nameservers": "dns_nameservers",
+            "gateway_ip": "gateway_ip",
+            "ip_version": "ip_version",
+            "allocation_pools": "allocation_pools",
+            "cidr": "cidr",
+            "is_dhcp_enabled": "is_dhcp_enabled",
+            "is_gateway_enabled": "is_gateway_enabled",
+            "status": "status",
+            "subnet_uuid": "id",
+            "user_id": "user_id",
+            "create_time": "created_at"
+        },
+        "default": {"user_id": 1}
+    }
     instance_data = {
         'add': {
             'status': 'status',

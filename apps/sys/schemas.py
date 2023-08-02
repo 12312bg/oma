@@ -39,11 +39,8 @@ class SysLogsUpdate(SysLogsCreate):
 
 
 class SysGlobalCreate(BaseModel):
-    lgoin_logo: Optional[str] = None
-    index_logo: Optional[str] = None
     title: Optional[str] = None
     create_time: Optional[int] = int(time.time())
-    file: UploadFile = File(None)
 
 
 class SysGlobalUpdate(SysGlobalCreate):

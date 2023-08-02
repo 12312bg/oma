@@ -13,6 +13,7 @@ from db.database import init_db
 app = FastAPI(title=settings.PROJECT_TITLE, description=settings.PROJECT_DESCRIPTION, version=settings.PROJECT_VERSION)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.mount(f"{settings.API_STR}/avatar", StaticFiles(directory=settings.AVATAE_PATH), name="statics")
+app.mount(f"{settings.API_STR}/global", StaticFiles(directory=settings.LOGO_PATH), name="statics")
 # executor = ThreadPoolExecutor()
 register_app(app)
 register_router(app)

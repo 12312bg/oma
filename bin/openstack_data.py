@@ -9,7 +9,7 @@
 import argparse
 import sys, json, sys, readline
 from datetime import datetime
-from apps.openstack.crud import instance_db, image_db, volume_db, flavor_db, net_db, network_nat_db
+from apps.openstack.crud import instance_db, image_db, volume_db, flavor_db, net_db, network_nat_db, subnet_db, network_port_db
 from db.database import get_dbs
 from apps.openstack.openstack_active import OpenstackActive
 from apps.openstack.data_format import OpenstackFormats
@@ -172,6 +172,99 @@ def get_flavor():
         print(e)
 
 
+def get_net():
+    try:
+        networks = OpenstackActive.openstack_list_net()
+        _fileds = OpenstackFormats.network['fileds']
+        for i in networks:
+            new_data = {}
+            for k, v in _fileds.items():
+                if k == "create_time":
+                    dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
+                    new_data[k] = int(dt_obj.timestamp())
+                else:
+                    if not hasattr(i, v):
+                        new_data[k] = OpenstackFormats.flavor['default'][k]
+                    else:
+                        new_data[k] = eval(f'i.{v}')
+            _net = net_db.get_filter(db=db, filters={'net_uuid': i.id})
+            if _net:
+                del new_data['name']
+                net_db.update_one(db=db, db_obj=_net, obj_in=new_data)
+            else:
+                net_db.create_one(db=db, obj_in=new_data)
+    except Exception as e:
+        print(e)
+
+
+def get_subnet():
+    try:
+        subnetworks = OpenstackActive.openstack_list_subnet()
+        _fileds = OpenstackFormats.sub_net['fileds']
+        for i in subnetworks:
+            new_data = {}
+            for k, v in _fileds.items():
+                if k == "create_time":
+                    dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
+                    new_data[k] = int(dt_obj.timestamp())
+                elif k == "dns_nameservers":
+                    dns = eval(f'i.{v}')
+                    new_data[k] = "\n".join(dns)
+                elif k == "allocation_pools":
+                    pool = [item['start'] + ',' + item['end'] for item in eval(f'i.{v}')]
+                    new_data[k] = "\n".join(pool)
+                elif k == "is_gateway_enabled":
+                    if i.gateway_ip:
+                        new_data[k] = True
+                    else:
+                        new_data[k] = False
+                else:
+                    if not hasattr(i, v):
+                        new_data[k] = OpenstackFormats.flavor['default'][k]
+                    else:
+                        new_data[k] = eval(f'i.{v}')
+            _net = subnet_db.get_filter(db=db, filters={'subnet_uuid': i.id})
+            if _net:
+                del new_data['name']
+                subnet_db.update_one(db=db, db_obj=_net, obj_in=new_data)
+            else:
+                subnet_db.create_one(db=db, obj_in=new_data)
+    except Exception as e:
+        print(e)
+
+
+def get_net_port():
+    try:
+        netports = OpenstackActive.openstack_list_netports()
+        _fileds = OpenstackFormats.net_port['fileds']
+        for i in netports:
+            new_data = {}
+            for k, v in _fileds.items():
+                if k == "create_time":
+                    print(eval(f'i.{v}'))
+                    dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
+                    new_data[k] = int(dt_obj.timestamp())
+                elif k == "allowed_address_pairs":
+                    new_data[k] = json.dumps(eval(f'i.{v}'))
+                elif k == "fixed_ips":
+                    if eval(f'i.{v}'):
+                        new_data[k] = json.dumps(eval(f'i.{v}'))
+                else:
+                    if not hasattr(i, v):
+                        new_data[k] = OpenstackFormats.net_port['default'][k]
+                    else:
+                        new_data[k] = eval(f'i.{v}')
+            _net = network_port_db.get_filter(db=db, filters={'port_uuid': i.id})
+
+            if _net:
+                del new_data['name']
+                network_port_db.update_one(db=db, db_obj=_net, obj_in=new_data)
+            else:
+                network_port_db.create_one(db=db, obj_in=new_data)
+    except Exception as e:
+        print(e)
+
+
 def main():
     # 显示命令提示符
     prompt = '(openstack) '
@@ -197,38 +290,10 @@ def main():
     inspector = inspect(OpenstackInstance)
     columns = inspector.columns
     # get_instance()
-    get_images()
+    # get_images()
     # get_volumes()
     # get_flavor()
-    # 在这里编写相应子命令的逻辑
-    if args.command == 'user':
-        get_instance()
-        if args.subcommand == 'list':
-            # 处理 'user list' 命令
-            print('Listing all users...')
-        elif args.subcommand == 'add':
-            # 处理 'user add' 命令
-            print(f'Adding new user: {args.username}, Email: {args.email}')
-        else:
-            # 未知的 'user' 子命令
-            parser.print_help()
-    else:
-        # 未知的顶级命令
-        # parser.print_help()
-        while True:
-            # 获取用户输入
-            user_input = input(prompt)
-            # 处理用户输入
-            if user_input == 'quit':
-                break
-            elif user_input == "instance":
-                get_volumes()
-            elif user_input.strip() in ['-h', '--help']:
-                parser.print_help()
-            else:
-                # 在这里添加处理命令的代码
-                print(f'Running command: {user_input}')
-
+    get_net_port()
 
 if __name__ == '__main__':
     main()

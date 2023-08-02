@@ -2,6 +2,7 @@
 # _*_ coding: utf-8 _*_
 # @desc : 依赖项
 from jose import jwt
+import time
 from typing import Annotated
 from redis_om import NotFoundError
 from fastapi import Depends, HTTPException
@@ -15,9 +16,10 @@ from apps.user.models import User
 from apps.user.schemas import UserInfo
 from apps.common.schemas import TokenPayload
 from apps.common.security import ALGORITHM
-from db.database import get_db
+from db.database import get_db, get_dbs
 from core import settings
 from . import resource_db
+from apps.sys.crud import syslog_db
 
 reusable_oauth2 = OAuth2PasswordBearer(tokenUrl=f"{settings.API_STR}/login/access-token")
 db = Annotated[Session, Depends(get_db)]
@@ -93,6 +95,7 @@ def check_permission(permission: list[str] | None = None):
 
     def wrapper(request: Request, db: db, current_user: UserActive):
         # print(jsonable_encoder(current_user))
+        insert_logs(request, current_user, permission)
         if current_user.id == 1:
             pass
             # return current_user
@@ -103,7 +106,8 @@ def check_permission(permission: list[str] | None = None):
             raise ''
         else:
             print(request._body)
-            print(request.url)
+            print(request.client)
+            print(permission)
             # if not set(code).issubset(set(_user.permission_codes)):  # 判断一个列表中是否包含另一个列表中的元素
             # raise ''
         # return current_user
@@ -114,3 +118,40 @@ def check_permission(permission: list[str] | None = None):
 def check_resource(user, request):
     resource_db.get_filter(db=db, filters={'user_id': user.id})
     return True
+
+
+def insert_logs(request: Request, user, permission):
+    db = get_dbs()
+    data = {
+        "user_ip": request.headers.get('x-real-ip', request.client.host),
+        "user_id": user.id
+    }
+    if 'vms:instance:list' in permission:
+        data['type'] = "云主机管理"
+        data['message'] = "云主机添加"
+        data['status'] = 'Success'
+        data['create_time'] = int(time.time())
+        log = syslog_db.create_one(db=db, obj_in=data)
+    return ''
+
+
+def insert_log(request: Request, user, data):
+    """
+    :param request: 
+    :param user: 
+    :param data: {'type':'','message':'',status}
+    :return: 
+    """
+    db = get_dbs()
+    new_data = {
+        "user_ip": request.headers.get('x-real-ip', request.client.host),
+        "user_id": user.id,
+        'create_time': int(time.time()),
+        "type": 'type',
+        "message": 'message',
+        "status": "status"
+    }
+    for i in data:
+        new_data[i] = data[i]
+    log = syslog_db.create_one(db=db, obj_in=new_data)
+    return log
