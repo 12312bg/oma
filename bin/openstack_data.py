@@ -202,17 +202,18 @@ def get_subnet():
         subnetworks = OpenstackActive.openstack_list_subnet()
         _fileds = OpenstackFormats.sub_net['fileds']
         for i in subnetworks:
-            new_data = {}
+            _net = net_db.get_filter(db=db, filters={'net_uuid': i.network_id})
+            new_data = {'net_id': _net.id}
             for k, v in _fileds.items():
                 if k == "create_time":
                     dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
                     new_data[k] = int(dt_obj.timestamp())
                 elif k == "dns_nameservers":
                     dns = eval(f'i.{v}')
-                    new_data[k] = "\n".join(dns)
+                    new_data[k] = "\\n".join(dns)
                 elif k == "allocation_pools":
                     pool = [item['start'] + ',' + item['end'] for item in eval(f'i.{v}')]
-                    new_data[k] = "\n".join(pool)
+                    new_data[k] = "\\n".join(pool)
                 elif k == "is_gateway_enabled":
                     if i.gateway_ip:
                         new_data[k] = True
@@ -238,10 +239,15 @@ def get_net_port():
         netports = OpenstackActive.openstack_list_netports()
         _fileds = OpenstackFormats.net_port['fileds']
         for i in netports:
-            new_data = {}
+            if i.fixed_ips:
+                subnet_uuid = i.fixed_ips[0]['subnet_id']
+                ip = i.fixed_ips[0]['ip_address']
+            else:
+                subnet_uuid = ''
+                ip = ''
+            new_data = {'ip':ip,'subnet_uuid':subnet_uuid}
             for k, v in _fileds.items():
                 if k == "create_time":
-                    print(eval(f'i.{v}'))
                     dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
                     new_data[k] = int(dt_obj.timestamp())
                 elif k == "allowed_address_pairs":
@@ -289,11 +295,14 @@ def main():
     args = parser.parse_args()
     inspector = inspect(OpenstackInstance)
     columns = inspector.columns
-    # get_instance()
+    get_instance()
     # get_images()
     # get_volumes()
     # get_flavor()
+    # get_net()
+    # get_subnet()
     get_net_port()
+
 
 if __name__ == '__main__':
     main()

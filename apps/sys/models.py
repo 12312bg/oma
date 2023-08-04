@@ -29,7 +29,7 @@ class SysDict(Base):
 class SysGlobal(Base):
     __tablename__ = "sys_global"
     id = Column(Integer, primary_key=True, index=True)
-    lgoin_logo = Column(String(300), comment="登录logo")
+    login_logo = Column(String(300), comment="登录logo")
     index_logo = Column(String(300), comment="主页logo")
     favicon = Column(String(300), comment="主页logo")
     title = Column(String(300), comment="title")

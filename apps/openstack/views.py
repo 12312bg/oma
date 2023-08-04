@@ -23,14 +23,15 @@ from utils.tools import random_str, run_in_background
 from utils.response import respon_200, respon_2000
 from utils.exception import ExceptionStatus
 from .crud import instance_db, image_db, net_db, volume_db, host_db, resource_db, flavor_db, cluster_db, subnet_db, safe_group_db, safe_group_rule_db, \
-    network_nat_db
+    network_nat_db, network_port_db
 from .schemas import PageList, DataInfo, DataDelete, OpenstackHostCreate, OpenstackFlavorCreate, \
     OpenstackInstanceCreate, OpenstackResourcesCreate, OpenstackImageCreate, \
     OpenstackInstanceUpdate, \
     OpenstackNetUpdate, OpenstackNetCreate, OpenstackHostUpdate, OpenstackImageUpdate, OpenstackFlavorUpdate, \
     OpenstackVolumeUpdate, OpenstackVolumeCreate, \
     OpenstackResourcesUpdate, VolumeAttachment, VolumeActive, InstanceActive, InstanceUUID, ClusterUpdate, ClusterCreate, OpenstackNatUpdate, \
-    OpenstackNatCreate, OpenstackGroupCreate, OpenstackGroupRuleCreate, OpenstackGroupRuleUpdate, OpenstackGroupUpdate
+    OpenstackNatCreate, OpenstackGroupCreate, OpenstackGroupRuleCreate, OpenstackGroupRuleUpdate, OpenstackGroupUpdate, OpenstackSubNetCreate, OpenstackSubNetUpdate, \
+    OpenstackNetPortUpdate, OpenstackNetPortCreate, OpnestackNetportAttach
 from .openstakapis import OpenstackApis, get_openstacksdk
 from .opentasks import wait_instance_create, wait_instance_status, wait_image_import, wait_volume_create, \
     wait_volume_attachment, wait_volume_status, wait_image_status
@@ -302,12 +303,17 @@ async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db)):
         if not request_data.subnet_gateway:
             request_data.subnet_gateway = None
         if request_data.subnet_pools:
+            dhcp_sql = request_data.subnet_pools.replace('\n', '\\n')
             for i in request_data.subnet_pools.split('\n'):
                 dhcp_pool.append({'start': i.split(',')[0], 'end': i.split(',')[1]})
+        else:
+            dhcp_sql = None
         if request_data.subnet_dns:
             subnet_dns = request_data.subnet_dns.split('\n')
+            dns_sql = request_data.subnet_dns.replace('\n', '\\n')
         else:
             subnet_dns = None
+            dns_sql = None
         if request_data.subnet_is_pools:
             subbet_data = {
                 'network_id': network.id,
@@ -336,9 +342,9 @@ async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db)):
 
         if request_data.is_subnet:
             subnet_data = {
-                'name': request_data.subnet_name, 'dns_nameservers': request_data.subnet_dns,
+                'name': request_data.subnet_name, 'dns_nameservers': dns_sql, 'network_id': network.id,
                 'gateway_ip': request_data.subnet_gateway, 'ip_version': request_data.subnet_ipversion,
-                'allocation_pools': request_data.subnet_pools, 'cidr': request_data.subnet_mask,
+                'allocation_pools': dhcp_sql, 'cidr': request_data.subnet_mask,
                 'is_dhcp_enabled': request_data.subnet_is_pools, 'is_gateway_enabled': request_data.subnet_is_gateway,
                 'net_id': _net.id, 'user_id': request_data.user_id, 'subnet_uuid': subnet.id, 'create_time': request_data.create_time,
                 'status': request_data.status}
@@ -378,17 +384,111 @@ async def net_update(request_data: OpenstackNetUpdate, db=Depends(get_db)):
 
 
 @net_router.post("/subnet/list", dependencies=[Depends(check_permission(["vms:subnet:list"]))], summary="子网网络列表")
-async def net_list(request_data: PageList, db=Depends(get_db)):
-    data = subnet_db.get_list(db=db, page=request_data.page, size=request_data.size)
+async def subnet_list(request_data: PageList, db=Depends(get_db)):
+    print(jsonable_encoder(request_data))
+    filters = {}
+    if request_data.net_uuid:
+        filters['network_id'] = request_data.net_uuid
+    data = subnet_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters)
     for i in data['dataList']:
-        if i.allocation_pools:
-            i.allocation_pools = i.allocation_pools.split('\n')
-        if i.dns_nameservers:
-            i.dns_nameservers = i.dns_nameservers.split('\n')
+        # if i.allocation_pools:
+        #     i.allocation_pools = i.allocation_pools.split('\n')
+        # if i.dns_nameservers:
+        #     i.dns_nameservers = i.dns_nameservers.split('\n')
         _user = users_db.get_one(db=db, id=i.user_id)
         i.username = ''
         if _user:
             i.username = _user.user_name
+    return respon_200(data=data)
+
+
+@net_router.post("/subnet/add", dependencies=[Depends(check_permission(["vms:subnet:add"]))], summary="子网网络添加")
+async def subnet_add(request_data: OpenstackSubNetCreate, db=Depends(get_db)):
+    print(jsonable_encoder(request_data))
+    dhcp_pool = []
+    dhcp_pool_sql = ''
+    _net = net_db.get_filter(db=db, filters={'net_uuid': request_data.network_id})
+    if not request_data.gateway_ip:
+        request_data.gateway_ip = None
+    if request_data.is_dhcp_enabled:
+        dhcp_pool_sql = request_data.allocation_pools.replace('\n', '\\n')
+        for i in request_data.allocation_pools.split('\n'):
+            dhcp_pool.append({'start': i.split(',')[0], 'end': i.split(',')[1]})
+
+    if request_data.dns_nameservers:
+        subnet_dns = request_data.dns_nameservers.split('\n')
+        dns_sql = request_data.dns_nameservers.replace('\n', '\\n')
+    else:
+        dns_sql = None
+        subnet_dns = None
+    if request_data.subnet_is_pools:
+        subbet_data = {
+            'network_id': request_data.network_id,
+            'name': request_data.name,
+            'cidr': request_data.cidr,
+            'ip_version': request_data.ip_version[-1],
+            'gateway_ip': request_data.gateway_ip,
+            'enable_dhcp': request_data.is_dhcp_enabled,
+            'dns_nameservers': subnet_dns,
+            'allocation_pools': dhcp_pool
+        }
+    else:
+        subbet_data = {
+            'network_id': request_data.network_id,
+            'name': request_data.name,
+            'cidr': request_data.cidr,
+            'ip_version': request_data.ip_version[-1],
+            'gateway_ip': request_data.gateway_ip,
+            'enable_dhcp': request_data.is_dhcp_enabled
+        }
+    subnet = opensdk.conn.network.create_subnet(**subbet_data)
+    subnetdata = {
+        'name': request_data.name, 'dns_nameservers': dns_sql, 'network_id': request_data.network_id,
+        'gateway_ip': request_data.gateway_ip, 'ip_version': request_data.ip_version[-1],
+        'allocation_pools': dhcp_pool_sql, 'cidr': request_data.cidr,
+        'is_dhcp_enabled': request_data.is_dhcp_enabled, 'is_gateway_enabled': request_data.is_gateway_enabled,
+        'net_id': _net.id, 'user_id': request_data.user_id, 'subnet_uuid': subnet.id, 'create_time': request_data.create_time,
+        'status': request_data.status}
+    _subnet = subnet_db.create_one(db=db, obj_in=subnetdata)
+    return respon_200(data=_subnet)
+
+
+@net_router.post("/subnet/delete", dependencies=[Depends(check_permission(["vms:subnet:delete"]))], summary="子网络删除")
+async def subnet_delete(request_data: DataDelete, db=Depends(get_db)):
+    if request_data.ids:
+        for i in request_data.ids:
+            _net = subnet_db.get(db=db, id=int(i))
+            OpenstackActive.openstack_delete_subnet(_net.subnet_uuid)
+            data = subnet_db.remove(db=db, id=int(i))
+    return respon_200(data="")
+
+
+@net_router.post("/subnet/update", dependencies=[Depends(check_permission(["vms:sunet:update"]))], summary="子网络更新")
+async def net_update(request_data: OpenstackSubNetUpdate, db=Depends(get_db)):
+    dhcp_pool = []
+    if not request_data.is_gateway_enabled:
+        request_data.gateway_ip = None
+    if not request_data.is_dhcp_enabled:
+        request_data.dns_nameservers = None
+        request_data.allocation_pools = None
+    if request_data.allocation_pools and ',' in request_data.allocation_pools:
+        for i in request_data.allocation_pools.split('\\n'):
+            dhcp_pool.append({'start': i.split(',')[0], 'end': i.split(',')[1]})
+    else:
+        raise HTTPException(status_code=4045, detail='DHCP地址格式错误')
+    if request_data.dns_nameservers:
+        subnet_dns = request_data.dns_nameservers.split('\\n')
+    else:
+        subnet_dns = None
+    _net = subnet_db.get(db=db, id=request_data.id)
+    network = opensdk.conn.network.get_subnet(_net.subnet_uuid)
+    network.gateway_ip = request_data.gateway_ip
+    network.name = request_data.name
+    network.enable_dhcp = request_data.is_dhcp_enabled
+    network.allocation_pools = dhcp_pool
+    network.dns_nameservers = subnet_dns
+    OpenstackActive.openstack_update_subnet(network)
+    data = net_db.update_one(db=db, db_obj=_net, obj_in=request_data)
     return respon_200(data=data)
 
 
@@ -402,6 +502,89 @@ async def volume_list(request_data: PageList, db=Depends(get_db)):
         _user = users_db.get_one(db=db, id=i.user_id)
         if _user:
             i.username = _user.user_name
+    return respon_200(data=data)
+
+
+@net_router.post("/netport/list", dependencies=[Depends(check_permission(["vms:netport:list"]))], summary="网络端口列表")
+async def netport_list(request_data: PageList, db=Depends(get_db)):
+    filters = {}
+    if request_data.net_uuid:
+        filters['network_id'] = request_data.net_uuid
+    data = network_port_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters)
+    for i in data['dataList']:
+        if not i.device_owner:
+            i.device_owner = "分离"
+    return respon_200(data=data)
+
+
+@net_router.post("/netport/add", dependencies=[Depends(check_permission(["vms:netport:add"]))], summary="网络端口列表")
+async def netport_add(request_data: OpenstackNetPortCreate, db=Depends(get_db)):
+    _data = {
+        "name": request_data.name,
+        "network_id": request_data.network_id,
+    }
+    if request_data.mac_address:
+        _data['mac_address'] = request_data.mac_address
+    if request_data.port_type == 'ip':
+        _data['fixed_ips'] = [{'ip_address': request_data.ip}]
+    elif request_data.port_type == 'sub_net':
+        _data['fixed_ips'] = [{'subnet_id': request_data.subnet_uuid}]
+    _port = OpenstackActive.openstack_add_netport(**_data)
+    request_data.ip = _port.fixed_ips[0]['ip_address']
+    request_data.mac_address = _port.mac_address
+    request_data.subnet_uuid = _port.fixed_ips[0]['subnet_id']
+    request_data.status = _port.status
+    request_data.port_uuid = _port.id
+    data = network_port_db.create_one(db=db, obj_in=request_data)
+    return respon_200(data=data)
+
+
+@net_router.post("/netport/delete", dependencies=[Depends(check_permission(["vms:netport:delete"]))], summary="网络端口删除")
+async def netport_add(request_data: DataDelete, db=Depends(get_db)):
+    print(jsonable_encoder(request_data))
+    if request_data.ids:
+        for i in request_data.ids:
+            _net = network_port_db.get(db=db, id=int(i))
+            OpenstackActive.openstack_delete_netport(_net.port_uuid, is_except=False)
+            data = network_port_db.remove(db=db, id=int(i))
+    return respon_200(data="")
+
+
+@net_router.post("/netport/update", dependencies=[Depends(check_permission(["vms:netport:update"]))], summary="网络端口更新")
+async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db)):
+    print(jsonable_encoder(request_data))
+    _port = network_port_db.get(db=db, id=request_data.id)
+    network_port = opensdk.conn.network.get_port(_port.port_uuid)
+    network_port.name = request_data.name
+    OpenstackActive.openstack_update_netport(network_port)
+    data = network_port_db.update_one(db=db, db_obj=_port, obj_in=request_data)
+    return respon_200(data=data)
+
+
+@net_router.post("/netport/attach", dependencies=[Depends(check_permission(["vms:netport:update"]))], summary="网络端口挂载")
+async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_db)):
+    print(jsonable_encoder(request_data))
+    _port = network_port_db.get(db=db, id=request_data.id)
+    ret = OpenstackActive.openstack_interface_attach(instance_id=request_data.instance_uuid, port_id=request_data.port_uuid)
+    if ret.status_code != 200:
+        raise HTTPException(status_code=ExceptionStatus.CODE_4104_EXCE['code'], detail="关联失败")
+    network_port = OpenstackActive.openstack_netport_list(request_data.port_uuid)
+    update_data = {'device_id': request_data.instance_uuid, 'instance_uuid': request_data.instance_uuid,
+                   'status': 'ACTIVE',
+                   'device_owner': network_port.device_owner, 'binding_host_id': network_port.binding_host_id}
+    data = network_port_db.update_one(db=db, db_obj=_port, obj_in=update_data)
+    return respon_200(data=data)
+
+
+@net_router.post("/netport/detach", dependencies=[Depends(check_permission(["vms:netport:update"]))], summary="网络端口卸载")
+async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_db)):
+    print(jsonable_encoder(request_data))
+    _port = network_port_db.get(db=db, id=request_data.id)
+    ret = opensdk.interfacedetach(request_data.instance_uuid, _port.port_uuid)
+    print(ret.status_code)
+    network_port = OpenstackActive.openstack_netport_list(_port.port_uuid)
+    update_data = {'device_id': '', 'status': 'DOWN', 'device_owner': '', 'binding_host_id': '', "instance_uuid": ''}
+    data = network_port_db.update_one(db=db, db_obj=_port, obj_in=update_data)
     return respon_200(data=data)
 
 
@@ -545,9 +728,10 @@ async def flavor_add(request_data: OpenstackFlavorCreate, db=Depends(get_db), _u
 
 @flavor_router.post("/flavor/delete", dependencies=[Depends(check_permission(["vms:flavor:delete"]))], summary="类型删除")
 async def flavor_delete(request_data: DataDelete, db=Depends(get_db)):
+    print(jsonable_encoder(request_data))
     for i in request_data.ids:
         _flavor = flavor_db.get(db=db, id=int(i))
-        OpenstackActive.openstack_delete_flavor(_flavor.flavor_uuid)
+        OpenstackActive.openstack_delete_flavor(_flavor.flavor_uuid, is_except=False)
         data = flavor_db.remove(db=db, id=int(i))
     return respon_200(data='')
 

@@ -65,6 +65,23 @@ class OpenstackApis(object):
         ret = requests.post(url=computer_endpoint + f'/servers/{uuid}/action', headers=self.headers, data=json.dumps(params), timeout=3)
         return ret
 
+    def interfaceattach(self, server_id, port_id):
+        data = {
+            "interfaceAttachment": {
+                "port_id": port_id
+            }
+        }
+        nova_endpoint = self.conn.compute.get_endpoint()
+        url = f"{nova_endpoint}/servers/{server_id}/os-interface"
+        ret = requests.post(url=url, headers=self.headers, data=json.dumps(data), timeout=60)
+        return ret
+
+    def interfacedetach(self, server_id, port_id):
+        nova_endpoint = self.conn.compute.get_endpoint()
+        url = f"{nova_endpoint}/servers/{server_id}/os-interface/{port_id}"
+        ret = requests.delete(url=url, headers=self.headers, timeout=60)
+        return ret
+
     def get_volume(self, uuid):
         pass
 

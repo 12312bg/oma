@@ -13,7 +13,8 @@ sys_router = APIRouter(tags=['sys'])
 
 @sys_router.post("/sys/logs/list", summary="系统日志列表==sys:logs:list")
 async def sys_logs_list(request_data: PageList, db=Depends(get_db)):
-    syslog_obj = syslog_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    print(request_data.size)
+    syslog_obj = syslog_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
     for i in syslog_obj['dataList']:
         i.username = ""
         user_obj = users_db.get_one(db=db, id=i.user_id)
@@ -29,8 +30,8 @@ async def user_list(request_data: PageList, db=Depends(get_db)):
         syslog_obj.favicon = os.path.join(settings.API_STR, 'global', syslog_obj.favicon)
     if syslog_obj.index_logo:
         syslog_obj.index_logo = os.path.join(settings.API_STR, 'global', syslog_obj.index_logo)
-    if syslog_obj.lgoin_logo:
-        syslog_obj.lgoin_logo = os.path.join(settings.API_STR, 'global', syslog_obj.index_logo)
+    if syslog_obj.login_logo:
+        syslog_obj.login_logo = os.path.join(settings.API_STR, 'global', syslog_obj.login_logo)
     return respon_200(data=syslog_obj)
 
 
@@ -43,15 +44,16 @@ async def sys_global_update(request_data: SysGlobalCreate, db=Depends(get_db)):
 
 @sys_router.post('/sys/logo/upload', summary="logo文件上传")
 async def file_upload_info(title: str = Form(None), file: UploadFile = Form(...), db=Depends(get_db)):
-    print(file.filename)
-    file_dir = os.path.dirname(settings.LOGGER_DIR)
-    file_name = title + file.filename.split('.')[-1]
-    sys_obj = syslog_db.get_one(db=db, id=1)
+    print(file.filename, title)
+    file_dir = settings.LOGO_PATH
+    file_name = title + '.' + file.filename.split('.')[-1]
+    sys_obj = global_db.get_one(db=db, id=1)
     if title == 'logo':
-        syslog_db.update_one(db=db, db_obj=sys_obj, obj_in={'index_log': file_name})
+        global_db.update_one(db=db, db_obj=sys_obj, obj_in={'index_logo': file_name, 'login_logo': file_name})
     elif title == "favicon":
-        syslog_db.update_one(db=db, db_obj=sys_obj, obj_in={'favicon': file_name})
+        global_db.update_one(db=db, db_obj=sys_obj, obj_in={'favicon': file_name})
     cont = await file.read()
+    print(os.path.join(file_dir, file_name))
     with open(os.path.join(file_dir, file_name), 'wb') as f:
         f.write(cont)
     return respon_200(data='')

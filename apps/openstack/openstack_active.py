@@ -35,6 +35,8 @@ def exception_handler_decorator(func):
             is_except = kwargs.pop('is_except')
         try:
             return func(*args, **kwargs)
+        except exceptions.ResourceNotFound:
+            raise HTTPException(status_code=ExceptionStatus.CODE_4104_EXCE['code'], detail="资源不存在")
         except exceptions.BadRequestException as e:
             logger.error(e)
             if is_except:
@@ -65,8 +67,55 @@ def exception_handler_decorator(func):
 class OpenstackActive:
     @staticmethod
     @exception_handler_decorator
+    def openstack_interface_attach(**kwargs):
+        """实例网络端口挂载"""
+        print(kwargs)
+        instance_id = kwargs.get('instance_id')
+        port_id = kwargs.get('port_id')
+        ret = opensdk.interfaceattach(instance_id, port_id)
+        return ret
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_interface_detach(**kwargs):
+        """实例网络端口卸载"""
+        instance_id = kwargs.get('instance_id')
+        port_id = kwargs.get('port_id')
+        ret = opensdk.interfacedetach(instance_id, port_id)
+        return ret
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_netport_list(port_uuid):
+        """实例网络端口卸载"""
+        port = opensdk.conn.network.get_port(port_uuid)
+        return port
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_create_port_ip(port_id, subnet_id, ip_address):
+        """实例网络端口ip白名单"""
+        opensdk.conn.conn.network.create_port_ip(
+            port_id=port_id,
+            subnet_id=subnet_id,
+            ip_address=ip_address
+        )
+
+    @staticmethod
+    @exception_handler_decorator
     def openstack_delete_net(net_uuid):
         opensdk.conn.network.delete_network(net_uuid)
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_delete_subnet(net_uuid):
+        opensdk.conn.network.delete_subnet(net_uuid)
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_update_subnet(uuid):
+        sub_net = opensdk.conn.network.update_subnet(uuid)
+        return sub_net
 
     @staticmethod
     @exception_handler_decorator
@@ -79,6 +128,24 @@ class OpenstackActive:
     def openstack_add_subnet(**kwargs):
         subnetwork = opensdk.conn.network.create_subnet(**kwargs)
         return subnetwork
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_add_netport(**kwargs):
+        netport = opensdk.conn.network.create_port(**kwargs)
+        return netport
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_delete_netport(uuid):
+        netport = opensdk.conn.network.delete_port(uuid)
+        return netport
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_update_netport(uuid):
+        netport = opensdk.conn.network.update_port(uuid)
+        return netport
 
     @staticmethod
     @exception_handler_decorator
