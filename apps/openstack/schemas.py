@@ -39,7 +39,8 @@ class FlavorDict(BaseModel):
     os_disk: Optional[int]
 
 
-class InstanceActive(BaseModel):
+class InstanceOsActive(BaseModel):
+    id: Optional[int] = None
     ids: Optional[list]
     active: Optional[str]
     snapshot_name: Optional[str]
@@ -77,12 +78,12 @@ class ClusterUpdate(BaseModel):
 
 
 class OpenstackInstanceCreate(BaseModel):
-    user_id: Optional[int] = Field(..., description="用户ID")
-    name: Optional[str] = Field(..., description="实例名称")
-    image_id: Optional[str] = Field(..., description="镜像ID")
+    user_id: Optional[int] = Field(1, description="用户ID")
+    name: Optional[str] = Field(None, description="实例名称")
+    image_id: Optional[str] = Field(None, description="镜像ID")
     instance_uuid: Optional[str] = Field(None, description="云主机uuid")
     admin_password: Optional[str] = Field(None, description="云主机root密码")
-    networks_ids: List[NetDict] = Field(..., description="网络")
+    networks_ids: List[NetDict] = Field(None, description="网络")
     flavor_id: Optional[str] = Field(None, description="类型ID")
     ram: Optional[int] = Field(None, description="ram")
     vcpus: Optional[int] = Field(None, description="vcpus")
@@ -91,6 +92,9 @@ class OpenstackInstanceCreate(BaseModel):
     create_time: Optional[int] = Field(None, description="创建时间")
     update_time: Optional[int] = Field(None, description="更新时间")
     remark: Optional[str] = Field(None, description="备注")
+    basicSetting: Optional[Any] = None
+    netSetting: Optional[Any] = None
+    systemSetting: Optional[Any] = None
 
 
 class OpenstackInstanceUpdate(BaseModel):
@@ -312,7 +316,7 @@ class OpenstackFlavorCreate(BaseModel):
     ram: Optional[int] = Field(None, description="内存")
     disk: Optional[int] = Field(None, description="硬盘")
     vcpus: Optional[int] = Field(None, description="cpu")
-    status: Optional[str] = Field('1', description="状态")
+    status: Optional[str] = Field('ACTIVE', description="状态")
     create_time: Optional[int] = Field(int(time.time()), description="创建时间")
     update_time: Optional[str] = Field(int(time.time()), description="更新时间")
     remark: Optional[str] = Field(None, description="备注")

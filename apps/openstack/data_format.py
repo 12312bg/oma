@@ -108,15 +108,15 @@ class OpenstackFormats:
             "hw_scsi_model": "hw_scsi_model",
             "hw_qemu_guest_agent": "hw_qemu_guest_agent",
             "image_uuid": "id",
-            "create_time": "created_at",
             "user_id": "user_id",
+            "create_time": "created_at",
             "hw_vif_model": "hw_vif_model",
             "hw_video_model": "hw_video_model",
             "hw_firmware_type": "properties.hw_firmware_type",
             "hw_cdrom_bus": "properties.hw_cdrom_bus",
             "os_type": "os_type"
         },
-        "default": {"user_id": 1}
+        "default": {"user_id": 1, 'disk_format': 'raw'}
     }
     volume = {
         "fileds": {
@@ -148,5 +148,5 @@ class OpenstackFormats:
             "status": "status",
             "create_time": "create_time"
         },
-        "default": {"user_id": 1, "is_shared": False, "status": "1", "create_time": int(time.time())}
+        "default": {"user_id": 1, "is_shared": False, "status": "ACTIVE", "create_time": int(time.time())}
     }

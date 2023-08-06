@@ -50,6 +50,7 @@ class OpenstackInstance(Base):
     ipv6_mac = Column(String(300), comment="ipv6_mac")
     instance_uuid = Column(String(300), comment="云主机UUID")
     status = Column(String(300), comment="云主机状态,ACTIVE,BUILD,ERROR,DELETED,STOPPED,PAUSED,RESCUED,SUSPENDED,HARD_REBOOT")
+    task_state = Column(String(300), comment="任务状态")
     create_time = Column(Integer, comment="创建时间")
     update_time = Column(Integer, comment="更新时间")
     remark = Column(String(320), comment='备注')

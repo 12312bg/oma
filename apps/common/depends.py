@@ -20,6 +20,7 @@ from db.database import get_db, get_dbs
 from core import settings
 from . import resource_db
 from apps.sys.crud import syslog_db
+from utils.exception import ExceptionStatus
 
 reusable_oauth2 = OAuth2PasswordBearer(tokenUrl=f"{settings.API_STR}/login/access-token")
 db = Annotated[Session, Depends(get_db)]
@@ -33,6 +34,13 @@ def get_auth_user(db: Session = Depends(get_db), token: str = Depends(reusable_o
     except (jwt.JWTError, ValidationError):
         raise HTTPException(status_code=4030, detail="Could not validate credentials")
     user = users_db.get(db, id=token_data.user_id)
+    permissions = []
+    for role in user.user_roles:
+        for menu in role.role_menus:
+            menu_permissions = menu.menu_permissions
+            for permission in menu_permissions:
+                permissions.append(permission.identification)
+    user.permissions = list(set(permissions))
     if not user:
         raise HTTPException(status_code=4040, detail="User not found")
 
@@ -95,22 +103,22 @@ def check_permission(permission: list[str] | None = None):
 
     def wrapper(request: Request, db: db, current_user: UserActive):
         # print(jsonable_encoder(current_user))
-        insert_logs(request, current_user, permission)
         if current_user.id == 1:
-            pass
-            # return current_user
+            # pass
+            return current_user
+
         if not permission:
             # pass
             # resource = resource_crud.get_resource_by_url(db, request.get("path").replace(settings.API_PREFIX, ""))
             # if resource and resource.permission_code not in _user.permission_codes:  # 查不到资源, 表示不需要权限
-            raise ''
+            raise HTTPException(status_code=ExceptionStatus.CODE_4007_USER['code'], detail=ExceptionStatus.CODE_4007_USER['msg'])
         else:
             print(request._body)
             print(request.client)
             print(permission)
-            # if not set(code).issubset(set(_user.permission_codes)):  # 判断一个列表中是否包含另一个列表中的元素
-            # raise ''
-        # return current_user
+            if not set(permission).issubset(set(current_user.permissions)):
+                raise HTTPException(status_code=ExceptionStatus.CODE_4007_USER['code'], detail=ExceptionStatus.CODE_4007_USER['msg'])
+        return current_user
 
     return wrapper
 
@@ -142,16 +150,19 @@ def insert_log(request: Request, user, data):
     :param data: {'type':'','message':'',status}
     :return: 
     """
-    db = get_dbs()
-    new_data = {
-        "user_ip": request.headers.get('x-real-ip', request.client.host),
-        "user_id": user.id,
-        'create_time': int(time.time()),
-        "type": 'type',
-        "message": 'message',
-        "status": "status"
-    }
-    for i in data:
-        new_data[i] = data[i]
-    log = syslog_db.create_one(db=db, obj_in=new_data)
-    return log
+    try:
+        db = get_dbs()
+        new_data = {
+            "user_ip": request.headers.get('x-real-ip', request.client.host),
+            "user_id": user.id,
+            'create_time': int(time.time()),
+            "type": '--',
+            "message": '--',
+            "status": "info"
+        }
+        for i in data:
+            new_data[i] = data[i]
+        log = syslog_db.create_one(db=db, obj_in=new_data)
+        return log
+    except Exception as e:
+        pass

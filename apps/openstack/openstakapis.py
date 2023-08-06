@@ -42,9 +42,6 @@ class OpenstackApis(object):
     def create_net(self):
         network = self.conn.network.create_network(name='my_network')
 
-    def create_volume(self):
-        pass
-
     def create_instance(self, **query):
         vm = self.conn.compute.create_server(**query)
         return vm

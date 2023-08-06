@@ -9,7 +9,7 @@
 '''
 
 from fastapi import APIRouter
-from .views import instance_router, image_router, volume_router, net_router, flavor_router, host_router, resource_router, safe_router
+from .view import instance_router, image_router, volume_router, net_router, flavor_router, host_router, resource_router, safe_router
 
 openstack_routers = APIRouter()
 openstack_routers.include_router(instance_router)

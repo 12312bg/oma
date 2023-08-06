@@ -10,48 +10,62 @@
 from .crud import instance_db, image_db, net_db, volume_db, host_db, resource_db, flavor_db
 from utils.loggers import logger
 from openstack import exceptions
+from .openstack_active import OpenstackActive
 
 
 def wait_instance_status(opensdk, instance, db, db_obj, status):
     try:
         if isinstance(instance, str):
             instance = opensdk.conn.compute.get_server(instance)
-        vms = opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=5)
-        update_data = {
-            "status": vms.status
-        }
-        data = volume_db.update_one(db=db, db_obj=db_obj, obj_in=update_data)
-    except:
+        if status == "DELETED":
+            opensdk.conn.compute.wait_for_delete(instance, interval=2, wait=300)
+            instance_db.remove(db=db, id=db_obj['id'])
+        else:
+            opensdk.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=5)
+            instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': status})
+    except exceptions.ResourceNotFound:
+        instance_db.remove(db=db, id=db_obj['id'])
+    except Exception as e:
+        logger.error(e)
         data = None
-    return data
 
 
-def wait_instance_create(conn, instance, db, db_obj):
+def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None):
     # 异步任务的代码
-    vms = conn.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=5)
-    ipv4 = ''
-    ipv4_mac = ''
-    ipv6 = ''
-    ipv6_mac = ''
-    for i in vms.addresses:
-        if vms.addresses[i][0]['version'] == 4:
-            ipv4 = vms.addresses[i][0]['addr']
-            ipv4_mac = vms.addresses[i][0]['OS-EXT-IPS-MAC:mac_addr']
-        if vms.addresses[i][0]['version'] == 6:
-            ipv6 = vms.addresses[i][0]['addr']
-            ipv6_mac = vms.addresses[i][0]['OS-EXT-IPS-MAC:mac_addr']
-    request_data = {
-        "status": vms.status,
-        "host_id": vms.host_id,
-        "instance_name": vms.instance_name,
-        "power_state": vms.power_state,
-        "ipv4": ipv4,
-        "ipv4_mac": ipv4_mac,
-        "ipv6": ipv6,
-        "ipv6_mac": ipv6_mac
-    }
-    data = instance_db.update_one(db=db, db_obj=db_obj, obj_in=request_data)
-    return data
+    try:
+        vms = opensdk.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=5)
+        ipv4 = ''
+        ipv4_mac = ''
+        ipv6 = ''
+        ipv6_mac = ''
+        for i in vms.addresses:
+            if vms.addresses[i][0]['version'] == 4:
+                ipv4 = vms.addresses[i][0]['addr']
+                ipv4_mac = vms.addresses[i][0]['OS-EXT-IPS-MAC:mac_addr']
+            if vms.addresses[i][0]['version'] == 6:
+                ipv6 = vms.addresses[i][0]['addr']
+                ipv6_mac = vms.addresses[i][0]['OS-EXT-IPS-MAC:mac_addr']
+        request_data = {
+            "status": vms.status,
+            "host_id": vms.host_id,
+            "instance_name": vms.instance_name,
+            "power_state": vms.power_state,
+            "ipv4": ipv4,
+            "ipv4_mac": ipv4_mac,
+            "ipv6": ipv6,
+            "ipv6_mac": ipv6_mac
+        }
+        data = instance_db.update_one(db=db, db_obj=db_obj, obj_in=request_data)
+        if disk_data:
+            data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': 'attaching'})
+            for disk in disk_data:
+                volume = OpenstackActive.openstack_create_volume(size=disk['size'], name=disk.get('name', 'disk'))
+                OpenstackActive.openstack_attachment_volume(server=vms.id, volume=volume.id)
+            data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': vms.status})
+        return data
+    except Exception as e:
+        logger.error(e)
+        return e
 
 
 def wait_image_import(opensdk, image, db, db_obj):

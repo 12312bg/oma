@@ -41,6 +41,7 @@ async def user_list(request_data: UserList, db=Depends(get_db)):
         i['user_roles'] = roles
         i['role_names'] = roles_names
         data['dataList'].append(i)
+
     data['count'] = user_data['count']
     return respon_2000(data=data)
 

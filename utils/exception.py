@@ -8,6 +8,7 @@ class ExceptionStatus:
     CODE_4004_USER = {"code": 4004, "msg": "当前用户不存在"}
     CODE_4005_USER = {"code": 4005, "msg": "用户认证失败"}
     CODE_4006_USER = {"code": 4006, "msg": "两次密码不一致"}
+    CODE_4007_USER = {"code": 4007, "msg": "无访问权限,请联系管理员"}
     # 传参data
     CODE_4051_EXCE = {"code": 4051, "msg": "传入数据不存在"}
     CODE_4052_EXCE = {"code": 4052, "msg": "传入用户ID不存在"}

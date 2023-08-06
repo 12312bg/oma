@@ -3,7 +3,9 @@ from openstack import exceptions
 from .openstakapis import OpenstackApis, get_openstacksdk
 from utils.exception import ExceptionStatus
 from utils.loggers import logger
+from .openstack_sync import OpenstackRsync
 from fastapi import BackgroundTasks
+from .crud import volume_db
 
 opensdk = get_openstacksdk()
 
@@ -69,7 +71,6 @@ class OpenstackActive:
     @exception_handler_decorator
     def openstack_interface_attach(**kwargs):
         """实例网络端口挂载"""
-        print(kwargs)
         instance_id = kwargs.get('instance_id')
         port_id = kwargs.get('port_id')
         ret = opensdk.interfaceattach(instance_id, port_id)
@@ -174,15 +175,37 @@ class OpenstackActive:
     @staticmethod
     @exception_handler_decorator
     def openstack_update_image(image_id, **kwargs):
-        print(kwargs, image_id)
         image = opensdk.conn.image.update_image(image=image_id, **kwargs)
         return image
 
     @staticmethod
     @exception_handler_decorator
     def openstack_delete_volume(uuid):
-        flavor = opensdk.conn.block_storage.delete_volume(uuid)
-        return flavor
+        """block_storage/"""
+        _volume = opensdk.conn.block_storage.delete_volume(uuid)
+        return _volume
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_create_volume(**kwargs):
+        """block_storage/create"""
+        _volume = opensdk.conn.block_storage.create_volume(**kwargs)
+        img = opensdk.conn.block_storage.wait_for_status(_volume, status='available')
+        OpenstackRsync.sync_vloume(volume=_volume)
+        return _volume
+
+    @staticmethod
+    @exception_handler_decorator
+    def openstack_attachment_volume(**kwargs):
+        """block_storage/create"""
+        server = kwargs.get("server")
+        volume = kwargs.get('volume')
+        opensdk.conn.compute.create_volume_attachment(**kwargs)
+        _volume = opensdk.conn.block_store.volumes(id=volume, details=True)
+        for i in _volume:
+            img = opensdk.conn.block_storage.wait_for_status(i, status='in-use')
+            OpenstackRsync.sync_vloume(volume=img)
+        return _volume
 
     @staticmethod
     @exception_handler_decorator

@@ -116,7 +116,7 @@ class RoleUpdate(BaseModel):
     sort: Optional[int] = Field(..., description="显示顺序")
     create_time: Optional[int] = Field(..., description="创建时间")
     remark: Optional[str] = Field(..., description="备注")
-    role_menus: Optional[list] = []
+    # role_menus: Optional[list] = []
     role_menus_ids: Optional[list] = []
 
 

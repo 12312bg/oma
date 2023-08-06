@@ -1,0 +1,93 @@
+import json
+from datetime import datetime
+from apps.openstack.crud import net_db, network_port_db, subnet_db, safe_group_db, safe_group_rule_db
+from apps.openstack.data_format import OpenstackFormats
+from apps.openstack.active import exception_pass
+from . import db
+
+
+@exception_pass
+def network_sync(i):
+    _fileds = OpenstackFormats.network['fileds']
+    new_data = {}
+    for k, v in _fileds.items():
+        if k == "create_time":
+            dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
+            new_data[k] = int(dt_obj.timestamp())
+        else:
+            if not hasattr(i, v):
+                new_data[k] = OpenstackFormats.flavor['default'][k]
+            else:
+                new_data[k] = eval(f'i.{v}')
+    _net = net_db.get_filter(db=db, filters={'net_uuid': i.id})
+    if _net:
+        del new_data['name']
+        net_db.update_one(db=db, db_obj=_net, obj_in=new_data)
+    else:
+        net_db.create_one(db=db, obj_in=new_data)
+
+
+@exception_pass
+def subnet_sync(i):
+    _fileds = OpenstackFormats.sub_net['fileds']
+    _net = net_db.get_filter(db=db, filters={'net_uuid': i.network_id})
+    new_data = {'net_id': _net.id}
+    for k, v in _fileds.items():
+        if k == "create_time":
+            dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
+            new_data[k] = int(dt_obj.timestamp())
+        elif k == "dns_nameservers":
+            dns = eval(f'i.{v}')
+            new_data[k] = "\\n".join(dns)
+        elif k == "allocation_pools":
+            pool = [item['start'] + ',' + item['end'] for item in eval(f'i.{v}')]
+            new_data[k] = "\\n".join(pool)
+        elif k == "is_gateway_enabled":
+            if i.gateway_ip:
+                new_data[k] = True
+            else:
+                new_data[k] = False
+        else:
+            if not hasattr(i, v):
+                new_data[k] = OpenstackFormats.flavor['default'][k]
+            else:
+                new_data[k] = eval(f'i.{v}')
+    _net = subnet_db.get_filter(db=db, filters={'subnet_uuid': i.id})
+    if _net:
+        del new_data['name']
+        subnet_db.update_one(db=db, db_obj=_net, obj_in=new_data)
+    else:
+        subnet_db.create_one(db=db, obj_in=new_data)
+
+
+@exception_pass
+def netport_sync(i):
+    _fileds = OpenstackFormats.net_port['fileds']
+    if i.fixed_ips:
+        subnet_uuid = i.fixed_ips[0]['subnet_id']
+        ip = i.fixed_ips[0]['ip_address']
+    else:
+        subnet_uuid = ''
+        ip = ''
+    new_data = {'ip': ip, 'subnet_uuid': subnet_uuid}
+    for k, v in _fileds.items():
+        if k == "create_time":
+            dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
+            new_data[k] = int(dt_obj.timestamp())
+        elif k == "allowed_address_pairs":
+            new_data[k] = json.dumps(eval(f'i.{v}'))
+        elif k == "fixed_ips":
+            if eval(f'i.{v}'):
+                new_data[k] = json.dumps(eval(f'i.{v}'))
+        else:
+            if not hasattr(i, v):
+                new_data[k] = OpenstackFormats.net_port['default'][k]
+            else:
+                new_data[k] = eval(f'i.{v}')
+    _net = network_port_db.get_filter(db=db, filters={'port_uuid': i.id})
+
+    if _net:
+        del new_data['name']
+        network_port_db.update_one(db=db, db_obj=_net, obj_in=new_data)
+    else:
+        network_port_db.create_one(db=db, obj_in=new_data)

@@ -30,7 +30,8 @@ from .schemas import PageList, DataInfo, DataDelete, OpenstackHostCreate, Openst
     OpenstackNetUpdate, OpenstackNetCreate, OpenstackHostUpdate, OpenstackImageUpdate, OpenstackFlavorUpdate, \
     OpenstackVolumeUpdate, OpenstackVolumeCreate, \
     OpenstackResourcesUpdate, VolumeAttachment, VolumeActive, InstanceActive, InstanceUUID, ClusterUpdate, ClusterCreate, OpenstackNatUpdate, \
-    OpenstackNatCreate, OpenstackGroupCreate, OpenstackGroupRuleCreate, OpenstackGroupRuleUpdate, OpenstackGroupUpdate, OpenstackSubNetCreate, OpenstackSubNetUpdate, \
+    OpenstackNatCreate, OpenstackGroupCreate, OpenstackGroupRuleCreate, OpenstackGroupRuleUpdate, OpenstackGroupUpdate, OpenstackSubNetCreate, \
+    OpenstackSubNetUpdate, \
     OpenstackNetPortUpdate, OpenstackNetPortCreate, OpnestackNetportAttach
 from .openstakapis import OpenstackApis, get_openstacksdk
 from .opentasks import wait_instance_create, wait_instance_status, wait_image_import, wait_volume_create, \
@@ -67,64 +68,79 @@ safe_router = APIRouter(tags=['resource'])
 @instance_router.post("/instance/list", dependencies=[Depends(check_permission(["vms:instance:list"]))],
                       summary="云主机列表")
 async def instance_list(request_data: PageList, db=Depends(get_db)):
-    data = instance_db.get_list(db=db)
+    data = instance_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
     for i in data['dataList']:
         user_obj = users_db.get(db=db, id=i.user_id)
         i.user_name = user_obj.user_name
-        i.ipv4 = json.loads(i.ipv4)
-        i.ipv4_mac = json.loads(i.ipv4_mac)
-        i.ipv6_mac = json.loads(i.ipv6_mac)
-        i.ipv6 = json.loads(i.ipv6)
-        i.networks_names = json.loads(i.networks_names)
+        # i.ipv4 = json.loads(i.ipv4)
+        # i.ipv4_mac = json.loads(i.ipv4_mac)
+        # i.ipv6_mac = json.loads(i.ipv6_mac)
+        # i.ipv6 = json.loads(i.ipv6)
+        # i.networks_names = json.loads(i.networks_names)
         i.image_name = "Centos"
         i.host_name = "node001"
     return respon_200(data=data)
 
 
 @instance_router.post("/instance/add", dependencies=[Depends(check_permission(["vms:instance:add"]))], summary="云主机添加")
-async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)):
+async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     print(jsonable_encoder(request_data))
     # 类型
-    if request_data.flavor_id:
-        flavor_uuid = request_data.flavor_id
-    else:
-        flavor_uuid = check_flavor(opensdk, {'ram': request_data.ram, "vcpus": request_data.vcpus, "disk": request_data.disk}, db)
-    # 网络
-    if request_data.networks_ids:
-        networks_ids = jsonable_encoder(request_data.networks_ids)
-    else:
-        networks_ids = jsonable_encoder(request_data.networks_ids)
+    basicSetting = jsonable_encoder(request_data.basicSetting)
+    netSetting = jsonable_encoder(request_data.netSetting)
+    systemSetting = jsonable_encoder(request_data.systemSetting)
+    dataDisk = basicSetting['dataDisk']
 
-    str_pwd = random_str(12)
+    if basicSetting['isCustom']:
+        flavor_data = {'ram': basicSetting['ram'], 'vcpus': basicSetting['vcpus'],
+                       'disk': basicSetting['disk']}
+        flavor_uuid = check_flavor(opensdk, flavor_data, db, _user.id)
+
+    else:
+        flavor_data = {'ram': basicSetting['currentSelect']['ram'], 'vcpus': basicSetting['currentSelect']['vcpus'],
+                       'disk': basicSetting['currentSelect']['disk']}
+        flavor_uuid = basicSetting['currentSelect']['flavor_uuid']
+
+    # 网络
+    networks_ids = [{"uuid": netSetting['net']['net_uuid']}]
+    # 镜像
+    image_uuid = request_data.basicSetting['image_uuid']
+    # sys
+    if systemSetting.get('loginPassword'):
+        str_pwd = systemSetting.get('loginPassword')
+    else:
+        str_pwd = random_str(12)
     user_data = "#cloud-config\npassword: {0}\nchpasswd: {{ expire: False }}\n".format(str_pwd)
     b64_user_data = base64.b64encode(user_data.encode('utf-8')).decode('utf-8')
-
-    vm_query = {
-        "name": request_data.name,
-        "image_id": request_data.image_id,
-        "networks": networks_ids,
-        "flavor_id": flavor_uuid,
-        "user_data": b64_user_data,
-    }
-    instance = opensdk.create_instance(**vm_query)
-    request_data.admin_password = str_pwd
-    request_data.status = 'BUILD'
-    request_data.instance_uuid = instance.id
-    request_data.create_time = int(time.time())
-    request_data.update_time = int(time.time())
-    request_data.networks_ids = ','.join([net_id.uuid for net_id in request_data.networks_ids])
-    data = instance_db.create_one(db=db, obj_in=request_data)
-    run_in_background(wait_instance_create, args=(opensdk.conn, instance, db, data))
-    return respon_200(data=data)
+    for i in systemSetting['hostList']:
+        vm_query = {
+            "name": i['name'],
+            "image_id": image_uuid,
+            "networks": networks_ids,
+            "flavor_id": flavor_uuid,
+            "user_data": b64_user_data,
+        }
+        instance = opensdk.create_instance(**vm_query)
+        request_data.admin_password = str_pwd
+        request_data.status = 'BUILD'
+        request_data.instance_uuid = instance.id
+        request_data.create_time = int(time.time())
+        request_data.update_time = int(time.time())
+        request_data.networks_ids = ','.join([net_id['uuid'] for net_id in networks_ids])
+        request_data.name = i['name']
+        data = instance_db.create_one(db=db, obj_in=request_data)
+        run_in_background(wait_instance_create, args=(opensdk.conn, instance, db, jsonable_encoder(data), dataDisk))
+    return respon_200(data='')
 
 
 @instance_router.post("/instance/delete", dependencies=[Depends(check_permission(["vms:instance:delete"]))], summary="云主机删除")
 async def instance_delete(request_data: DataDelete, db=Depends(get_db)):
-    _instance = instance_db.get(db=db, id=request_data.id)
-    instance = opensdk.conn.compute.delete_server(server=_instance.instance_uuid)
-    instance_db.update_one(db=db, db_obj=_instance, obj_in={"status": 'DELETING'})
-    background_thread = run_in_background(wait_instance_status, args=(opensdk, instance, db, _instance, "DELETED"))
-    return respon_200(data=_instance)
+    for i in request_data.ids:
+        _instance = instance_db.get(db=db, id=int(i))
+        opensdk.conn.compute.delete_server(server=_instance.instance_uuid)
+        instance_db.update_one(db=db, db_obj=_instance, obj_in={"status": 'DELETING'})
+        run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "DELETED"))
+    return respon_200(data='')
 
 
 @instance_router.post("/instance/info", dependencies=[Depends(check_permission(["vms:instance:info"]))], summary="云主机详情")
@@ -188,6 +204,21 @@ async def instance_vnc(request_data: InstanceUUID, db=Depends(get_db)):
 async def image_list(request_data: PageList, db=Depends(get_db)):
     data = image_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
     return respon_200(data=data)
+
+
+@image_router.post("/image/option/list", dependencies=[Depends(check_permission(["vms:image:list"]))], summary="镜像列表")
+async def image_list(request_data: PageList, db=Depends(get_db)):
+    new_data = {}
+    data = image_db.get_list(db=db, page=0, size=request_data.size, sort='-id')
+    for i in data['dataList']:
+        if not i.os_type:
+            i.os_type = 'other'
+        if not i.os_type in new_data:
+            new_data[i.os_type] = [i]
+        else:
+            new_data[i.os_type].append(i)
+    print(new_data)
+    return respon_200(data=new_data)
 
 
 @image_router.post("/image/add", dependencies=[Depends(check_permission(["vms:image:add"]))], summary="镜像添加")
