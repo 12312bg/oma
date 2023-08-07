@@ -50,9 +50,9 @@ def sync_netport():
 
 
 print(int(time.time()))
-# sync_instances()
+sync_instances()
 # sync_volumes()
-sync_images()
+# sync_images()
 # sync_flavors()
 # sync_networks()
 # sync_subnets()

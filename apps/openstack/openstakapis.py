@@ -79,6 +79,13 @@ class OpenstackApis(object):
         ret = requests.delete(url=url, headers=self.headers, timeout=60)
         return ret
 
+    def renameflavor(self, flavor_uuid, name):
+        data = {'flavor': {'description': name}}
+        nova_endpoint = self.conn.compute.get_endpoint()
+        url = f"{nova_endpoint}/flavors/{flavor_uuid}"
+        ret = requests.put(url=url, headers=self.headers, json=data)
+        return ret
+
     def get_volume(self, uuid):
         pass
 

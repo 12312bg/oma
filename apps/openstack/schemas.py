@@ -44,6 +44,7 @@ class InstanceOsActive(BaseModel):
     ids: Optional[list]
     active: Optional[str]
     snapshot_name: Optional[str]
+    flavor_uuid: Optional[str]
 
 
 class InstanceUUID(BaseModel):
@@ -99,10 +100,8 @@ class OpenstackInstanceCreate(BaseModel):
 
 class OpenstackInstanceUpdate(BaseModel):
     id: Optional[int] = Field(..., description="ID")
-    user_id: Optional[int] = Field(..., description="用户ID")
-    instance_uuid: Optional[str] = Field(..., description="云主机uuid")
-    create_time: Optional[int] = Field(..., description="创建时间")
-    update_time: Optional[str] = Field(..., description="更新时间")
+    name: Optional[str] = Field(None, description="name")
+    hostname: Optional[str] = Field(None, description="hostname")
     remark: Optional[str] = Field(None, description="备注")
 
 
@@ -276,11 +275,12 @@ class VolumeActive(BaseModel):
 
 class OpenstackVolumeUpdate(BaseModel):
     id: Optional[int] = Field(..., description="ID")
-    user_id: Optional[int] = Field(..., description="用户ID")
-    volume_uuid: Optional[str] = Field(..., description="卷uuid")
-    create_time: Optional[int] = Field(..., description="创建时间")
-    update_time: Optional[str] = Field(..., description="更新时间")
-    remark: Optional[str] = Field(..., description="备注")
+    user_id: Optional[int] = Field(None, description="用户ID")
+    volume_uuid: Optional[str] = Field(None, description="卷uuid")
+    create_time: Optional[int] = Field(None, description="创建时间")
+    update_time: Optional[str] = Field(None, description="更新时间")
+    remark: Optional[str] = Field(None, description="备注")
+    dataDisk: Optional[list] = Field(None, description="备注")
 
 
 class OpenstackHostCreate(BaseModel):
@@ -299,10 +299,10 @@ class OpenstackHostCreate(BaseModel):
 
 class OpenstackHostUpdate(BaseModel):
     id: Optional[int] = Field(..., description="ID")
-    name: Optional[str] = Field(..., description="主机名")
-    ipv4: Optional[str] = Field(..., description="ip")
-    os_user: Optional[str] = Field(..., description="主机用户")
-    os_password: Optional[str] = Field(..., description="密码")
+    name: Optional[str] = Field(None, description="主机名")
+    ipv4: Optional[str] = Field(None, description="ip")
+    os_user: Optional[str] = Field(None, description="主机用户")
+    os_password: Optional[str] = Field(None, description="密码")
     user_id: Optional[int] = Field(None, description="用户ID")
     host_uuid: Optional[str] = Field(None, description="卷uuid")
     update_time: Optional[int] = Field(int(time.time()), description="更新时间")
@@ -311,7 +311,7 @@ class OpenstackHostUpdate(BaseModel):
 
 class OpenstackFlavorCreate(BaseModel):
     user_id: Optional[int] = Field(1, description="用户ID")
-    name: Optional[str] = Field(..., description="名称")
+    name: Optional[str] = Field(None, description="名称")
     flavor_uuid: Optional[str] = Field(None, description="卷uuid")
     ram: Optional[int] = Field(None, description="内存")
     disk: Optional[int] = Field(None, description="硬盘")
@@ -322,8 +322,9 @@ class OpenstackFlavorCreate(BaseModel):
     remark: Optional[str] = Field(None, description="备注")
 
 
-class OpenstackFlavorUpdate(OpenstackFlavorCreate):
+class OpenstackFlavorUpdate(BaseModel):
     id: Optional[int] = Field(..., description="ID")
+    name: Optional[str] = Field(None, description="名称")
 
 
 class OpenstackResourcesCreate(BaseModel):

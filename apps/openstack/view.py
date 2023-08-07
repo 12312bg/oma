@@ -69,12 +69,17 @@ async def instance_list(request_data: PageList, db=Depends(get_db)):
     for i in data['dataList']:
         user_obj = users_db.get(db=db, id=i.user_id)
         i.user_name = user_obj.user_name
+        i.ip = []
         try:
             i.ipv4 = json.loads(i.ipv4)
             i.ipv4_mac = json.loads(i.ipv4_mac)
             i.ipv6_mac = json.loads(i.ipv6_mac)
             i.ipv6 = json.loads(i.ipv6)
             i.networks_names = json.loads(i.networks_names)
+            for ipp in i.ipv4:
+                i.ip.append(ipp)
+            for ipp in i.ipv6:
+                i.ip.append(ipp)
         except:
             pass
         i.image_name = "Centos"
@@ -153,7 +158,10 @@ async def instance_inf(request_data: DataInfo, db=Depends(get_db)):
 
 @instance_router.post("/instance/update", dependencies=[Depends(check_permission(["vms:instance:update"]))], summary="云主机更新")
 async def instance_update(request_data: OpenstackInstanceUpdate, db=Depends(get_db)):
-    data = instance_db.create(db=db, user_data=request_data)
+    _instance = instance_db.get(db=db, id=request_data.id)
+    if request_data.name:
+        InstanceActive.instance_rename(name=request_data.name, instance_uuid=_instance.instance_uuid)
+    data = instance_db.update_one(db=db, obj_in=request_data, db_obj=_instance)
     return respon_200(data=data)
 
 
@@ -204,14 +212,23 @@ async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db)):
     return respon_2000(data='', msg='硬重启执行成功')
 
 
-@instance_router.post("/instance/os/snapshot_image", dependencies=[Depends(check_permission(["vms:instance:snapshot_image"]))],
-                      summary="创建快照")
+@instance_router.post("/instance/os/snapshot_image", dependencies=[Depends(check_permission(["vms:instance:snapshot_image"]))], summary="创建快照")
 async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db)):
     _instance = instance_db.get(db=db, id=request_data.id)
     instance_db.update_one(db=db, db_obj=_instance, obj_in={'task_state': "image_uploading"})
     image = opensdk.conn.compute.create_server_image(server=_instance.instance_uuid, name=request_data.snapshot_name, wait=False)
     db_obj = image_sync(image, db)
     run_in_background(wait_image_status, args=(opensdk, image, db, db_obj, "active"))
+    return respon_2000(data='')
+
+
+@instance_router.post("/instance/resize", dependencies=[Depends(check_permission(["vms:instance:resize"]))], summary="实例变更")
+async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db)):
+    _instance = instance_db.get(db=db, id=request_data.id)
+    print(jsonable_encoder(request_data))
+    instance = InstanceActive.instance_resize(flavor_uuid=request_data.flavor_uuid, instance_uuid=_instance.instance_uuid)
+    instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': 'RESIZE'})
+    run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "VERIFY_RESIZE"))
     return respon_2000(data='')
 
 
@@ -729,8 +746,10 @@ async def permission_inf(request_data: DataInfo, db=Depends(get_db)):
 
 @volume_router.post("/volume/update", summary="卷更新")
 async def volume_update(request_data: OpenstackVolumeUpdate, db=Depends(get_db)):
-    data = volume_db.update(db=db, user_data=request_data)
-    return respon_200(data=data)
+    for i in request_data.dataDisk:
+        volume_obj = volume_db.get(db=db, id=i['uniqueId'])
+        data = volume_db.update_one(db=db, db_obj=volume_obj, obj_in={'volume_name': i['volume_name']})
+    return respon_200(data='')
 
 
 # host_router

@@ -15,7 +15,7 @@ from apps.openstack.rsync.instance_sync import instance_sync
 from apps.openstack.rsync.image_sync import image_sync
 
 
-def wait_instance_status(opensdk, instance, db, db_obj, status):
+def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE"):
     try:
         if isinstance(instance, str):
             instance = opensdk.conn.compute.get_server(instance)
@@ -24,6 +24,11 @@ def wait_instance_status(opensdk, instance, db, db_obj, status):
         if status == "DELETED":
             opensdk.conn.compute.wait_for_delete(instance, interval=2, wait=300)
             instance_db.remove(db=db, id=db_obj['id'])
+        elif status == "VERIFY_RESIZE":
+            instance = opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
+            opensdk.conn.compute.confirm_server_resize(instance)
+            instance = opensdk.conn.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=2)
+            instance_sync(instance)
         else:
             opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
             instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': status})
