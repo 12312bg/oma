@@ -18,6 +18,7 @@ class PageList(BaseModel):
     size: int = 10
     name: Optional[str] = None
     net_uuid: Optional[str] = None
+    instance_uuid: Optional[str] = None
 
 
 class DataDelete(BaseModel):
@@ -45,6 +46,7 @@ class InstanceOsActive(BaseModel):
     active: Optional[str]
     snapshot_name: Optional[str]
     flavor_uuid: Optional[str]
+    image_uuid: Optional[str]
 
 
 class InstanceUUID(BaseModel):
@@ -267,10 +269,9 @@ class VolumeAttachment(BaseModel):
 
 class VolumeActive(BaseModel):
     volume_uuid: Optional[str] = Field(..., description="卷uuid")
-    # instance_uuid: Optional[str] = Field(None, description="实例uuid")
-    resize: Optional[int] = Field(None, description="扩容大小")
+    instance_uuid: Optional[str] = Field(None, description="实例uuid")
+    new_size: Optional[int] = Field(None, description="扩容大小")
     snapshot_name: Optional[str] = Field(None, description="快照name")
-    type: Optional[int] = Field(..., description="类型")
 
 
 class OpenstackVolumeUpdate(BaseModel):
@@ -327,23 +328,36 @@ class OpenstackFlavorUpdate(BaseModel):
     name: Optional[str] = Field(None, description="名称")
 
 
+class OpenstackResource(BaseModel):
+    user_id: Optional[int] = Field(None, description="用户ID")
+    cpu: Optional[int] = Field(0, description="cpu")
+    mem: Optional[int] = Field(0, description="mem")
+    volume: Optional[int] = Field(0, description="卷")
+    net_number: Optional[int] = Field(0, description="网络")
+    volume_number: Optional[int] = Field(0, description="网络")
+    net_sub_number: Optional[int] = Field(0, description="网络")
+
+
 class OpenstackResourcesCreate(BaseModel):
-    user_id: Optional[int] = Field(..., description="用户ID")
-    cpu: Optional[int] = Field(100, description="cpu")
-    mem: Optional[int] = Field(10240, description="mem")
-    volume: Optional[int] = Field(100, description="卷")
-    net_number: Optional[int] = Field(2, description="网络")
-    create_time: Optional[int] = Field(None, description="创建时间")
-    update_time: Optional[int] = Field(None, description="更新时间")
+    user_id: Optional[int] = Field(None, description="用户ID")
+    cpu: Optional[int] = Field(0, description="cpu")
+    mem: Optional[int] = Field(0, description="mem")
+    volume: Optional[int] = Field(0, description="卷")
+    net_number: Optional[int] = Field(0, description="网络")
+    volume_number: Optional[int] = Field(0, description="网络")
+    net_sub_number: Optional[int] = Field(0, description="网络")
+    create_time: Optional[int] = Field(int(time.time()), description="创建时间")
+    update_time: Optional[int] = Field(int(time.time()), description="更新时间")
     remark: Optional[str] = Field(None, description="备注")
+    resource: OpenstackResource
 
 
-class OpenstackResourcesUpdate(BaseModel):
-    id: Optional[int] = Field(..., description="ID")
-    user_id: Optional[int] = Field(..., description="用户ID")
-    create_time: Optional[int] = Field(..., description="创建时间")
-    update_time: Optional[int] = Field(..., description="更新时间")
-    remark: Optional[str] = Field(..., description="备注")
+class OpenstackResourcesUpdate(OpenstackResourcesCreate):
+    id: Optional[int] = Field(None, description="ID")
+    # user_id: Optional[int] = Field(None, description="用户ID")
+    # create_time: Optional[int] = Field(None, description="创建时间")
+    # update_time: Optional[int] = Field(None, description="更新时间")
+    # remark: Optional[str] = Field(None, description="备注")
 
 
 class OpenstackGroupCreate(BaseModel):

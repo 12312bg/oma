@@ -31,14 +31,16 @@ from .schemas import PageList, DataInfo, DataDelete, OpenstackHostCreate, Openst
     OpenstackSubNetUpdate, \
     OpenstackNetPortUpdate, OpenstackNetPortCreate, OpnestackNetportAttach
 from .openstakapis import get_openstacksdk
-from apps.openstack.active.active_wait import wait_instance_create, wait_instance_status, wait_image_import, wait_volume_create, wait_image_status, \
-    wait_volume_attachment, wait_volume_status
+from apps.openstack.active.active_wait import wait_instance_create, wait_instance_status, wait_image_import, wait_image_status, \
+    wait_volume_status
 from apps.common.depends import check_permission, get_active_user, insert_log
 from .libs import check_flavor
 from apps.user.crud import users_db
 from .openstack_active import OpenstackActive
-from apps.openstack.active.instance import InstanceActive
+from apps.openstack.active.instance import instance_active
+from apps.openstack.active.volume import volume_actives
 from apps.openstack.rsync.image_sync import image_sync
+from apps.openstack.rsync.volume_sync import volume_sync
 
 # from . import opensdk
 
@@ -62,10 +64,12 @@ safe_router = APIRouter(tags=['resource'])
 # auth_url = 'http://172.26.5.220:35357/v3'
 
 
-@instance_router.post("/instance/list", dependencies=[Depends(check_permission(["vms:instance:list"]))],
-                      summary="云主机列表")
+@instance_router.post("/instance/list", dependencies=[Depends(check_permission(["vms:instance:list"]))], summary="云主机列表")
 async def instance_list(request_data: PageList, db=Depends(get_db)):
-    data = instance_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
+    filters = {}
+    if request_data.instance_uuid:
+        filters['instance_uuid'] = request_data.instance_uuid
+    data = instance_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id', filters=filters)
     for i in data['dataList']:
         user_obj = users_db.get(db=db, id=i.user_id)
         i.user_name = user_obj.user_name
@@ -151,34 +155,34 @@ async def instance_delete(request_data: DataDelete, db=Depends(get_db)):
 
 
 @instance_router.post("/instance/info", dependencies=[Depends(check_permission(["vms:instance:info"]))], summary="云主机详情")
-async def instance_inf(request_data: DataInfo, db=Depends(get_db)):
+async def instance_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     data = instance_db.get(db=db, id=request_data.id)
     return respon_200(data={'dataList': data})
 
 
 @instance_router.post("/instance/update", dependencies=[Depends(check_permission(["vms:instance:update"]))], summary="云主机更新")
-async def instance_update(request_data: OpenstackInstanceUpdate, db=Depends(get_db)):
+async def instance_update(request_data: OpenstackInstanceUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     _instance = instance_db.get(db=db, id=request_data.id)
     if request_data.name:
-        InstanceActive.instance_rename(name=request_data.name, instance_uuid=_instance.instance_uuid)
+        instance_active.instance_rename(name=request_data.name, instance_uuid=_instance.instance_uuid)
     data = instance_db.update_one(db=db, obj_in=request_data, db_obj=_instance)
     return respon_200(data=data)
 
 
-@instance_router.post("/instance/os/start", dependencies=[Depends(check_permission(["vms:instance:start"]))], summary="云主机操作(关机、开机、软硬重启)")
+@instance_router.post("/instance/os/start", dependencies=[Depends(check_permission(["vms:instance:start"]))], summary="云主机操作(开机)")
 async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depends(get_db), _user=Depends(get_active_user)):
     for i in request_data.ids:
         _instance = instance_db.get(db=db, id=i)
         if _instance.status == "ACTIVE":
             return respon_2000(data='', msg='云主机已开机')
         instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "STARTING"})
-        instance = InstanceActive.instance_os_start(instance_uuid=_instance.instance_uuid)
+        instance = instance_active.instance_os_start(instance_uuid=_instance.instance_uuid)
         run_in_background(wait_instance_status, args=(opensdk, instance, db, jsonable_encoder(_instance), "ACTIVE"))
         insert_log(request, _user, {'type': '云主机开机', 'message': f"ip:{','.join(_instance.ipv4)}"})
     return respon_2000(data='', msg='开机执行成功')
 
 
-@instance_router.post("/instance/os/stop", dependencies=[Depends(check_permission(["vms:instance:stop"]))], summary="云主机操作(关机、开机、软硬重启)")
+@instance_router.post("/instance/os/stop", dependencies=[Depends(check_permission(["vms:instance:shutdown"]))], summary="云主机操作(关机)")
 async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depends(get_db), _user=Depends(get_active_user)):
     for i in request_data.ids:
         _instance = instance_db.get(db=db, id=i)
@@ -186,34 +190,34 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
         if _instance.status == "SHUTOFF":
             return respon_2000(data='', msg='云主机已关机')
         instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "STOPING"})
-        instance = InstanceActive.instance_os_stop(instance_uuid=_instance.instance_uuid)
+        instance = instance_active.instance_os_stop(instance_uuid=_instance.instance_uuid)
         run_in_background(wait_instance_status, args=(opensdk, instance, db, jsonable_encoder(_instance), "SHUTOFF"))
         insert_log(request, _user, {'type': '云主机关机', 'message': f"ip:{','.join(_instance.ipv4)}"})
     return respon_2000(data='', msg='关机执行成功')
 
 
-@instance_router.post("/instance/os/reboot_soft", dependencies=[Depends(check_permission(["vms:instance:reboot_soft"]))], summary="云主机操作(关机、开机、软硬重启)")
-async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db)):
+@instance_router.post("/instance/os/reboot_soft", dependencies=[Depends(check_permission(["vms:instance:softreboot"]))], summary="云主机操作(软重启)")
+async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db), _user=Depends(get_active_user)):
     for i in request_data.ids:
         _instance = instance_db.get(db=db, id=i)
         instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "SOFT_REBOOT"})
-        instance = InstanceActive.instance_os_reboot(server=_instance.instance_uuid, reboot_type="SOFT")
+        instance = instance_active.instance_os_reboot(server=_instance.instance_uuid, reboot_type="SOFT")
         run_in_background(wait_instance_status, args=(opensdk, instance, db, jsonable_encoder(_instance), "ACTIVE"))
     return respon_2000(data='', msg='软重启执行成功')
 
 
-@instance_router.post("/instance/os/reboot_hard", dependencies=[Depends(check_permission(["vms:instance:reboot_hard"]))], summary="云主机操作(关机、开机、软硬重启)")
-async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db)):
+@instance_router.post("/instance/os/reboot_hard", dependencies=[Depends(check_permission(["vms:instance:hardreboot"]))], summary="云主机操作(硬重启)")
+async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db), _user=Depends(get_active_user)):
     for i in request_data.ids:
         _instance = instance_db.get(db=db, id=i)
         instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "HARD_REBOOT"})
-        instance = InstanceActive.instance_os_reboot(server=_instance.instance_uuid, reboot_type="HARD")
+        instance = instance_active.instance_os_reboot(server=_instance.instance_uuid, reboot_type="HARD")
         run_in_background(wait_instance_status, args=(opensdk, instance, db, jsonable_encoder(_instance), "ACTIVE"))
     return respon_2000(data='', msg='硬重启执行成功')
 
 
 @instance_router.post("/instance/os/snapshot_image", dependencies=[Depends(check_permission(["vms:instance:snapshot_image"]))], summary="创建快照")
-async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db)):
+async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db), _user=Depends(get_active_user)):
     _instance = instance_db.get(db=db, id=request_data.id)
     instance_db.update_one(db=db, db_obj=_instance, obj_in={'task_state': "image_uploading"})
     image = opensdk.conn.compute.create_server_image(server=_instance.instance_uuid, name=request_data.snapshot_name, wait=False)
@@ -223,17 +227,27 @@ async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db)):
 
 
 @instance_router.post("/instance/resize", dependencies=[Depends(check_permission(["vms:instance:resize"]))], summary="实例变更")
-async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db)):
+async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db), _user=Depends(get_active_user)):
     _instance = instance_db.get(db=db, id=request_data.id)
     print(jsonable_encoder(request_data))
-    instance = InstanceActive.instance_resize(flavor_uuid=request_data.flavor_uuid, instance_uuid=_instance.instance_uuid)
+    instance = instance_active.instance_resize(flavor_uuid=request_data.flavor_uuid, instance_uuid=_instance.instance_uuid)
     instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': 'RESIZE'})
     run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "VERIFY_RESIZE"))
     return respon_2000(data='')
 
 
+@instance_router.post("/instance/rebuild", dependencies=[Depends(check_permission(["vms:instance:rebuild"]))], summary="实例变更")
+async def instance_rebuild(request_data: InstanceOsActive, db=Depends(get_db), _user=Depends(get_active_user)):
+    _instance = instance_db.get(db=db, id=request_data.id)
+    print(jsonable_encoder(request_data))
+    instance = instance_active.instance_rebuild(instance_uuid=_instance.instance_uuid, image_uuid=request_data.image_uuid)
+    instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': 'REBUILD'})
+    run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "ACTIVE"))
+    return respon_2000(data='')
+
+
 @instance_router.post("/instance/vnc", dependencies=[Depends(check_permission(["vms:instance:vnc"]))], summary="云主机vnc")
-async def instance_vnc(request_data: InstanceOsActive, db=Depends(get_db)):
+async def instance_vnc(request_data: InstanceOsActive, db=Depends(get_db), _user=Depends(get_active_user)):
     # data = image_db.get_list(db=db, page=request_data.page, size=request_data.size)
     params = {
         "os-getVNCConsole": {
@@ -250,13 +264,13 @@ async def instance_vnc(request_data: InstanceOsActive, db=Depends(get_db)):
 
 # image_router
 @image_router.post("/image/list", dependencies=[Depends(check_permission(["vms:image:list"]))], summary="镜像列表")
-async def image_list(request_data: PageList, db=Depends(get_db)):
+async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     data = image_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
     return respon_200(data=data)
 
 
-@image_router.post("/image/option/list", dependencies=[Depends(check_permission(["vms:image:list"]))], summary="镜像列表")
-async def image_list(request_data: PageList, db=Depends(get_db)):
+@image_router.post("/image/option/list", summary="镜像列表")
+async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     new_data = {}
     data = image_db.get_list(db=db, page=0, size=request_data.size, sort='-id')
     for i in data['dataList']:
@@ -266,12 +280,11 @@ async def image_list(request_data: PageList, db=Depends(get_db)):
             new_data[i.os_type] = [i]
         else:
             new_data[i.os_type].append(i)
-    print(new_data)
     return respon_200(data=new_data)
 
 
 @image_router.post("/image/add", dependencies=[Depends(check_permission(["vms:image:add"]))], summary="镜像添加")
-async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db)):
+async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     print(jsonable_encoder(request_data))
     image_params = {
         "name": request_data.name,
@@ -311,7 +324,7 @@ async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db)):
 
 
 @image_router.post("/image/delete", dependencies=[Depends(check_permission(["vms:image:delete"]))], summary="镜像删除")
-async def image_delete(request_data: DataDelete, db=Depends(get_db)):
+async def image_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
     for i in request_data.ids:
         _image = image_db.get_one(db=db, id=int(i))
         image_db.update_one(db=db, db_obj=_image, obj_in={'status': 'deleted'})
@@ -326,13 +339,13 @@ async def image_delete(request_data: DataDelete, db=Depends(get_db)):
 
 
 @image_router.post("/image/info", dependencies=[Depends(check_permission(["vms:image:info"]))], summary="镜像详情")
-async def image_inf(request_data: DataInfo, db=Depends(get_db)):
+async def image_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     data = image_db.get_info(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
 @image_router.post("/image/update", dependencies=[Depends(check_permission(["vms:image:update"]))], summary="镜像更新")
-async def image_update(request_data: OpenstackImageUpdate, db=Depends(get_db)):
+async def image_update(request_data: OpenstackImageUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     open_data = {}
     open_dict = jsonable_encoder(request_data)
     for i in open_dict:
@@ -354,7 +367,7 @@ async def image_update(request_data: OpenstackImageUpdate, db=Depends(get_db)):
 
 # net_router
 @net_router.post("/net/list", dependencies=[Depends(check_permission(["vms:net:list"]))], summary="网络列表")
-async def net_list(request_data: PageList, db=Depends(get_db)):
+async def net_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     data = net_db.get_list(db=db, page=request_data.page, size=request_data.size)
     for i in data['dataList']:
         _user = users_db.get_one(db=db, id=i.user_id)
@@ -365,7 +378,7 @@ async def net_list(request_data: PageList, db=Depends(get_db)):
 
 
 @net_router.post("/net/add", dependencies=[Depends(check_permission(["vms:net:add"]))], summary="网络添加")
-async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db)):
+async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     # print(jsonable_encoder(request_data))
     net_data = {
         'name': request_data.name,
@@ -433,7 +446,7 @@ async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db)):
 
 
 @net_router.post("/net/delete", dependencies=[Depends(check_permission(["vms:net:delete"]))], summary="网络删除")
-async def net_delete(request_data: DataDelete, db=Depends(get_db)):
+async def net_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
     if request_data.ids:
         for i in request_data.ids:
             _net = net_db.get(db=db, id=int(i))
@@ -443,13 +456,13 @@ async def net_delete(request_data: DataDelete, db=Depends(get_db)):
 
 
 @net_router.post("/net/info", dependencies=[Depends(check_permission(["vms:net:info"]))], summary="网络详情")
-async def net_inf(request_data: DataInfo, db=Depends(get_db)):
+async def net_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     data = net_db.get_info(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
 @net_router.post("/net/update", dependencies=[Depends(check_permission(["vms:net:update"]))], summary="网络更新")
-async def net_update(request_data: OpenstackNetUpdate, db=Depends(get_db)):
+async def net_update(request_data: OpenstackNetUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     _net = net_db.get(db=db, id=request_data.id)
     print(jsonable_encoder(request_data))
     network = opensdk.conn.network.get_network(_net.net_uuid)
@@ -464,7 +477,7 @@ async def net_update(request_data: OpenstackNetUpdate, db=Depends(get_db)):
 
 
 @net_router.post("/subnet/list", dependencies=[Depends(check_permission(["vms:subnet:list"]))], summary="子网网络列表")
-async def subnet_list(request_data: PageList, db=Depends(get_db)):
+async def subnet_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     print(jsonable_encoder(request_data))
     filters = {}
     if request_data.net_uuid:
@@ -483,7 +496,7 @@ async def subnet_list(request_data: PageList, db=Depends(get_db)):
 
 
 @net_router.post("/subnet/add", dependencies=[Depends(check_permission(["vms:subnet:add"]))], summary="子网网络添加")
-async def subnet_add(request_data: OpenstackSubNetCreate, db=Depends(get_db)):
+async def subnet_add(request_data: OpenstackSubNetCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     print(jsonable_encoder(request_data))
     dhcp_pool = []
     dhcp_pool_sql = ''
@@ -534,7 +547,7 @@ async def subnet_add(request_data: OpenstackSubNetCreate, db=Depends(get_db)):
 
 
 @net_router.post("/subnet/delete", dependencies=[Depends(check_permission(["vms:subnet:delete"]))], summary="子网络删除")
-async def subnet_delete(request_data: DataDelete, db=Depends(get_db)):
+async def subnet_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
     if request_data.ids:
         for i in request_data.ids:
             _net = subnet_db.get(db=db, id=int(i))
@@ -544,7 +557,7 @@ async def subnet_delete(request_data: DataDelete, db=Depends(get_db)):
 
 
 @net_router.post("/subnet/update", dependencies=[Depends(check_permission(["vms:sunet:update"]))], summary="子网络更新")
-async def net_update(request_data: OpenstackSubNetUpdate, db=Depends(get_db)):
+async def net_update(request_data: OpenstackSubNetUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     dhcp_pool = []
     if not request_data.is_gateway_enabled:
         request_data.gateway_ip = None
@@ -572,21 +585,8 @@ async def net_update(request_data: OpenstackSubNetUpdate, db=Depends(get_db)):
     return respon_200(data=data)
 
 
-# volume_router
-@volume_router.post("/volume/list", dependencies=[Depends(check_permission(["vms:volume:list"]))], summary="卷列表")
-async def volume_list(request_data: PageList, db=Depends(get_db)):
-    # opensdk.cinder_activate()
-    data = volume_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
-    for i in data['dataList']:
-        i.username = ''
-        _user = users_db.get_one(db=db, id=i.user_id)
-        if _user:
-            i.username = _user.user_name
-    return respon_200(data=data)
-
-
 @net_router.post("/netport/list", dependencies=[Depends(check_permission(["vms:netport:list"]))], summary="网络端口列表")
-async def netport_list(request_data: PageList, db=Depends(get_db)):
+async def netport_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     filters = {}
     if request_data.net_uuid:
         filters['network_id'] = request_data.net_uuid
@@ -598,7 +598,7 @@ async def netport_list(request_data: PageList, db=Depends(get_db)):
 
 
 @net_router.post("/netport/add", dependencies=[Depends(check_permission(["vms:netport:add"]))], summary="网络端口列表")
-async def netport_add(request_data: OpenstackNetPortCreate, db=Depends(get_db)):
+async def netport_add(request_data: OpenstackNetPortCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     _data = {
         "name": request_data.name,
         "network_id": request_data.network_id,
@@ -620,7 +620,7 @@ async def netport_add(request_data: OpenstackNetPortCreate, db=Depends(get_db)):
 
 
 @net_router.post("/netport/delete", dependencies=[Depends(check_permission(["vms:netport:delete"]))], summary="网络端口删除")
-async def netport_add(request_data: DataDelete, db=Depends(get_db)):
+async def netport_add(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
     print(jsonable_encoder(request_data))
     if request_data.ids:
         for i in request_data.ids:
@@ -631,7 +631,7 @@ async def netport_add(request_data: DataDelete, db=Depends(get_db)):
 
 
 @net_router.post("/netport/update", dependencies=[Depends(check_permission(["vms:netport:update"]))], summary="网络端口更新")
-async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db)):
+async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     print(jsonable_encoder(request_data))
     _port = network_port_db.get(db=db, id=request_data.id)
     network_port = opensdk.conn.network.get_port(_port.port_uuid)
@@ -641,8 +641,8 @@ async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db
     return respon_200(data=data)
 
 
-@net_router.post("/netport/attach", dependencies=[Depends(check_permission(["vms:netport:update"]))], summary="网络端口挂载")
-async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_db)):
+@net_router.post("/netport/attach", dependencies=[Depends(check_permission(["vms:netport:attach"]))], summary="网络端口挂载")
+async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_db), _user=Depends(get_active_user)):
     print(jsonable_encoder(request_data))
     _port = network_port_db.get(db=db, id=request_data.id)
     ret = OpenstackActive.openstack_interface_attach(instance_id=request_data.instance_uuid, port_id=request_data.port_uuid)
@@ -656,8 +656,8 @@ async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_
     return respon_200(data=data)
 
 
-@net_router.post("/netport/detach", dependencies=[Depends(check_permission(["vms:netport:update"]))], summary="网络端口卸载")
-async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_db)):
+@net_router.post("/netport/detach", dependencies=[Depends(check_permission(["vms:netport:detach"]))], summary="网络端口卸载")
+async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_db), _user=Depends(get_active_user)):
     print(jsonable_encoder(request_data))
     _port = network_port_db.get(db=db, id=request_data.id)
     ret = opensdk.interfacedetach(request_data.instance_uuid, _port.port_uuid)
@@ -665,6 +665,25 @@ async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_
     network_port = OpenstackActive.openstack_netport_list(_port.port_uuid)
     update_data = {'device_id': '', 'status': 'DOWN', 'device_owner': '', 'binding_host_id': '', "instance_uuid": ''}
     data = network_port_db.update_one(db=db, db_obj=_port, obj_in=update_data)
+    return respon_200(data=data)
+
+
+# volume_router
+@volume_router.post("/volume/list", dependencies=[Depends(check_permission(["vms:volume:list"]))], summary="卷列表")
+async def volume_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
+    # opensdk.cinder_activate()
+    data = volume_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
+    for i in data['dataList']:
+        i.username = ''
+        i.instance_ip = []
+        i.instance = {}
+        _user = users_db.get_one(db=db, id=i.user_id)
+        if _user:
+            i.username = _user.user_name
+        _instance = instance_db.get_filter(db=db, filters={'instance_uuid': i.instance_uuid})
+        if _instance:
+            i.instance_ip = json.loads(_instance.instance_ip)
+            i.instance = _instance
     return respon_200(data=data)
 
 
@@ -676,7 +695,7 @@ async def volume_add(request_data: OpenstackVolumeCreate, db=Depends(get_db), _u
             "size": v.get('size'),
             "volume_type": 'ceph'
         }
-        volume = opensdk.conn.block_storage.create_volume(**vol)
+        volume = volume_actives.add(**vol)
         request_data.user_id = _user.id
         request_data.volume_uuid = volume.id
         request_data.volume_name = v.get('volume_name')
@@ -684,54 +703,62 @@ async def volume_add(request_data: OpenstackVolumeCreate, db=Depends(get_db), _u
         request_data.create_time = int(time.time())
         request_data.update_time = int(time.time())
         db_obj = volume_db.create_one(db=db, obj_in=request_data)
-        background_thread = run_in_background(wait_volume_create, args=(opensdk, volume, db, jsonable_encoder(db_obj)))
+        background_thread = run_in_background(wait_volume_status, args=(opensdk, volume, db, jsonable_encoder(db_obj), 'available'))
     return respon_200(data='')
 
 
-@volume_router.post("/volume/attachment", dependencies=[Depends(check_permission(["vms:volume:attachment"]))], summary="卷挂载")
-async def volume_attachment(request_data: VolumeAttachment, db=Depends(get_db)):
-    db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": request_data.volume_uuid})
-    attachment = opensdk.conn.compute.create_volume_attachment(request_data.instance_uuid, request_data.volume_uuid,
-                                                               device=request_data.device_name)
-    db_obj = volume_db.update_one(db=db, obj_in=request_data, db_obj=db_vol)
-    background_thread = run_in_background(wait_volume_attachment, args=(opensdk, attachment, db, db_obj,))
+@volume_router.post("/volume/attachment", dependencies=[Depends(check_permission(["vms:volume:attach"]))], summary="卷挂载")
+async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _user=Depends(get_active_user)):
+    print(jsonable_encoder(request_data))
+    volume_uuid = request_data.volume_uuid
+    db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": volume_uuid})
+    volume_actives.create_attachment(instance_uuid=request_data.instance_uuid, volume_uuid=volume_uuid)
+    db_obj = volume_db.update_one(db=db, obj_in={'status': 'reserved'}, db_obj=db_vol)
+    run_in_background(wait_volume_status, args=(opensdk, volume_uuid, db, jsonable_encoder(db_obj), 'in-use'))
     return respon_200(data=db_obj)
 
 
-@volume_router.post("/volume/active", dependencies=[Depends(check_permission(["vms:volume:active"]))], summary="卷操作(分离,扩容,快照)")
-async def volume_active(request_data: VolumeActive, db=Depends(get_db)):
+@volume_router.post("/volume/detach", dependencies=[Depends(check_permission(["vms:volume:detach"]))], summary="卷分离")
+async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _user=Depends(get_active_user)):
+    print(jsonable_encoder(request_data))
     volume_uuid = request_data.volume_uuid
     db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": volume_uuid})
-    if request_data.type == 1:
-        # 分离
-        opensdk.conn.compute.delete_volume_attachment(
-            volume=request_data.volume_uuid,
-            server=db_vol.instance_uuid
-        )
-        db_obj = volume_db.update_one(db=db, obj_in={'status': 'available'}, db_obj=db_vol)
-        run_in_background(wait_volume_status, args=(opensdk, request_data.volume_uuid, db, db_obj, 'available'))
-    elif request_data.type == 2:
-        # 扩容
-        params = {
-            "os-extend": {
-                "new_size": request_data.resize
-            }
-        }
-        ret = opensdk.cinder_activate(params=params, uuid=volume_uuid)
-        run_in_background(wait_volume_status, args=(opensdk, volume_uuid, db, db_vol, 'available'))
-    elif request_data.type == 3:
-        snapshot = opensdk.conn.block_store.create_snapshot(volume_id=volume_uuid, name=request_data.snapshot_name)
-        pass
-    return respon_200(data=db_vol)
+    volume_actives.delete_attachment(
+        volume=request_data.volume_uuid,
+        server=db_vol.instance_uuid
+    )
+    db_obj = volume_db.update_one(db=db, obj_in={'status': 'detaching'}, db_obj=db_vol)
+    run_in_background(wait_volume_status, args=(opensdk, request_data.volume_uuid, db, db_obj, 'available'))
+    return respon_200(data='db_obj')
+
+
+@volume_router.post("/volume/resize", dependencies=[Depends(check_permission(["vms:volume:resize"]))], summary="卷扩容")
+async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _user=Depends(get_active_user)):
+    print(jsonable_encoder(request_data))
+    volume_uuid = request_data.volume_uuid
+    db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": volume_uuid})
+    volume = volume_actives.resize(volume_uuid=volume_uuid, size=request_data.new_size)
+    run_in_background(wait_volume_status, args=(opensdk, volume, db, db_vol, 'available'))
+    return respon_200(data='db_obj')
+
+
+@volume_router.post("/volume/snapshot/add", dependencies=[Depends(check_permission(["vms:volume:addsnapshot"]))], summary="卷快照")
+async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _user=Depends(get_active_user)):
+    volume_uuid = request_data.volume_uuid
+    db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": volume_uuid})
+    volume = volume_actives.create_snapshot(volume_id=volume_uuid, name=request_data.snapshot_name)
+    return respon_200(data='db_obj')
 
 
 @volume_router.post("/volume/delete", dependencies=[Depends(check_permission(["vms:volume:delete"]))], summary="卷删除")
-async def volume_delete(request_data: DataDelete, db=Depends(get_db)):
+async def volume_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
     for i in request_data.ids:
         _vol = volume_db.get(db=db, id=int(i))
+        if _vol.status != 'available':
+            return respon_2000(data='', code=4044, msg='卷正在使用中无法删除')
         volume_db.update_one(db=db, db_obj=_vol, obj_in={'status': 'deleting'})
         if _vol.volume_uuid:
-            OpenstackActive.openstack_delete_volume(_vol.volume_uuid)
+            volume_actives.delete(_vol.volume_uuid)
             run_in_background(wait_volume_status, args=(opensdk, _vol.volume_uuid, db, jsonable_encoder(_vol), 'deleted'))
         else:
             data = volume_db.remove(db=db, id=int(i))
@@ -739,46 +766,48 @@ async def volume_delete(request_data: DataDelete, db=Depends(get_db)):
 
 
 @volume_router.post("/volume/info", dependencies=[Depends(check_permission(["vms:volume:info"]))], summary="卷详情")
-async def permission_inf(request_data: DataInfo, db=Depends(get_db)):
+async def permission_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     data = volume_db.get_info(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
 @volume_router.post("/volume/update", summary="卷更新")
-async def volume_update(request_data: OpenstackVolumeUpdate, db=Depends(get_db)):
+async def volume_update(request_data: OpenstackVolumeUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     for i in request_data.dataDisk:
         volume_obj = volume_db.get(db=db, id=i['uniqueId'])
+        volume_actives.renma(volume_uuid=volume_obj.volume_uuid, name=i['volume_name'])
         data = volume_db.update_one(db=db, db_obj=volume_obj, obj_in={'volume_name': i['volume_name']})
     return respon_200(data='')
 
 
 # host_router
 @host_router.post("/host/list", dependencies=[Depends(check_permission(["vms:host:list"]))], summary="主机列表")
-async def host_list(request_data: PageList, db=Depends(get_db)):
+async def host_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     data = host_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
     return respon_200(data=data)
 
 
 @host_router.post("/host/add", dependencies=[Depends(check_permission(["vms:host:add"]))], summary="主机添加")
-async def host_add(request_data: OpenstackHostCreate, db=Depends(get_db)):
+async def host_add(request_data: OpenstackHostCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     data = host_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 
 
 @host_router.post("/host/delete", dependencies=[Depends(check_permission(["vms:host:delete"]))], summary="主机删除")
-async def host_delete(request_data: DataDelete, db=Depends(get_db)):
-    data = host_db.remove(db=db, id=request_data.id)
-    return respon_200(data=data)
+async def host_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
+    for i in request_data.ids:
+        data = host_db.remove(db=db, id=int(i))
+    return respon_200(data="data")
 
 
 @host_router.post("/host/info", dependencies=[Depends(check_permission(["vms:host:info"]))], summary="主机详情")
-async def host_inf(request_data: DataInfo, db=Depends(get_db)):
+async def host_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     data = host_db.get_info(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
 @host_router.post("/host/update", dependencies=[Depends(check_permission(["vms:host:update"]))], summary="主机更新")
-async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db)):
+async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     host_obj = host_db.get(db=db, id=request_data.id)
     data = host_db.update_one(db=db, db_obj=host_obj, obj_in=request_data)
     return respon_200(data=data)
@@ -786,7 +815,7 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db)):
 
 # flavor_router
 @flavor_router.post("/flavor/list", dependencies=[Depends(check_permission(["vms:flavor:list"]))], summary="类型列表")
-async def flavor_list(request_data: PageList, db=Depends(get_db)):
+async def flavor_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     data = flavor_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
     return respon_200(data=data)
 
@@ -809,7 +838,7 @@ async def flavor_add(request_data: OpenstackFlavorCreate, db=Depends(get_db), _u
 
 
 @flavor_router.post("/flavor/delete", dependencies=[Depends(check_permission(["vms:flavor:delete"]))], summary="类型删除")
-async def flavor_delete(request_data: DataDelete, db=Depends(get_db)):
+async def flavor_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
     print(jsonable_encoder(request_data))
     for i in request_data.ids:
         _flavor = flavor_db.get(db=db, id=int(i))
@@ -819,76 +848,45 @@ async def flavor_delete(request_data: DataDelete, db=Depends(get_db)):
 
 
 @flavor_router.post("/flavor/info", dependencies=[Depends(check_permission(["vms:flavor:info"]))], summary="类型详情")
-async def flavor_info(request_data: DataInfo, db=Depends(get_db)):
+async def flavor_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     data = flavor_db.get_info(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
 @flavor_router.post("/flavor/update", dependencies=[Depends(check_permission(["vms:flavor:update"]))], summary="类型更新")
-async def flavor_update(request_data: OpenstackFlavorUpdate, db=Depends(get_db)):
+async def flavor_update(request_data: OpenstackFlavorUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     _flavor = flavor_db.get(db=db, id=request_data.id)
     data = flavor_db.update_one(db=db, db_obj=_flavor, obj_in=request_data)
     return respon_200(data=data)
 
 
-# resource_router
-@resource_router.post("/resource/list", summary="资源列表")
-async def resource_list(request_data: PageList, db=Depends(get_db)):
-    data = resource_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
-    return respon_200(data=data)
-
-
-@resource_router.post("/resource/add", summary="资源添加")
-async def resource_add(request_data: OpenstackResourcesCreate, db=Depends(get_db)):
-    data = resource_db.create_one(db=db, obj_in=request_data)
-    return respon_200(data=data)
-
-
-@resource_router.post("/resource/delete", summary="资源删除")
-async def resource_delete(request_data: DataDelete, db=Depends(get_db)):
-    data = resource_db.remove(db=db, id=request_data.id)
-    return respon_200(data=data)
-
-
-@resource_router.post("/resource/info", summary="资源详情")
-async def resource_info(request_data: DataInfo, db=Depends(get_db)):
-    data = resource_db.get_info(db=db, id=request_data.id)
-    return respon_200(data=data)
-
-
-@resource_router.post("/resource/update", summary="资源更新")
-async def resource_update(request_data: OpenstackResourcesUpdate, db=Depends(get_db)):
-    data = resource_db.update(db=db, user_data=request_data)
-    return respon_200(data=data)
-
-
 # cloud_cluster
 @resource_router.post("/cloud/list", dependencies=[Depends(check_permission(["vms:cloud:list"]))], summary="云账号列表")
-async def resource_list(request_data: PageList, db=Depends(get_db)):
+async def resource_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     data = resource_db.get_list(db=db, page=request_data.page, size=request_data.size)
     return respon_200(data=data)
 
 
 @resource_router.post("/cloud/add", dependencies=[Depends(check_permission(["vms:cloud:add"]))], summary="云账号添加")
-async def resource_add(request_data: ClusterCreate, db=Depends(get_db)):
+async def resource_add(request_data: ClusterCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     data = resource_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 
 
 @resource_router.post("/cloud/delete", dependencies=[Depends(check_permission(["vms:cloud:delete"]))], summary="云账号删除")
-async def resource_delete(request_data: DataDelete, db=Depends(get_db)):
+async def resource_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
     data = resource_db.remove(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
 @resource_router.post("/cloud/info", dependencies=[Depends(check_permission(["vms:cloud:info"]))], summary="云账号详情")
-async def resource_info(request_data: DataInfo, db=Depends(get_db)):
+async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     data = resource_db.get_info(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
 @resource_router.post("/cloud/update", dependencies=[Depends(check_permission(["vms:cloud:update"]))], summary="云账号更新")
-async def resource_update(request_data: ClusterUpdate, db=Depends(get_db)):
+async def resource_update(request_data: ClusterUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     cloud_obj = cluster_db.get(db=db, id=request_data.id)
     data = resource_db.update_one(db=db, db_obj=cloud_obj, obj_in=request_data)
     return respon_200(data=data)
@@ -896,7 +894,7 @@ async def resource_update(request_data: ClusterUpdate, db=Depends(get_db)):
 
 # safe group
 @safe_router.post("/safe/group/list", dependencies=[Depends(check_permission(["vms:group:list"]))], summary="安全组列表")
-async def safe_group_list(request_data: PageList, db=Depends(get_db)):
+async def safe_group_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     data = safe_group_db.get_list(db=db, page=request_data.page, size=request_data.size)
     return respon_200(data=data)
 
@@ -908,26 +906,26 @@ async def safe_group_add(request_data: OpenstackGroupCreate, db=Depends(get_db))
 
 
 @safe_router.post("/safe/group/delete", dependencies=[Depends(check_permission(["vms:group:delete"]))], summary="安全组删除")
-async def safe_group_delete(request_data: DataDelete, db=Depends(get_db)):
+async def safe_group_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
     data = safe_group_db.remove(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
 @safe_router.post("/safe/group/info", dependencies=[Depends(check_permission(["vms:group:info"]))], summary="安全组详情")
-async def safe_group_info(request_data: DataInfo, db=Depends(get_db)):
+async def safe_group_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     data = safe_group_db.get_info(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
 @safe_router.post("/safe/group/update", dependencies=[Depends(check_permission(["vms:group:update"]))], summary="安全组更新")
-async def safe_group_update(request_data: OpenstackGroupUpdate, db=Depends(get_db)):
+async def safe_group_update(request_data: OpenstackGroupUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     group_obj = safe_group_db.get(db=db, id=request_data.id)
     data = safe_group_db.update_one(db=db, db_obj=group_obj, obj_in=request_data)
     return respon_200(data=data)
 
 
 # safe group rule
-@safe_router.post("/safe/rule/list", dependencies=[Depends(check_permission(["vms:rule:list"]))], summary="安全组规则列表")
+@safe_router.post("/safe/rule/list", dependencies=[Depends(check_permission(["network:rule:list"]))], summary="安全组规则列表")
 async def safe_group_rule_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     data = safe_group_rule_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
     for i in data['dataList']:
@@ -938,8 +936,8 @@ async def safe_group_rule_list(request_data: PageList, db=Depends(get_db), _user
     return respon_200(data=data)
 
 
-@safe_router.post("/safe/rule/add", dependencies=[Depends(check_permission(["vms:rule:add"]))], summary="安全组规则添加")
-async def safe_group_rule_add(request_data: OpenstackGroupRuleCreate, db=Depends(get_db)):
+@safe_router.post("/safe/rule/add", dependencies=[Depends(check_permission(["network:rule:add"]))], summary="安全组规则添加")
+async def safe_group_rule_add(request_data: OpenstackGroupRuleCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     group = safe_group_db.get_filter(db=db, filters={'name': 'default'})
     if not request_data.port_range_max:
         request_data.port_range_max = request_data.port_range_min
@@ -959,8 +957,8 @@ async def safe_group_rule_add(request_data: OpenstackGroupRuleCreate, db=Depends
     return respon_200(data=data)
 
 
-@safe_router.post("/safe/rule/delete", dependencies=[Depends(check_permission(["vms:rule:delete"]))], summary="安全组规则删除")
-async def safe_group_rule_delete(request_data: DataDelete, db=Depends(get_db)):
+@safe_router.post("/safe/rule/delete", dependencies=[Depends(check_permission(["network:rule:delete"]))], summary="安全组规则删除")
+async def safe_group_rule_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
     for i in request_data.ids:
         _rule = safe_group_rule_db.get(db=db, id=int(i))
         OpenstackActive.openstack_delete_security_group_rule(_rule.rule_uuid)
@@ -968,46 +966,46 @@ async def safe_group_rule_delete(request_data: DataDelete, db=Depends(get_db)):
     return respon_200(data='')
 
 
-@safe_router.post("/safe/rule/info", dependencies=[Depends(check_permission(["vms:rule:info"]))], summary="安全组规则详情")
-async def safe_group_rule_info(request_data: DataInfo, db=Depends(get_db)):
+@safe_router.post("/safe/rule/info", dependencies=[Depends(check_permission(["network:rule:info"]))], summary="安全组规则详情")
+async def safe_group_rule_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     data = safe_group_rule_db.get_info(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
-@safe_router.post("/safe/rule/update", dependencies=[Depends(check_permission(["vms:rule:update"]))], summary="安全组规则更新")
-async def safe_group_rule_update(request_data: OpenstackGroupRuleUpdate, db=Depends(get_db)):
+@safe_router.post("/safe/rule/update", dependencies=[Depends(check_permission(["network:rule:update"]))], summary="安全组规则更新")
+async def safe_group_rule_update(request_data: OpenstackGroupRuleUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     group_obj = safe_group_rule_db.get(db=db, id=request_data.id)
     data = safe_group_rule_db.update_one(db=db, db_obj=group_obj, obj_in=request_data)
     return respon_200(data=data)
 
 
 # safe group nat
-@safe_router.post("/safe/nat/list", dependencies=[Depends(check_permission(["vms:nat:list"]))], summary="网络转发列表")
-async def safe_nat_list(request_data: PageList, db=Depends(get_db)):
+@safe_router.post("/safe/nat/list", dependencies=[Depends(check_permission(["network:nat:list"]))], summary="网络转发列表")
+async def safe_nat_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     data = network_nat_db.get_list(db=db, page=request_data.page, size=request_data.size)
     return respon_200(data=data)
 
 
-@safe_router.post("/safe/nat/add", dependencies=[Depends(check_permission(["vms:nat:add"]))], summary="网络转发添加")
-async def safe_nat_add(request_data: OpenstackNatCreate, db=Depends(get_db)):
+@safe_router.post("/safe/nat/add", dependencies=[Depends(check_permission(["network:nat:add"]))], summary="网络转发添加")
+async def safe_nat_add(request_data: OpenstackNatCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     data = network_nat_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 
 
-@safe_router.post("/safe/nat/delete", dependencies=[Depends(check_permission(["vms:nat:delete"]))], summary="网络转发删除")
-async def safe_nat_delete(request_data: DataDelete, db=Depends(get_db)):
+@safe_router.post("/safe/nat/delete", dependencies=[Depends(check_permission(["network:nat:delete"]))], summary="网络转发删除")
+async def safe_nat_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
     for i in request_data.ids:
         data = network_nat_db.remove(db=db, id=int(i))
     return respon_200(data='')
 
 
-@safe_router.post("/safe/nat/info", dependencies=[Depends(check_permission(["vms:nat:info"]))], summary="网络转发详情")
+@safe_router.post("/safe/nat/info", dependencies=[Depends(check_permission(["network:nat:info"]))], summary="网络转发详情")
 async def safe_nat_info(request_data: DataInfo, db=Depends(get_db)):
     data = network_nat_db.get_info(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
-@safe_router.post("/safe/nat/update", dependencies=[Depends(check_permission(["vms:nat:update"]))], summary="网络转发更新")
+@safe_router.post("/safe/nat/update", dependencies=[Depends(check_permission(["network:nat:update"]))], summary="网络转发更新")
 async def safe_nat_update(request_data: OpenstackNatUpdate, db=Depends(get_db)):
     group_obj = network_nat_db.get(db=db, id=request_data.id)
     data = network_nat_db.update_one(db=db, db_obj=group_obj, obj_in=request_data)
@@ -1015,7 +1013,7 @@ async def safe_nat_update(request_data: OpenstackNatUpdate, db=Depends(get_db)):
 
 
 @safe_router.post("/cloud/user/static", summary="资源统计")
-async def cloud_user_info(request_data: OpenstackNatUpdate, db=Depends(get_db)):
+async def cloud_user_info(request_data: OpenstackNatUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     """
     :param request_data:
     :param db:
@@ -1025,4 +1023,46 @@ async def cloud_user_info(request_data: OpenstackNatUpdate, db=Depends(get_db)):
     data = {
         "vms_count": 10,
     }
+    return respon_200(data=data)
+
+
+# resource_router
+@resource_router.post("/resource/list", summary="资源列表", dependencies=[Depends(check_permission(["vms:resource:list"]))])
+async def resource_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
+    data = resource_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
+    return respon_200(data=data)
+
+
+@resource_router.post("/resource/add", summary="资源添加", dependencies=[Depends(check_permission(["vms:resource:add"]))])
+async def resource_add(request_data: OpenstackResourcesCreate, db=Depends(get_db), _user=Depends(get_active_user)):
+    data = resource_db.create_one(db=db, obj_in=request_data)
+    return respon_200(data=data)
+
+
+@resource_router.post("/resource/delete", summary="资源删除", dependencies=[Depends(check_permission(["vms:resource:delete"]))])
+async def resource_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
+    data = resource_db.remove(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@resource_router.post("/resource/info", summary="资源详情", dependencies=[Depends(check_permission(["vms:resource:info"]))])
+async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
+    data = resource_db.get_info(db=db, id=request_data.id)
+    return respon_200(data=data)
+
+
+@resource_router.post("/resource/update", summary="资源更新", dependencies=[Depends(check_permission(["vms:resource:update"]))])
+async def resource_update(request_data: OpenstackResourcesUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
+    print(jsonable_encoder(request_data.resource))
+    res = resource_db.get_filter(db=db, filters={'user_id': request_data.id})
+    request_data.user_id = request_data.id
+    if request_data.resource:
+        request_data.resource.user_id = request_data.id
+        update_data = request_data.resource
+    else:
+        update_data = request_data
+    if res:
+        data = resource_db.update_one(db=db, db_obj=res, obj_in=update_data)
+    else:
+        data = resource_db.create_one(db=db, obj_in=update_data)
     return respon_200(data=data)

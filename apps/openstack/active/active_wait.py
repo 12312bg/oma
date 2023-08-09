@@ -13,6 +13,7 @@ from openstack import exceptions
 from apps.openstack.openstack_active import OpenstackActive
 from apps.openstack.rsync.instance_sync import instance_sync
 from apps.openstack.rsync.image_sync import image_sync
+from apps.openstack.rsync.volume_sync import volume_sync
 
 
 def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE"):
@@ -104,63 +105,34 @@ def wait_image_status(opensdk, image, db, db_obj, status, active=''):
     try:
         if isinstance(image, str):
             image = opensdk.conn.image.find_image(image)
-        # if db_obj is None:
-        #     db_obj = image_sync(image, db=db)
         if active == "delete":
             image = opensdk.conn.image.delete_image(image)
             if image is None:
-                data = image_db.remove(db=db, id=db_obj.get('id'))
+                image_db.remove(db=db, id=db_obj.get('id'))
         else:
-            img = opensdk.conn.image.wait_for_task(image, status=status, failures=['ERROR'], interval=10, wait=3000)
-            update_data = {
-                "status": img.status
-            }
-            print(update_data)
-            data = image_db.update_one(db=db, db_obj=db_obj, obj_in=update_data)
-            # image_r = opensdk.conn.image.find_image(img.id)
-            image_sync(img, db=db)
+            image = opensdk.conn.image.wait_for_task(image, status=status, failures=['ERROR'], interval=10, wait=3000)
+            image_sync(image, db=db)
+        return image
     except exceptions.ResourceNotFound as e:
         logger.error(e)
-        data = image_db.remove(db=db, id=db_obj.get('id'))
+        if active == 'delete':
+            image_db.remove(db=db, id=db_obj.get('id'))
+        return None
     except Exception as e:
         logger.error(e)
-        data = None
+        return None
 
 
-def wait_volume_create(opensdk, volume, db, db_obj):
-    try:
-        img = opensdk.conn.block_storage.wait_for_status(volume, status='available')
-        data = volume_db.update_one(db=db, db_obj=db_obj, obj_in={"status": img.status})
-    except Exception as e:
-        print('eeee', e)
-        data = None
-    return data
-
-
-def wait_volume_attachment(opensdk, attachment, db, db_obj):
-    try:
-        img = opensdk.conn.compute.wait_for_volume_attachment(attachment)
-        update_data = {
-            "status": img.status,
-            "host": img.host,
-            "image_id": img.image_id,
-            "snapshot_id": img.snapshot_id
-        }
-        data = volume_db.update_one(db=db, db_obj=db_obj, obj_in=update_data)
-    except:
-        data = None
-    return data
-
-
-def wait_volume_status(opensdk, volume, db, db_obj, status):
+def wait_volume_status(opensdk, volume, db, db_obj, status, active=''):
     try:
         if isinstance(volume, str):
             volume = opensdk.conn.block_storage.get_volume(volume)
-        img = opensdk.conn.block_storage.wait_for_status(volume, status=status)
-        data = volume_db.update_one(db=db, db_obj=db_obj, obj_in={'status': img.status})
+        volume = opensdk.conn.block_storage.wait_for_status(volume, status=status)
+        volume_sync(volume)
+        return volume
     except exceptions.ResourceNotFound:
-        data = volume_db.remove(db=db, id=db_obj.get('id'))
+        if active == 'delete':
+            volume_db.remove(db=db, id=db_obj.get('id'))
     except Exception as e:
         logger.error(e)
-        data = None
-    return data
+    return ''

@@ -14,6 +14,7 @@ from db.database import get_db
 from utils.response import respon_200, respon_2000
 from apps.common.schemas import ResultModel
 from .crud import users_db, menu_db, permission_db, role_db
+from apps.openstack.crud import resource_db
 from .models import Role, Menu, Permission
 from .schemas import PageList, DataId, UserList, UserCreate, UserDelete, UserInfo, UserUpdate, RoleCreate, RoleUpdate, \
     RoleDel, RoleInfo, MenuDel, MenuCreate, MenuUpdate, MenuInfo, \
@@ -35,6 +36,11 @@ async def user_list(request_data: UserList, db=Depends(get_db)):
     data = {'count': 0, 'dataList': []}
     user_data = users_db.get_list(db=db, page=request_data.page, size=request_data.size)
     for i in user_data['dataList']:
+        _resource = resource_db.get_filter(db=db, filters={'user_id': i.id})
+        if _resource:
+            i.resource = jsonable_encoder(_resource)
+        else:
+            i.resource = {}
         roles = [r.id for r in i.user_roles]
         roles_names = [r.name for r in i.user_roles]
         i = i.to_dict()

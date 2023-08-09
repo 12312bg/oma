@@ -1,0 +1,36 @@
+# -*- coding: utf-8 -*-
+"""
+@author :  llq
+@file   :  host_sync.py
+@time   :  2023/8/9  20:27
+@version:  1.0
+@Desc   :  None
+"""
+import json
+from datetime import datetime
+from apps.openstack.crud import host_db
+from apps.openstack.data_format import OpenstackFormats
+from apps.openstack.active import exception_pass
+from . import get_dbs
+
+
+@exception_pass
+def host_sync(i, db=get_dbs()):
+    _add = OpenstackFormats.host['fileds']
+    ii = i.to_dict()
+    new_data = {}
+    for k, v in _add.items():
+        if k == "create_time":
+            dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
+            new_data[k] = int(dt_obj.timestamp())
+        else:
+            if not hasattr(i, v) or ii.get(v) is None:
+                new_data[k] = OpenstackFormats.images['default'].get(k)
+            else:
+                new_data[k] = ii.get(v)
+    _host = host_db.get_filter(db=db, filters={'host_ip': i.host_ip})
+    if _host:
+        host = host_db.update_one(db=db, db_obj=_host, obj_in=new_data)
+    else:
+        host = host_db.create_one(db=db, obj_in=new_data)
+    return host

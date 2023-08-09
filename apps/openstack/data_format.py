@@ -10,6 +10,25 @@ import time
 
 
 class OpenstackFormats:
+    host = {'fileds': {
+        "vendor": "cpu_info.vendor",
+        "host_ip": "host_ip",
+        "hypervisor_type": "hypervisor_type",
+        "name": "name",
+        "status": "status",
+        "disk_available": "disk_available",
+        "local_disk_used": "local_disk_used",
+        "local_disk_size": "local_disk_size",
+        "local_disk_free": "local_disk_free",
+        "memory_used": "memory_used",
+        "memory_size": "memory_size",
+        "memory_free": "memory_free",
+        "running_vms": "running_vms",
+        "vcpus_used": "vcpus_used",
+        "vcpus": "vcpus",
+        "host_uuid": "id",
+        "user_id": "user_id"
+    }, 'default': {'user_id': 1, 'create_time': int(time.time())}}
     network = {
         'fileds': {
             "name": 'name',
@@ -64,6 +83,23 @@ class OpenstackFormats:
         },
         "default": {"user_id": 1}
     }
+    net_group = {'fileds': {
+        'name': 'name',
+        'group_uuid': 'id',
+        'user_id': 'user_id'
+    }, 'default': {'user_id': 1}}
+    net_group_rule = {'fileds': {
+        'direction': 'direction',
+        'protocol': 'protocol',
+        'ethertype': 'ether_type',
+        'port_range_min': 'port_range_min',
+        'port_range_max': 'port_range_max',
+        'remote_ip_prefix': 'remote_ip_prefix',
+        'remote_group_id': 'remote_group_id',
+        'status': 'status',
+        'security_group_id': 'security_group_id',
+        'rule_uuid': 'id'
+    }, 'default': {'user_id': 1, 'status': 1}}
     instance_data = {
         'add': {
             'status': 'status',
@@ -85,6 +121,7 @@ class OpenstackFormats:
             'ipv4_mac': 'addresses',
             'ipv6_mac': 'addresses',
             'ram': 'flavor.ram',
+            'instance_ip': 'addresses',
             'disk': 'flavor.disk',
             'vcpus': 'flavor.vcpus',
             "create_time": 'created_at'

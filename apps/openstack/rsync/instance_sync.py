@@ -8,10 +8,11 @@ from . import db
 
 @exception_pass
 def instance_sync(i):
-    comm = {'networks_names': [], 'ipv4': [], 'ipv6': []}
+    comm = {'networks_names': [], 'ipv4': [], 'ipv6': [], "ips": []}
     for net in i.addresses:
         comm['networks_names'].append(net)
         for ipinfo in i.addresses[net]:
+            comm['ips'].append(ipinfo.get('addr'))
             if ipinfo['version'] == 6:
                 comm['ipv6'].append(
                     {'ip': ipinfo.get('addr'), 'mac': ipinfo.get('OS-EXT-IPS-MAC:mac_addr'), 'type': ipinfo.get('OS-EXT-IPS:type')})
@@ -36,18 +37,14 @@ def instance_sync(i):
         elif k == 'create_time':
             dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
             new_data[k] = int(dt_obj.timestamp())
+        elif k == 'instance_ip':
+            new_data[k] = json.dumps(comm.get('ips'))
         elif k == 'ram':
             new_data[k] = int(eval(f'i.{v}') / 1024)
         else:
             new_data[k] = eval(f'i.{v}')
     _instance = instance_db.get_filter(db=db, filters={'instance_uuid': i.id})
     if _instance:
-        try:
-            instance_db.update_one(db=db, db_obj=_instance, obj_in=new_data)
-        except Exception as e:
-            print(e)
+        instance_db.update_one(db=db, db_obj=_instance, obj_in=new_data)
     else:
-        try:
-            instance_db.create_one(db=db, obj_in=new_data)
-        except Exception as e:
-            print(e)
+        instance_db.create_one(db=db, obj_in=new_data)

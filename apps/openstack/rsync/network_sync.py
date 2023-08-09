@@ -91,3 +91,46 @@ def netport_sync(i):
         network_port_db.update_one(db=db, db_obj=_net, obj_in=new_data)
     else:
         network_port_db.create_one(db=db, obj_in=new_data)
+
+
+@exception_pass
+def group_sync(i):
+    _fileds = OpenstackFormats.net_group['fileds']
+    new_data = {}
+    for k, v in _fileds.items():
+        if k == "create_time":
+            dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
+            new_data[k] = int(dt_obj.timestamp())
+        else:
+            if not hasattr(i, v):
+                new_data[k] = OpenstackFormats.net_group['default'][k]
+            else:
+                new_data[k] = eval(f'i.{v}')
+    _net = safe_group_db.get_filter(db=db, filters={'group_uuid': i.id})
+    if _net:
+        del new_data['name']
+        safe_group_db.update_one(db=db, db_obj=_net, obj_in=new_data)
+    else:
+        safe_group_db.create_one(db=db, obj_in=new_data)
+
+
+@exception_pass
+def group_rule_sync(i):
+    _fileds = OpenstackFormats.net_group_rule['fileds']
+    new_data = {}
+    for k, v in _fileds.items():
+        if k == "create_time":
+            dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
+            new_data[k] = int(dt_obj.timestamp())
+        else:
+            if not hasattr(i, v):
+                new_data[k] = OpenstackFormats.net_group_rule['default'][k]
+            else:
+                new_data[k] = eval(f'i.{v}')
+    _rule = safe_group_rule_db.get_filter(db=db, filters={'rule_uuid': i.id})
+
+    if _rule:
+        del new_data['name']
+        safe_group_rule_db.update_one(db=db, db_obj=_rule, obj_in=new_data)
+    else:
+        safe_group_rule_db.create_one(db=db, obj_in=new_data)

@@ -17,20 +17,18 @@ class InstanceActives:
         instance = opensdk.conn.compute.stop_server(server=server)
         return instance
 
-    @exception_pass
+    @exception_handler
     def instance_os_reboot(self, **kwargs):
         server = kwargs.get('instance_uuid')
         reboot_type = kwargs.get('reboot_type')
         instance = opensdk.conn.compute.reboot_server(server=server, reboot_type=reboot_type)
         return instance
 
-    @exception_pass
+    @exception_handler
     def instance_resize(self, **kwargs):
         """实例配置变更"""
         flavor_uuid = kwargs.get('flavor_uuid')
         instance_uuid = kwargs.get('instance_uuid')
-        # flavor = opensdk.conn.compute.find_flavor(flavor_uuid)
-        # instance = opensdk.conn.compute.get_server(instance_uuid)
         instance = opensdk.conn.compute.resize_server(instance_uuid, flavor_uuid)
         return instance
 
@@ -42,5 +40,21 @@ class InstanceActives:
         instance = opensdk.conn.compute.update_server(server=instance_uuid, name=name)
         return instance
 
+    @exception_handler
+    def instance_rebuild(self, **kwargs):
+        """修改实例名称"""
+        instance_uuid = kwargs.get('instance_uuid')
+        image_uuid = kwargs.get('image_uuid')
+        instance = opensdk.conn.compute.rebuild_server(server=instance_uuid, image=image_uuid)
+        return instance
 
-InstanceActive = InstanceActives()
+
+class HostActives:
+    @exception_pass
+    def host_list(self, **kwargs):
+        instance = opensdk.conn.compute.hypervisors(details=True)
+        return instance
+
+
+host_active = HostActives()
+instance_active = InstanceActives()

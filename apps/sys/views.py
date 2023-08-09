@@ -49,6 +49,7 @@ async def file_upload_info(title: str = Form(None), file: UploadFile = Form(...)
     file_name = title + '.' + file.filename.split('.')[-1]
     sys_obj = global_db.get_one(db=db, id=1)
     if title == 'logo':
+        print(file_name)
         global_db.update_one(db=db, db_obj=sys_obj, obj_in={'index_logo': file_name, 'login_logo': file_name})
     elif title == "favicon":
         global_db.update_one(db=db, db_obj=sys_obj, obj_in={'favicon': file_name})

@@ -2,8 +2,11 @@ import time
 from apps.openstack.openstack_active import OpenstackActive
 from apps.openstack.rsync.instance_sync import instance_sync
 from apps.openstack.rsync.volume_sync import volume_sync
-from apps.openstack.rsync.network_sync import network_sync, subnet_sync, netport_sync
+from apps.openstack.rsync.network_sync import network_sync, subnet_sync, netport_sync, group_sync, group_rule_sync
 from apps.openstack.rsync.image_sync import image_sync, flavor_sync
+from apps.openstack.rsync.host_sync import host_sync
+from apps.openstack.active.network import network_active
+from apps.openstack.active.instance import host_active
 from utils.custom_log import my_logger
 
 
@@ -49,9 +52,30 @@ def sync_netport():
         netport_sync(i)
 
 
+def sync_net_group():
+    groups = network_active.group_list()
+    for i in groups:
+        group_sync(i)
+
+
+def sync_net_group_rules():
+    rules = network_active.group_rule_list()
+    for i in rules:
+        group_rule_sync(i)
+
+
+def sync_host():
+    hosts = host_active.host_list()
+    for i in hosts:
+        host_sync(i)
+
+
 print(int(time.time()))
-sync_instances()
+# sync_instances()
 # sync_volumes()
+# sync_net_group()
+# sync_net_group_rules()
+sync_host()
 # sync_images()
 # sync_flavors()
 # sync_networks()
