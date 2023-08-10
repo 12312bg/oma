@@ -41,6 +41,7 @@ from apps.openstack.active.instance import instance_active
 from apps.openstack.active.volume import volume_actives
 from apps.openstack.rsync.image_sync import image_sync
 from apps.openstack.rsync.volume_sync import volume_sync
+from apps.openstack.rsync.all_sync import allsync
 
 # from . import opensdk
 
@@ -1119,3 +1120,9 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
     ]
     data_new = {'data_info': data_info, 'resource': jsonable_encoder(resource)}
     return respon_2000(data=data_new)
+
+
+@instance_router.post("/rsync/info", summary="资源详情", dependencies=[Depends(check_permission(["vms:resource:info"]))])
+async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
+    allsync()
+    return respon_200(data='')
