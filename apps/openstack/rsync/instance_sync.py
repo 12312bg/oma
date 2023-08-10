@@ -4,14 +4,17 @@ from apps.openstack.crud import instance_db
 from apps.openstack.data_format import OpenstackFormats
 from apps.openstack.active import exception_pass
 from apps.openstack.active.flavor import flavor_actives
+from apps.openstack.active.network import network_active
 from . import get_dbs
 
 
 @exception_pass
 def instance_sync(i, db=get_dbs()):
-    comm = {'networks_names': [], 'ipv4': [], 'ipv6': [], "ips": []}
+    comm = {'networks_names': [], 'networks_ids': [], 'ipv4': [], 'ipv6': [], "ips": []}
     for net in i.addresses:
         comm['networks_names'].append(net)
+        _net = network_active.find_net(net_uuid=net)
+        comm['networks_ids'].append(_net.id)
         for ipinfo in i.addresses[net]:
             comm['ips'].append(ipinfo.get('addr'))
             if ipinfo['version'] == 6:
@@ -25,6 +28,7 @@ def instance_sync(i, db=get_dbs()):
     for k, v in _add.items():
         if k == "networks_names":
             new_data['networks_names'] = json.dumps(comm.get('networks_names'))
+            new_data['networks_ids'] = json.dumps(comm.get('networks_ids'))
         elif k == 'ipv4':
             new_data['ipv4'] = json.dumps([ip.get('ip') for ip in comm.get('ipv4')])
         elif k == 'ipv6':

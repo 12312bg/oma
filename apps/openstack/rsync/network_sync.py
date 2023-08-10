@@ -130,7 +130,6 @@ def group_rule_sync(i):
     _rule = safe_group_rule_db.get_filter(db=db, filters={'rule_uuid': i.id})
 
     if _rule:
-        del new_data['name']
         safe_group_rule_db.update_one(db=db, db_obj=_rule, obj_in=new_data)
     else:
         safe_group_rule_db.create_one(db=db, obj_in=new_data)

@@ -29,6 +29,7 @@ class OpenstackApis(object):
             user_domain_name=self.user_domain_name,
             project_domain_name=self.project_domain_name,
             identity_cache_seconds=3000,
+            timeit=1,
             identity_provider_recheck_frequencies=100
         )
         return conn
@@ -92,15 +93,19 @@ class OpenstackApis(object):
 
 
 def get_openstacksdk():
-    cloud_obj = cluster_db.get_filter(db=get_dbs(), filters={})
-    username = cloud_obj.username
-    password = cloud_obj.password
-    user_domain_name = 'Default'
-    project_name = 'admin'
-    project_domain_name = 'Default'
-    auth_url = cloud_obj.url
     try:
-        opensdk = OpenstackApis(auth_url, project_name, username, password, user_domain_name, project_domain_name)
+        cloud_obj = cluster_db.get_filter(db=get_dbs(), filters={})
+        username = cloud_obj.username
+        password = cloud_obj.password
+        user_domain_name = 'Default'
+        project_name = 'admin'
+        project_domain_name = 'Default'
+        auth_url = cloud_obj.url
+        try:
+            opensdk = OpenstackApis(auth_url, project_name, username, password, user_domain_name, project_domain_name)
+        except:
+            print('----')
+            opensdk = None
+        return opensdk
     except:
-        opensdk = None
-    return opensdk
+        pass

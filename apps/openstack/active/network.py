@@ -6,6 +6,12 @@ opensdk = get_openstacksdk()
 
 class NetworkActives:
     @exception_pass
+    def find_net(self, **kwargs):
+        net_uuid = kwargs.get('net_uuid')
+        net = opensdk.conn.network.find_network(net_uuid)
+        return net
+
+    @exception_pass
     def group_list(self, **kwargs):
         instance = opensdk.conn.network.security_groups()
         return instance

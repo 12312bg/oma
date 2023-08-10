@@ -135,8 +135,11 @@ async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)
             "user_data": b64_user_data
         }
         if systemSetting['isCustomIp']:
-            nics = [{'net-id': networks_ids[0], 'v4-fixed-ip': i['ip']}]
-            vm_query["nics"] = nics
+            # nics = [{'net-id': networks_ids[0], 'v4-fixed-ip': i['ip']}]
+            # vm_query["nics"] = nics
+            networks = [{"uuid": networks_ids[0]['uuid'], "fixed_ip": i['ip']}]
+            vm_query['networks'] = networks
+
         instance = opensdk.create_instance(**vm_query)
         request_data.admin_password = str_pwd
         request_data.status = 'BUILD'
@@ -154,16 +157,23 @@ async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)
 async def instance_delete(request_data: DataDelete, db=Depends(get_db)):
     for i in request_data.ids:
         _instance = instance_db.get(db=db, id=int(i))
-        # opensdk.conn.compute.delete_server(server=_instance.instance_uuid)
-        # instance_db.update_one(db=db, db_obj=_instance, obj_in={"status": 'DELETING'})
-        # run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "DELETED"))
+        opensdk.conn.compute.delete_server(server=_instance.instance_uuid)
+        instance_db.update_one(db=db, db_obj=_instance, obj_in={"status": 'DELETING'})
+        run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "DELETED"))
     return respon_200(data='')
 
 
 @instance_router.post("/instance/info", dependencies=[Depends(check_permission(["vms:instance:info"]))], summary="云主机详情")
 async def instance_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     data = instance_db.get(db=db, id=request_data.id)
-    return respon_200(data={'dataList': data})
+    _instance = instance_db.get(db=db, id=request_data.id)
+    _network = net_db.get_list(db=db, filters_exp=[{'name': 'net_uuid', 'exp': 'contain', 'value': json.loads(_instance.networks_ids)}])
+    _image = image_db.get_filter(db=db, filters={'image_uuid': _instance.image_id})
+    volume = []
+    netport = []
+    _flavor = flavor_db.get_filter(db=db, filters={'flavor_uuid': _instance.flavor_id})
+    new_data = {'base_info': jsonable_encoder(_instance), 'network': jsonable_encoder(_network['dataList']), 'image': jsonable_encoder(_image), 'flavor': jsonable_encoder(_flavor)}
+    return respon_2000(data=new_data)
 
 
 @instance_router.post("/instance/update", dependencies=[Depends(check_permission(["vms:instance:update"]))], summary="云主机更新")

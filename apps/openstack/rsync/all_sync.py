@@ -71,11 +71,11 @@ def sync_host():
 
 
 print(int(time.time()))
-sync_instances()
+# sync_instances()
 # sync_volumes()
 # sync_net_group()
-# sync_net_group_rules()
-sync_host()
+sync_net_group_rules()
+# sync_host()
 # sync_images()
 # sync_flavors()
 # sync_networks()
