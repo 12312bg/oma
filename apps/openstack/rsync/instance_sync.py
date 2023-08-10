@@ -3,11 +3,12 @@ from datetime import datetime
 from apps.openstack.crud import instance_db
 from apps.openstack.data_format import OpenstackFormats
 from apps.openstack.active import exception_pass
-from . import db
+from apps.openstack.active.flavor import flavor_actives
+from . import get_dbs
 
 
 @exception_pass
-def instance_sync(i):
+def instance_sync(i, db=get_dbs()):
     comm = {'networks_names': [], 'ipv4': [], 'ipv6': [], "ips": []}
     for net in i.addresses:
         comm['networks_names'].append(net)
@@ -34,6 +35,12 @@ def instance_sync(i):
             new_data['ipv6_mac'] = json.dumps([ip.get('mac') for ip in comm.get('ipv6')])
         elif k == 'user_id':
             new_data[k] = OpenstackFormats.instance_data['default'][k]
+        elif k == "flavor_id":
+            _flavor = flavor_actives.flavor_find(flavor_uuid=i.flavor.id)
+            if _flavor:
+                new_data[k] = _flavor.id
+            else:
+                new_data[k] = ''
         elif k == 'create_time':
             dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
             new_data[k] = int(dt_obj.timestamp())

@@ -67,9 +67,14 @@ safe_router = APIRouter(tags=['resource'])
 @instance_router.post("/instance/list", dependencies=[Depends(check_permission(["vms:instance:list"]))], summary="云主机列表")
 async def instance_list(request_data: PageList, db=Depends(get_db)):
     filters = {}
+    filters_exp = []
     if request_data.instance_uuid:
         filters['instance_uuid'] = request_data.instance_uuid
-    data = instance_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id', filters=filters)
+    if request_data.name:
+        filters['name'] = request_data.name
+    if request_data.ip:
+        filters_exp.append({'name': 'instance_ip', 'exp': 'like', 'value': request_data.ip})
+    data = instance_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id', filters=filters, filters_exp=filters_exp)
     for i in data['dataList']:
         user_obj = users_db.get(db=db, id=i.user_id)
         i.user_name = user_obj.user_name
@@ -130,7 +135,8 @@ async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)
             "user_data": b64_user_data
         }
         if systemSetting['isCustomIp']:
-            vm_query['fixed_ips'] = [{"ip_address": i['ip']}]
+            nics = [{'net-id': networks_ids[0], 'v4-fixed-ip': i['ip']}]
+            vm_query["nics"] = nics
         instance = opensdk.create_instance(**vm_query)
         request_data.admin_password = str_pwd
         request_data.status = 'BUILD'
@@ -863,32 +869,32 @@ async def flavor_update(request_data: OpenstackFlavorUpdate, db=Depends(get_db),
 # cloud_cluster
 @resource_router.post("/cloud/list", dependencies=[Depends(check_permission(["vms:cloud:list"]))], summary="云账号列表")
 async def resource_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
-    data = resource_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    data = cluster_db.get_list(db=db, page=request_data.page, size=request_data.size)
     return respon_200(data=data)
 
 
 @resource_router.post("/cloud/add", dependencies=[Depends(check_permission(["vms:cloud:add"]))], summary="云账号添加")
-async def resource_add(request_data: ClusterCreate, db=Depends(get_db), _user=Depends(get_active_user)):
-    data = resource_db.create_one(db=db, obj_in=request_data)
+async def cluster_add(request_data: ClusterCreate, db=Depends(get_db), _user=Depends(get_active_user)):
+    data = cluster_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 
 
 @resource_router.post("/cloud/delete", dependencies=[Depends(check_permission(["vms:cloud:delete"]))], summary="云账号删除")
-async def resource_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
-    data = resource_db.remove(db=db, id=request_data.id)
+async def cluster_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
+    data = cluster_db.remove(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
 @resource_router.post("/cloud/info", dependencies=[Depends(check_permission(["vms:cloud:info"]))], summary="云账号详情")
-async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
-    data = resource_db.get_info(db=db, id=request_data.id)
+async def cluster_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
+    data = cluster_db.get_info(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
 @resource_router.post("/cloud/update", dependencies=[Depends(check_permission(["vms:cloud:update"]))], summary="云账号更新")
-async def resource_update(request_data: ClusterUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
+async def cluster_update(request_data: ClusterUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     cloud_obj = cluster_db.get(db=db, id=request_data.id)
-    data = resource_db.update_one(db=db, db_obj=cloud_obj, obj_in=request_data)
+    data = cluster_db.update_one(db=db, db_obj=cloud_obj, obj_in=request_data)
     return respon_200(data=data)
 
 
@@ -1066,3 +1072,40 @@ async def resource_update(request_data: OpenstackResourcesUpdate, db=Depends(get
     else:
         data = resource_db.create_one(db=db, obj_in=update_data)
     return respon_200(data=data)
+
+
+@resource_router.post("/home/info", summary="资源详情")
+async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
+    instance_number = instance_db.get_count(db=db, filters={'user_id': _user.id})
+    resource = resource_db.get_filter(db=db, filters={'user_id': _user.id})
+    host_number = host_db.get_count(db=db)
+    image_number = image_db.get_count(db=db, filters={'user_id': _user.id})
+    network_number = net_db.get_count(db=db, filters={'user_id': _user.id})
+    volume_number = volume_db.get_count(db=db, filters={'user_id': _user.id})
+    data_info = [
+        {
+            "desc": '云账号',
+            "num": 1
+        },
+        {
+            "desc": '云主机',
+            "num": instance_number
+        },
+        {
+            "desc": '磁盘',
+            "num": volume_number
+        },
+        {
+            "desc": '宿主机',
+            "num": host_number
+        },
+        {
+            "desc": '网络',
+            "num": network_number
+        }, {
+            "desc": '镜像',
+            "num": image_number
+        }
+    ]
+    data_new = {'data_info': data_info, 'resource': jsonable_encoder(resource)}
+    return respon_2000(data=data_new)

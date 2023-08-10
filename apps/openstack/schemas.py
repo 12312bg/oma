@@ -19,6 +19,8 @@ class PageList(BaseModel):
     name: Optional[str] = None
     net_uuid: Optional[str] = None
     instance_uuid: Optional[str] = None
+    ip: Optional[str] = None
+    user_name: Optional[str] = None
 
 
 class DataDelete(BaseModel):

@@ -18,6 +18,8 @@ class Cluster(Base):
     url = Column(String(300), comment="平台地址")
     icon = Column(String(300), comment="icon")
     img = Column(String(300), comment="图片地址")
+    # project_name = Column(String(300), comment="项目")
+    # domain_name = Column(String(300), default='Default', comment="域")
     status = Column(Integer, default=0, comment="状态")
     create_time = Column(Integer, comment="创建时间")
     remark = Column(String(320), comment='备注')

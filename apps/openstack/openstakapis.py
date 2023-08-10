@@ -2,9 +2,10 @@ import openstack
 import sys, json
 from openstack import connection
 import requests
+from db.database import get_dbs
 
-openstack.enable_logging(
-    debug=False, path='openstack.log', stream=sys.stdout)
+openstack.enable_logging(debug=False, path='openstack.log', stream=sys.stdout)
+from apps.openstack.crud import cluster_db
 
 
 class OpenstackApis(object):
@@ -91,12 +92,13 @@ class OpenstackApis(object):
 
 
 def get_openstacksdk():
-    username = 'admin'
-    password = 'nimda@2021'
+    cloud_obj = cluster_db.get_filter(db=get_dbs(), filters={})
+    username = cloud_obj.username
+    password = cloud_obj.password
     user_domain_name = 'Default'
     project_name = 'admin'
     project_domain_name = 'Default'
-    auth_url = 'http://172.26.5.220:35357/v3'
+    auth_url = cloud_obj.url
     try:
         opensdk = OpenstackApis(auth_url, project_name, username, password, user_domain_name, project_domain_name)
     except:

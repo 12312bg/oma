@@ -109,6 +109,7 @@ class OpenstackFormats:
             'user_id': 'user_id',
             'image_id': 'image.id',
             'flavor_name': 'flavor.id',
+            'flavor_id': 'flavor.id',
             'host_id': 'host_id',
             'ipv4': 'addresses',
             'ipv6': 'addresses',

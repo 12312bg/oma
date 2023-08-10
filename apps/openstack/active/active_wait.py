@@ -72,7 +72,7 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None):
                 volume = OpenstackActive.openstack_create_volume(size=disk['size'], name=disk.get('name', 'disk'))
                 OpenstackActive.openstack_attachment_volume(server=vms.id, volume=volume.id)
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': vms.status})
-        instance_sync(vms)
+        instance_sync(vms, db=db)
         return data
     except Exception as e:
         logger.error(e)

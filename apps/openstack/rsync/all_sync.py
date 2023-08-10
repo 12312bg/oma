@@ -71,7 +71,7 @@ def sync_host():
 
 
 print(int(time.time()))
-# sync_instances()
+sync_instances()
 # sync_volumes()
 # sync_net_group()
 # sync_net_group_rules()
