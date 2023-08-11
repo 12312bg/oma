@@ -339,23 +339,29 @@ async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db), _use
         "hw_scsi_model": request_data.hw_scsi_model,
         "allow_duplicates": True
     }
-    image = opensdk.create_image(url=request_data.image_soure_value, **image_params)
-    request_data.create_time = int(time.time())
-    request_data.update_time = int(time.time())
-    request_data.image_uuid = image.id
-    request_data.status = image.id
-    db_obj = image_db.create_one(db=db, obj_in=request_data)
     if request_data.image_soure == 'url':
+        image = opensdk.create_image(url=request_data.image_soure_value, **image_params)
+        request_data.create_time = int(time.time())
+        request_data.update_time = int(time.time())
+        request_data.image_uuid = image.id
+        request_data.status = image.id
+        db_obj = image_db.create_one(db=db, obj_in=request_data)
         OpenstackActive.openstack_import_image(
             image,
             method='web-download',
             uri=request_data.image_soure_value
         )
+        db_obj = image_db.update_one(db=db, db_obj=db_obj, obj_in={'status': 'importing'})
+        background_thread = run_in_background(wait_image_import, args=(opensdk, image, db, db_obj,))
     else:
-        image_actives.upload_image_local(image, request_data.file_path)
-    db_obj = image_db.update_one(db=db, db_obj=db_obj, obj_in={'status': 'importing'})
-    background_thread = run_in_background(wait_image_import, args=(opensdk, image, db, db_obj,))
-    return respon_200(data=db_obj)
+        image = image_actives.create_image_local(filename=request_data.file_path, **image_params)
+        request_data.create_time = int(time.time())
+        request_data.update_time = int(time.time())
+        request_data.image_uuid = image.id
+        request_data.status = image.id
+        db_obj = image_db.create_one(db=db, obj_in=request_data)
+        background_thread = run_in_background(wait_image_import, args=(opensdk, image, db, db_obj,))
+    return respon_200(data='')
 
 
 @image_router.post("/image/delete", dependencies=[Depends(check_permission(["vms:image:delete"]))], summary="镜像删除")
@@ -1158,6 +1164,6 @@ async def file_upload_image(title: str = Form(None), file: UploadFile = Form(...
     file_dir = settings.IMAGE_PATH
     cont = await file.read()
     print('00000')
-    with open(os.path.join(file_dir, _uuid + '.img'), 'wb') as f:
+    with open(os.path.join('/tmp', _uuid + '.img'), 'wb') as f:
         f.write(cont)
-    return respon_2000(data={'file_path': os.path.join(file_dir, _uuid + '.img')})
+    return respon_2000(data={'file_path': os.path.join('/tmp', _uuid + '.img')})
