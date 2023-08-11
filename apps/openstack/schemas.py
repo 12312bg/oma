@@ -112,7 +112,7 @@ class OpenstackInstanceUpdate(BaseModel):
 class OpenstackImageCreate(BaseModel):
     user_id: Optional[int] = Field(1, description="用户ID")
     name: Optional[str] = Field(..., description="镜像名称")
-    file: UploadFile = File(None)
+    file_path: Optional[str] = Field(None, description="镜像文件")
     image_uuid: Optional[str] = Field(None, description="image_uuid")
     disk_format: Optional[str] = Field('qcow2', description="格式")
     image_type: Optional[str] = Field('Image', description="类型")

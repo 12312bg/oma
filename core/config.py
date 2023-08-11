@@ -25,8 +25,10 @@ class Settings(BaseSettings):
     # 路径
     AVATAE_PATH = os.path.join(BASE_PATH, 'static', 'avatar')
     LOGO_PATH = os.path.join(BASE_PATH, 'static', 'logos')
+    IMAGE_PATH = os.path.join(BASE_PATH, 'static', 'image')
     os.makedirs(AVATAE_PATH, exist_ok=True)
     os.makedirs(LOGO_PATH, exist_ok=True)
+    os.makedirs(IMAGE_PATH, exist_ok=True)
     # 跨域请求
     CORS_ORIGINS: List[AnyHttpUrl] = [
         "http://localhost:4000",

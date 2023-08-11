@@ -8,7 +8,7 @@ from . import db
 
 
 @exception_pass
-def volume_sync(i):
+def volume_sync(i,db=db):
     new_data = {}
     _fileds = OpenstackFormats.volume['fileds']
     for k, v in _fileds.items():

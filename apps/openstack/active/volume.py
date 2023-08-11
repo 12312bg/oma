@@ -57,8 +57,13 @@ class VolumeActive:
 
     @exception_handler
     def delete(self, uuid):
-        _volume = opensdk.conn.block_storage.delete_volume(uuid)
-        return _volume
+        _v = self.get_one(uuid)
+        if not _v is None:
+            if _v.status != 'deleting':
+                _volume = opensdk.conn.volume.delete_volume(uuid)
+                return _volume
+        else:
+            return False
 
 
 volume_actives = VolumeActive()

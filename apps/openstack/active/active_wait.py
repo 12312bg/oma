@@ -7,7 +7,7 @@
 @Version :   1.0
 @Desc    :   None
 """
-from apps.openstack.crud import instance_db, image_db, net_db, volume_db, host_db, resource_db, flavor_db
+from apps.openstack.crud import instance_db, image_db, network_port_db, volume_db, host_db, resource_db, flavor_db
 from utils.loggers import logger
 from openstack import exceptions
 from apps.openstack.openstack_active import OpenstackActive
@@ -23,6 +23,10 @@ def delete_instance_clear(db, instance):
     for i in volume_data:
         _volume = volume_actives.get_one(i.volume_uuid)
         volume_sync(_volume)
+    netprot_ = network_port_db.get_list(db=db, page=0, filters={'instance_uuid': instance.id})
+    netprot_data = netprot_['dataList']
+    for net in netprot_data:
+        network_port_db.remove(db=db, id=net.id)
 
 
 def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE"):
@@ -75,7 +79,7 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None):
             "ipv6": ipv6,
             "ipv6_mac": ipv6_mac
         }
-        data = instance_db.update_one(db=db, db_obj=db_obj, obj_in=request_data)
+        # data = instance_db.update_one(db=db, db_obj=db_obj, obj_in=request_data)
         if disk_data:
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': 'attaching'})
             for disk in disk_data:
@@ -137,6 +141,14 @@ def wait_volume_status(opensdk, volume, db, db_obj, status, active=''):
     try:
         if isinstance(volume, str):
             volume = opensdk.conn.block_storage.get_volume(volume)
+        if active == 'delete':
+            volume = opensdk.conn.block_storage.wait_for_delete(volume)
+            volume_db.remove(db=db, id=db_obj.get('id'))
+            return True
+        if active == 'add':
+            volume = opensdk.conn.block_storage.wait_for_status(volume, status=status)
+            volume_sync(volume, db=db)
+            return True
         volume = opensdk.conn.block_storage.wait_for_status(volume, status=status)
         volume_sync(volume)
         return volume

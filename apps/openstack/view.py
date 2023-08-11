@@ -7,12 +7,12 @@
 @Version :   1.0
 @Desc    :   None
 '''
-import time, json
+import time, json, os
 import base64
 import uuid
 from rich import print
 from starlette.requests import Request
-from fastapi import BackgroundTasks
+from fastapi import BackgroundTasks, UploadFile, Form
 from fastapi.encoders import jsonable_encoder
 from fastapi import APIRouter, Depends, HTTPException
 from db.database import get_db
@@ -39,9 +39,11 @@ from apps.user.crud import users_db
 from .openstack_active import OpenstackActive
 from apps.openstack.active.instance import instance_active
 from apps.openstack.active.volume import volume_actives
+from apps.openstack.active.image import image_actives
 from apps.openstack.rsync.image_sync import image_sync
 from apps.openstack.rsync.volume_sync import volume_sync
 from apps.openstack.rsync.all_sync import allsync
+from core.config import settings
 
 # from . import opensdk
 
@@ -78,6 +80,8 @@ async def instance_list(request_data: PageList, db=Depends(get_db)):
     data = instance_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id', filters=filters, filters_exp=filters_exp)
     for i in data['dataList']:
         user_obj = users_db.get(db=db, id=i.user_id)
+        _image = image_db.get_filter(db=db, filters={'image_uuid': i.image_id})
+        _host = host_db.get_filter(db=db, filters={'host_uuid': i.host_id})
         i.user_name = user_obj.user_name
         i.ip = []
         try:
@@ -92,8 +96,10 @@ async def instance_list(request_data: PageList, db=Depends(get_db)):
                 i.ip.append(ipp)
         except:
             pass
-        i.image_name = "Centos"
-        i.host_name = "node001"
+        if _image:
+            i.image_name = _image.name
+        else:
+            i.image_name = ''
     return respon_200(data=data)
 
 
@@ -144,6 +150,8 @@ async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)
         instance = opensdk.create_instance(**vm_query)
         request_data.admin_password = str_pwd
         request_data.status = 'BUILD'
+        request_data.ram = flavor_data.get('ram')
+        request_data.vcpus = flavor_data.get('vcpus')
         request_data.instance_uuid = instance.id
         request_data.create_time = int(time.time())
         request_data.update_time = int(time.time())
@@ -344,7 +352,7 @@ async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db), _use
             uri=request_data.image_soure_value
         )
     else:
-        OpenstackActive.openstack_upload_image(image, request_data.file.file)
+        image_actives.upload_image_local(image, request_data.file_path)
     db_obj = image_db.update_one(db=db, db_obj=db_obj, obj_in={'status': 'importing'})
     background_thread = run_in_background(wait_image_import, args=(opensdk, image, db, db_obj,))
     return respon_200(data=db_obj)
@@ -732,7 +740,7 @@ async def volume_add(request_data: OpenstackVolumeCreate, db=Depends(get_db), _u
         request_data.create_time = int(time.time())
         request_data.update_time = int(time.time())
         db_obj = volume_db.create_one(db=db, obj_in=request_data)
-        background_thread = run_in_background(wait_volume_status, args=(opensdk, volume, db, jsonable_encoder(db_obj), 'available'))
+        background_thread = run_in_background(wait_volume_status, args=(opensdk, volume, db, jsonable_encoder(db_obj), 'available', 'add'))
     return respon_200(data='')
 
 
@@ -767,6 +775,7 @@ async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _use
     volume_uuid = request_data.volume_uuid
     db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": volume_uuid})
     volume = volume_actives.resize(volume_uuid=volume_uuid, size=request_data.new_size)
+    volume_db.update_one(db=db, db_obj=db_vol, obj_in={'size': request_data.new_size})
     run_in_background(wait_volume_status, args=(opensdk, volume, db, db_vol, 'available'))
     return respon_200(data='db_obj')
 
@@ -783,14 +792,15 @@ async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _use
 async def volume_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
     for i in request_data.ids:
         _vol = volume_db.get(db=db, id=int(i))
-        if not volume_actives.get_one(_vol.volume_uuid):
+        if volume_actives.get_one(_vol.volume_uuid) is None:
             volume_db.remove(db=db, id=int(i))
+            return respon_200(data='')
         if _vol.status == 'in-use':
             return respon_2000(data='', code=4044, msg='卷正在使用中无法删除')
         volume_db.update_one(db=db, db_obj=_vol, obj_in={'status': 'deleting'})
         if _vol.volume_uuid:
             volume_actives.delete(_vol.volume_uuid)
-            run_in_background(wait_volume_status, args=(opensdk, _vol.volume_uuid, db, jsonable_encoder(_vol), 'deleted'))
+            run_in_background(wait_volume_status, args=(opensdk, _vol.volume_uuid, db, jsonable_encoder(_vol), 'deleted', 'delete'))
         else:
             data = volume_db.remove(db=db, id=int(i))
     return respon_200(data='')
@@ -1140,3 +1150,14 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
 async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     allsync()
     return respon_200(data='')
+
+
+@instance_router.post('/image/file/upload', summary="镜像文件上传")
+async def file_upload_image(title: str = Form(None), file: UploadFile = Form(...)):
+    _uuid = uuid.uuid1().hex
+    file_dir = settings.IMAGE_PATH
+    cont = await file.read()
+    print('00000')
+    with open(os.path.join(file_dir, _uuid + '.img'), 'wb') as f:
+        f.write(cont)
+    return respon_2000(data={'file_path': os.path.join(file_dir, _uuid + '.img')})
