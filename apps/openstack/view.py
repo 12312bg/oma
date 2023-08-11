@@ -783,7 +783,7 @@ async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _use
 async def volume_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
     for i in request_data.ids:
         _vol = volume_db.get(db=db, id=int(i))
-        if _vol.status != 'in-use':
+        if _vol.status == 'in-use':
             return respon_2000(data='', code=4044, msg='卷正在使用中无法删除')
         volume_db.update_one(db=db, db_obj=_vol, obj_in={'status': 'deleting'})
         if _vol.volume_uuid:
