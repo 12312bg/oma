@@ -43,6 +43,7 @@ class SysLogs(Base):
     user_id = Column(Integer, comment="用户id")
     user_ip = Column(String(300), comment="Ip")
     code = Column(Integer, comment="code")
+    instance = Column(Integer, comment="资源id")
     status = Column(String(300), comment="status")
     type = Column(String(300), comment="type")
     message = Column(String(300), comment="message")

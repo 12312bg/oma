@@ -13,8 +13,13 @@ sys_router = APIRouter(tags=['sys'])
 
 @sys_router.post("/sys/logs/list", summary="系统日志列表==sys:logs:list")
 async def sys_logs_list(request_data: PageList, db=Depends(get_db)):
-    print(request_data.size)
-    syslog_obj = syslog_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
+    filters = {}
+    if request_data.type:
+        filters['type'] = request_data.type
+    if request_data.instance:
+        filters['instance'] = request_data.instance
+    print(filters)
+    syslog_obj = syslog_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters, sort='-id')
     for i in syslog_obj['dataList']:
         i.username = ""
         user_obj = users_db.get_one(db=db, id=i.user_id)

@@ -166,14 +166,24 @@ async def instance_delete(request_data: DataDelete, db=Depends(get_db)):
 
 @instance_router.post("/instance/info", dependencies=[Depends(check_permission(["vms:instance:info"]))], summary="云主机详情")
 async def instance_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
-    data = instance_db.get(db=db, id=request_data.id)
+    # data = instance_db.get_one(db=db, id=request_data.id)
+    print(jsonable_encoder(request_data))
+    if not request_data.id:
+        return respon_2000(data='')
     _instance = instance_db.get(db=db, id=request_data.id)
-    _network = net_db.get_list(db=db, filters_exp=[{'name': 'net_uuid', 'exp': 'contain', 'value': json.loads(_instance.networks_ids)}])
+    _instance.instance_ip = json.loads(_instance.instance_ip)
+    instance_data = jsonable_encoder(_instance)
+
+    _network = net_db.get_list(db=db, filters_exp=[{'name': 'net_uuid', 'exp': 'contain', 'value': json.loads(instance_data.get('networks_ids'))}])
     _image = image_db.get_filter(db=db, filters={'image_uuid': _instance.image_id})
-    volume = []
-    netport = []
+    _volume = volume_db.get_list(db=db, filters={'instance_uuid': _instance.instance_uuid})
+    _netport = network_port_db.get_list(db=db, filters={'instance_uuid': _instance.instance_uuid})
     _flavor = flavor_db.get_filter(db=db, filters={'flavor_uuid': _instance.flavor_id})
-    new_data = {'base_info': jsonable_encoder(_instance), 'network': jsonable_encoder(_network['dataList']), 'image': jsonable_encoder(_image), 'flavor': jsonable_encoder(_flavor)}
+    new_data = {'base_info': jsonable_encoder(_instance),
+                'network': jsonable_encoder(_network['dataList']),
+                'image': jsonable_encoder(_image), 'flavor': jsonable_encoder(_flavor),
+                "volume": jsonable_encoder(_volume['dataList']),
+                'netport': jsonable_encoder(_netport['dataList'])}
     return respon_2000(data=new_data)
 
 
@@ -404,6 +414,8 @@ async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db), _user=De
         'provider_physical_network': request_data.provider_physical_network,
         'provider_segmentation_id': request_data.provider_segmentation_id,
         'shared': request_data.is_shared}
+    if request_data.provider_network_type == 'flat':
+        del net_data['provider_segmentation_id']
     network = OpenstackActive.openstack_add_net(**net_data)
     request_data.net_uuid = network.id
     _net = net_db.create_one(db=db, obj_in=request_data)

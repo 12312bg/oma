@@ -14,6 +14,15 @@ from apps.openstack.openstack_active import OpenstackActive
 from apps.openstack.rsync.instance_sync import instance_sync
 from apps.openstack.rsync.image_sync import image_sync
 from apps.openstack.rsync.volume_sync import volume_sync
+from apps.openstack.active.volume import volume_actives
+
+
+def delete_instance_clear(db, instance):
+    volume_ = volume_db.get_list(db=db, page=0, filters={'instance_uuid': instance.id})
+    volume_data = volume_['dataList']
+    for i in volume_data:
+        _volume = volume_actives.get_one(i.volume_uuid)
+        volume_sync(_volume)
 
 
 def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE"):
@@ -25,6 +34,7 @@ def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE"):
         if status == "DELETED":
             opensdk.conn.compute.wait_for_delete(instance, interval=2, wait=300)
             instance_db.remove(db=db, id=db_obj['id'])
+            delete_instance_clear(db, instance)
         elif status == "VERIFY_RESIZE":
             instance = opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
             opensdk.conn.compute.confirm_server_resize(instance)

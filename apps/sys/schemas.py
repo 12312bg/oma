@@ -15,6 +15,8 @@ from fastapi import UploadFile, File
 class PageList(BaseModel):
     page: int = 1
     size: int = 10
+    type: Optional[str] = None
+    instance: Optional[str] = None
 
 
 class DataDelete(BaseModel):

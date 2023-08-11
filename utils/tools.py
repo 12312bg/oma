@@ -79,9 +79,21 @@ def generate_license(data, private_key):
     return license
 
 
+def find_data_above_id(data_list, target_id):
+    result = []
+    for data in data_list:
+        if data['id'] == target_id:
+            result.append(data['id'])
+            if 'pid' in data:
+                result.extend(find_data_above_id(data_list, data['pid']))
+            break
+    return result
+
+
 def generate_tree_menu(menu_obj_list, level=1, menu_type=0):
     menu_list = menu_obj_list
     menu_dict = {}
+    print('aa', menu_list)
     for menu in menu_list:
         menu_dict[menu["id"]] = menu
         menu_dict[menu["id"]]["children"] = []
