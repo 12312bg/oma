@@ -106,8 +106,8 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         if isinstance(obj_in, dict):
             update_data = obj_in
         else:
-            update_data = obj_in.dict(exclude_unset=True)
-        hashed_password = get_password_hash(update_data["new_password"])
+            update_data = obj_in.dict()
+        hashed_password = get_password_hash(update_data["new_password"] + db_obj.user_salt)
         return super().update_one(db, db_obj=db_obj, obj_in={'user_password': hashed_password})
 
     def update_nubmer(self, db: Session, *, db_obj: Any, obj_in: Union[UserUpdate, Dict[str, Any]]) -> ModelType:

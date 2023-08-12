@@ -53,8 +53,8 @@ async def login_access_token(db: Session = Depends(get_db), form_data: OAuth2Pas
 @login_router.post("/login/token", response_model=ResultModel[Token], summary="获取token")
 async def login_get_token(user_data: UserGetToken, request: Request, db: Session = Depends(get_db)) -> Any:
     """用户认证获取token值"""
+    # user = users_db.get(db=db,id=1)
     user = users_db.authenticate(db, user_name=user_data.user_name, user_password=user_data.user_password)
-    print(user)
     # 判断是否有该用户
     if not user:
         raise HTTPException(status_code=ExceptionStatus.CODE_4002_USER.get('code'), detail=ExceptionStatus.CODE_4002_USER.get('msg'))

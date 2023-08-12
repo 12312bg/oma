@@ -48,6 +48,22 @@ class InstanceActives:
         instance = opensdk.conn.compute.rebuild_server(server=instance_uuid, image=image_uuid)
         return instance
 
+    @exception_handler
+    def project_quota_list(self, **kwargs):
+        """修改实例名称"""
+        instance_uuid = kwargs.get('instance_uuid')
+        image_uuid = kwargs.get('image_uuid')
+        instance = opensdk.conn.compute.get_quota_set(server=instance_uuid, image=image_uuid)
+        return instance
+
+    @exception_handler
+    def instance_vnc(self, **kwargs):
+        """实例console"""
+        instance_uuid = kwargs.get('instance_uuid')
+        console_type = kwargs.get('console_type', 'novnc')
+        instance = opensdk.conn.compute.create_console(server=instance_uuid, console_type=console_type)
+        return instance
+
 
 class HostActives:
     @exception_pass

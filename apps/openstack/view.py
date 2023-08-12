@@ -105,7 +105,7 @@ async def instance_list(request_data: PageList, db=Depends(get_db)):
 
 @instance_router.post("/instance/add", dependencies=[Depends(check_permission(["vms:instance:add"]))], summary="云主机添加")
 async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db), _user=Depends(get_active_user)):
-    print(jsonable_encoder(request_data))
+    # print(jsonable_encoder(request_data))
     # 类型
     basicSetting = jsonable_encoder(request_data.basicSetting)
     netSetting = jsonable_encoder(request_data.netSetting)
@@ -133,19 +133,18 @@ async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)
         str_pwd = random_str(12)
     user_data = "#cloud-config\npassword: {0}\nchpasswd: {{ expire: False }}\n".format(str_pwd)
     b64_user_data = base64.b64encode(user_data.encode('utf-8')).decode('utf-8')
-    for i in systemSetting['hostList']:
+    for index, i in enumerate(systemSetting['hostList']):
         vm_query = {
-            "name": i['name'],
+            "name": i.get('name', f"cloud{index}"),
             "image_id": image_uuid,
             "networks": networks_ids,
             "flavor_id": flavor_uuid,
             "user_data": b64_user_data
         }
         if systemSetting['isCustomIp']:
-            # nics = [{'net-id': networks_ids[0], 'v4-fixed-ip': i['ip']}]
-            # vm_query["nics"] = nics
-            networks = [{"uuid": networks_ids[0]['uuid'], "fixed_ip": i['ip']}]
-            vm_query['networks'] = networks
+            if i.get('ip'):
+                networks = [{"uuid": networks_ids[0]['uuid'], "fixed_ip": i.get('ip')}]
+                vm_query['networks'] = networks
 
         instance = opensdk.create_instance(**vm_query)
         request_data.admin_password = str_pwd
@@ -156,7 +155,7 @@ async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)
         request_data.create_time = int(time.time())
         request_data.update_time = int(time.time())
         request_data.networks_ids = ','.join([net_id['uuid'] for net_id in networks_ids])
-        request_data.name = i['name']
+        request_data.name = vm_query['name']
         data = instance_db.create_one(db=db, obj_in=request_data)
         run_in_background(wait_instance_create, args=(opensdk.conn, instance, db, jsonable_encoder(data), dataDisk))
     return respon_200(data='')
@@ -880,6 +879,8 @@ async def flavor_add(request_data: OpenstackFlavorCreate, db=Depends(get_db), _u
     }
     flavor = OpenstackActive.openstack_add_flavor(**flavor_data)
     request_data.flavor_uuid = flavor.id
+    request_data.status = "ACTIVE"
+    request_data.create_time = int(time.time())
     data = flavor_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 
