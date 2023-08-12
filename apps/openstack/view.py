@@ -320,6 +320,10 @@ async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(g
 @image_router.post("/image/add", dependencies=[Depends(check_permission(["vms:image:add"]))], summary="镜像添加")
 async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     print(jsonable_encoder(request_data))
+    if request_data.hw_boot_menu:
+        hw_boot_menu = 'true'
+    else:
+        hw_boot_menu = 'false'
     image_params = {
         "name": request_data.name,
         "container_format": request_data.container_format,
@@ -330,13 +334,13 @@ async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db), _use
         "hw_video_model": request_data.hw_video_model,
         "hw_firmware_type": request_data.hw_firmware_type,
         "hw_cdrom_bus": request_data.hw_cdrom_bus,
-        "hw_boot_menu": request_data.hw_boot_menu,
+        "hw_boot_menu": hw_boot_menu,
         "os_type": request_data.os_type,
         "os_distro": request_data.os_distro,
         "os_version": request_data.os_version,
         "hw_qemu_guest_agent": request_data.hw_qemu_guest_agent,
         "hw_scsi_model": request_data.hw_scsi_model,
-        "allow_duplicates": True
+        "allow_duplicates": True,
     }
     if request_data.image_soure == 'url':
         image = opensdk.create_image(url=request_data.image_soure_value, **image_params)

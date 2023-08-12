@@ -3,11 +3,11 @@ from datetime import datetime
 from apps.openstack.crud import net_db, network_port_db, subnet_db, safe_group_db, safe_group_rule_db
 from apps.openstack.data_format import OpenstackFormats
 from apps.openstack.active import exception_pass
-from . import db
+from . import get_dbs
 
 
 @exception_pass
-def network_sync(i):
+def network_sync(i, db=get_dbs()):
     _fileds = OpenstackFormats.network['fileds']
     new_data = {}
     for k, v in _fileds.items():
@@ -28,7 +28,7 @@ def network_sync(i):
 
 
 @exception_pass
-def subnet_sync(i):
+def subnet_sync(i, db=get_dbs()):
     _fileds = OpenstackFormats.sub_net['fileds']
     _net = net_db.get_filter(db=db, filters={'net_uuid': i.network_id})
     new_data = {'net_id': _net.id}
@@ -61,7 +61,7 @@ def subnet_sync(i):
 
 
 @exception_pass
-def netport_sync(i):
+def netport_sync(i, db=get_dbs()):
     _fileds = OpenstackFormats.net_port['fileds']
     if i.fixed_ips:
         subnet_uuid = i.fixed_ips[0]['subnet_id']
@@ -94,7 +94,7 @@ def netport_sync(i):
 
 
 @exception_pass
-def group_sync(i):
+def group_sync(i, db=get_dbs()):
     _fileds = OpenstackFormats.net_group['fileds']
     new_data = {}
     for k, v in _fileds.items():
@@ -115,7 +115,7 @@ def group_sync(i):
 
 
 @exception_pass
-def group_rule_sync(i):
+def group_rule_sync(i, db=get_dbs()):
     _fileds = OpenstackFormats.net_group_rule['fileds']
     new_data = {}
     for k, v in _fileds.items():

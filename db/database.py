@@ -33,7 +33,9 @@ def init_db(app):
 
 
 def get_dbs():
-    return SessionLocal()
+    db = SessionLocal()
+    db.commit()
+    return db
 
 
 class MyDBManager:
