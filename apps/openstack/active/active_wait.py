@@ -57,7 +57,7 @@ def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE"):
 def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None):
     # 异步任务的代码
     try:
-        vms = opensdk.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=5)
+        vms = opensdk.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=10, wait=300)
         ipv4 = ''
         ipv4_mac = ''
         ipv6 = ''
@@ -87,7 +87,6 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None):
                 OpenstackActive.openstack_attachment_volume(server=vms.id, volume=volume.id)
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': vms.status})
         instance_sync(vms, db=db)
-        return data
     except Exception as e:
         logger.error(e)
         return e

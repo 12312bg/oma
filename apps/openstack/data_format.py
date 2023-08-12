@@ -117,7 +117,6 @@ class OpenstackFormats:
             'instance_name': 'instance_name',
             "availability_zone": "availability_zone",
             "compute_host": "compute_host",
-            'admin_password': 'admin_password',
             'power_state': 'power_state',
             'ipv4_mac': 'addresses',
             'ipv6_mac': 'addresses',

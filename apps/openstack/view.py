@@ -139,7 +139,8 @@ async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)
             "image_id": image_uuid,
             "networks": networks_ids,
             "flavor_id": flavor_uuid,
-            "user_data": b64_user_data
+            "user_data": b64_user_data,
+            "metadata": {'hostname': i.get('hostname', f"cloud{index}")}
         }
         if systemSetting['isCustomIp']:
             if i.get('ip'):
@@ -154,8 +155,9 @@ async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)
         request_data.instance_uuid = instance.id
         request_data.create_time = int(time.time())
         request_data.update_time = int(time.time())
-        request_data.networks_ids = ','.join([net_id['uuid'] for net_id in networks_ids])
+        request_data.networks_ids = json.dumps([net_id['uuid'] for net_id in networks_ids])
         request_data.name = vm_query['name']
+        request_data.image_id = vm_query['image_id']
         data = instance_db.create_one(db=db, obj_in=request_data)
         run_in_background(wait_instance_create, args=(opensdk.conn, instance, db, jsonable_encoder(data), dataDisk))
     return respon_200(data='')
@@ -178,10 +180,15 @@ async def instance_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends
     if not request_data.id:
         return respon_2000(data='')
     _instance = instance_db.get(db=db, id=request_data.id)
-    _instance.instance_ip = json.loads(_instance.instance_ip)
+    if _instance.instance_ip:
+        _instance.instance_ip = json.loads(_instance.instance_ip)
     instance_data = jsonable_encoder(_instance)
-
-    _network = net_db.get_list(db=db, filters_exp=[{'name': 'net_uuid', 'exp': 'contain', 'value': json.loads(instance_data.get('networks_ids'))}])
+    print(instance_data)
+    if instance_data.get('networks_ids'):
+        networks_ids = json.loads(instance_data.get('networks_ids'))
+    else:
+        networks_ids = []
+    _network = net_db.get_list(db=db, filters_exp=[{'name': 'net_uuid', 'exp': 'contain', 'value': networks_ids}])
     _image = image_db.get_filter(db=db, filters={'image_uuid': _instance.image_id})
     _volume = volume_db.get_list(db=db, filters={'instance_uuid': _instance.instance_uuid})
     _netport = network_port_db.get_list(db=db, filters={'instance_uuid': _instance.instance_uuid})
@@ -235,7 +242,7 @@ async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db), _user
     for i in request_data.ids:
         _instance = instance_db.get(db=db, id=i)
         instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "SOFT_REBOOT"})
-        instance = instance_active.instance_os_reboot(server=_instance.instance_uuid, reboot_type="SOFT")
+        instance = instance_active.instance_os_reboot(instance_uuid=_instance.instance_uuid, reboot_type="SOFT")
         run_in_background(wait_instance_status, args=(opensdk, instance, db, jsonable_encoder(_instance), "ACTIVE"))
     return respon_2000(data='', msg='软重启执行成功')
 
@@ -245,7 +252,7 @@ async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db), _user
     for i in request_data.ids:
         _instance = instance_db.get(db=db, id=i)
         instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "HARD_REBOOT"})
-        instance = instance_active.instance_os_reboot(server=_instance.instance_uuid, reboot_type="HARD")
+        instance = instance_active.instance_os_reboot(instance_uuid=_instance.instance_uuid, reboot_type="HARD")
         run_in_background(wait_instance_status, args=(opensdk, instance, db, jsonable_encoder(_instance), "ACTIVE"))
     return respon_2000(data='', msg='硬重启执行成功')
 
