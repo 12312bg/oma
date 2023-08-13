@@ -1,5 +1,5 @@
 from . import exception_pass, exception_handler
-from . import get_openstacksdk
+from apps.openstack.openstakapis import get_openstacksdk
 
 opensdk = get_openstacksdk()
 

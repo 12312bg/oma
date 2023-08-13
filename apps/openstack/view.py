@@ -176,14 +176,12 @@ async def instance_delete(request_data: DataDelete, db=Depends(get_db)):
 @instance_router.post("/instance/info", dependencies=[Depends(check_permission(["vms:instance:info"]))], summary="云主机详情")
 async def instance_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     # data = instance_db.get_one(db=db, id=request_data.id)
-    print(jsonable_encoder(request_data))
     if not request_data.id:
         return respon_2000(data='')
     _instance = instance_db.get(db=db, id=request_data.id)
     if _instance.instance_ip:
         _instance.instance_ip = json.loads(_instance.instance_ip)
     instance_data = jsonable_encoder(_instance)
-    print(instance_data)
     if instance_data.get('networks_ids'):
         networks_ids = json.loads(instance_data.get('networks_ids'))
     else:
@@ -298,7 +296,7 @@ async def instance_vnc(request_data: InstanceOsActive, db=Depends(get_db), _user
     _instance = instance_db.get(db=db, id=request_data.id)
     ret = opensdk.console_url(params=params, uuid=_instance.instance_uuid)
     if ret.status_code == 200:
-        return respon_2000(data={'url': ret.json()['console']['url']})
+        return respon_2000(data={'url': ret.json()['console']['url'], 'name': _instance.name})
     else:
         return respon_200(code=4000, data='', msg='err')
 
