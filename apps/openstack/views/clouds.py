@@ -107,9 +107,23 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
         used_ram = used_ram + i.ram
         used_cpu = used_cpu + i.vcpus
         used_disk = used_disk + i.disk
-    cpu_data = {'type': 'cpu', 'type-text': 'cpu', 'data': {'total': total_cpu, 'used': used_cpu, 'usedRate': used_cpu / total_cpu * 100}, 'unit': '核'}
-    ram_data = {'type': 'ram', 'type-text': '内存', 'data': {'total': total_ram, 'used': used_ram, 'usedRate': used_ram / total_ram * 100}, 'unit': 'G'}
-    disk_data = {'type': 'disk', 'type-text': '存储', 'data': {'total': total_disk, 'used': used_disk, 'usedRate': used_disk / total_disk * 100}, 'unit': 'G'}
+    if total_ram != 0:
+        ramusedrate = used_cpu / total_cpu * 100
+    else:
+        ramusedrate = total_ram
+    if total_cpu != 0:
+        cpuusedrate = used_ram / total_ram * 100
+    else:
+        cpuusedrate = total_cpu
+    if total_disk != 0:
+        diskusedrate = used_disk / total_disk * 100
+    else:
+        diskusedrate = total_disk
+
+    cpu_data = {'type': 'cpu', 'type-text': 'cpu', 'data': {'total': total_cpu, 'used': used_cpu, "usedRate": cpuusedrate}, 'unit': '核'}
+    ram_data = {'type': 'ram', 'type-text': '内存', 'data': {'total': total_ram, 'used': used_ram, 'usedRate': ramusedrate}, 'unit': 'G'}
+    disk_data = {'type': 'disk', 'type-text': '存储', 'data': {'total': total_disk, 'used': used_disk, 'usedRate': diskusedrate},
+                 'unit': 'G'}
 
     used_data = [cpu_data, ram_data, disk_data]
     instance_number = instance_db.get_count(db=db, filters={'user_id': _user.id})
@@ -153,7 +167,7 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
     return respon_200(data='')
 
 
-@resource_router.post("/resource/total", summary="资源详情", dependencies=[Depends(check_permission(["vms:resource:info"]))])
+@resource_router.post("/resource/total", summary="资源详情")
 async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     total_ram = 0
     total_cpu = 0
