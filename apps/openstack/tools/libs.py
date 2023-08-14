@@ -1,5 +1,5 @@
 import uuid
-from .crud import flavor_db
+from apps.openstack.crud import flavor_db
 
 
 def check_flavor(opensdk, flavor_data, db, user=1):

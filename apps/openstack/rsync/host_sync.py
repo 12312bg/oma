@@ -6,10 +6,9 @@
 @version:  1.0
 @Desc   :  None
 """
-import json
 from datetime import datetime
 from apps.openstack.crud import host_db
-from apps.openstack.data_format import OpenstackFormats
+from apps.openstack.rsync.data_format import OpenstackFormats
 from apps.openstack.active import exception_pass
 from . import get_dbs
 

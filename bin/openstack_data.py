@@ -7,12 +7,12 @@
 @Desc   :  None
 """
 import argparse
-import sys, json, sys, readline
+import json, readline
 from datetime import datetime
-from apps.openstack.crud import instance_db, image_db, volume_db, flavor_db, net_db, network_nat_db, subnet_db, network_port_db
+from apps.openstack.crud import instance_db, image_db, volume_db, flavor_db, net_db, subnet_db, network_port_db
 from db.database import get_dbs
 from apps.openstack.openstack_active import OpenstackActive
-from apps.openstack.data_format import OpenstackFormats
+from apps.openstack.rsync.data_format import OpenstackFormats
 from apps.openstack.models import OpenstackInstance
 from sqlalchemy import inspect
 from utils.custom_log import my_logger

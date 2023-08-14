@@ -18,5 +18,6 @@ RUN cd /tmp && \
     rm -rf Python-3.10.11.tgz && \
     rm -rf /tmp/Python-3.10.11 \
 WORKDIR /opt/
+
 #COPY oma/ /opt/
 #RUN cd /opt/oma && pip3 install -r requirements.txt

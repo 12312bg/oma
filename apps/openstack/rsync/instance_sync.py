@@ -1,7 +1,7 @@
 import json
 from datetime import datetime
 from apps.openstack.crud import instance_db
-from apps.openstack.data_format import OpenstackFormats
+from apps.openstack.rsync.data_format import OpenstackFormats
 from apps.openstack.active import exception_pass
 from apps.openstack.active.flavor import flavor_actives
 from apps.openstack.active.network import network_active

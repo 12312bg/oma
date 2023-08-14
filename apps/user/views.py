@@ -95,9 +95,6 @@ async def user_update(request_data: UserUpdate, db=Depends(get_db)):
 
 @user_router.post("/user/reset", summary="用户重置密码==sys:user:resetpwd")
 async def user_update(request_data: UserRest, db=Depends(get_db)):
-    # if request_data.new_password != request_data.confirm_password:
-    #     raise HTTPException(status_code=ExceptionStatus.CODE_4006_USER.get("code"),
-    #                         detail=ExceptionStatus.CODE_4006_USER.get('msg'))
     _user = users_db.get(db=db, id=request_data.id)
     data = users_db.reset_password(db=db, db_obj=_user, obj_in={'new_password': request_data.user_password})
     return respon_200(data=data)
@@ -192,7 +189,6 @@ async def user_update(request_data: RoleUpdate, db=Depends(get_db)):
         menus_ids = menus_ids + find_data_above_id(menu_all_data, i)
     if menus_ids:
         menus_ids = list(set(menus_ids))
-    print(menus_ids)
     _role = role_db.get(db=db, id=request_data.id)
     data = role_db.update_one(db=db, db_obj=_role, obj_in=request_data)
     menus_obj = db.query(Menu).filter(Menu.id.in_(menus_ids)).all()
@@ -278,13 +274,11 @@ async def menu_auth_list(request_data: PageList, db=Depends(get_db), _user=Depen
 
 @menu_router.post("/menu/add", summary="菜单权限添加==sys:menu:add")
 async def menu_add(request_data: MenuCreate, db=Depends(get_db)):
-    print(request_data.menu_permissions_ids)
     menu_permissions_ids = request_data.menu_permissions_ids
     delattr(request_data, "menu_permissions")
     # delattr(request_data, "menu_permissions_ids")
     _menu = menu_db.create_one(db=db, obj_in=request_data)
     for i in menu_permissions_ids:
-        print(i)
         _permission = permission_db.get_one(db=db, id=int(i[-1]))
         _menu.menu_permissions.append(_permission)
     db.commit()
@@ -305,7 +299,6 @@ async def menu_info(request_data: MenuInfo, db=Depends(get_db)):
 
 @menu_router.post("/menu/update", summary="菜单更新==sys:menu:update")
 async def menu_update(request_data: MenuUpdate, db=Depends(get_db)):
-    print(jsonable_encoder(request_data))
     permission_ids = [p[-1] for p in request_data.menu_permissions_ids]
     delattr(request_data, "menu_permissions")
     _menu = menu_db.get(db=db, id=request_data.id)

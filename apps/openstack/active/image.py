@@ -5,6 +5,11 @@ opensdk = get_openstacksdk()
 
 
 class ImageActives:
+    @exception_pass
+    def openstack_list_image(self, **kwargs):
+        images = opensdk.conn.image.images(details=True, all_projects=all, **kwargs)
+        return images
+
     @exception_handler
     def create_image_local(self, **kwargs):
         image = opensdk.conn.image.create_image(**kwargs)

@@ -10,7 +10,6 @@
 from apps.openstack.crud import instance_db, image_db, network_port_db, volume_db, host_db, resource_db, flavor_db
 from utils.loggers import logger
 from openstack import exceptions
-from apps.openstack.openstack_active import OpenstackActive
 from apps.openstack.rsync.instance_sync import instance_sync
 from apps.openstack.rsync.image_sync import image_sync
 from apps.openstack.rsync.volume_sync import volume_sync
@@ -83,8 +82,8 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None):
         if disk_data:
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': 'attaching'})
             for disk in disk_data:
-                volume = OpenstackActive.openstack_create_volume(size=disk['size'], name=disk.get('name', 'disk'))
-                OpenstackActive.openstack_attachment_volume(server=vms.id, volume=volume.id)
+                volume = volume_actives.openstack_create_volume(size=disk['size'], name=disk.get('name', 'disk'))
+                volume_actives.openstack_attachment_volume(server=vms.id, volume=volume.id)
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': vms.status})
         instance_sync(vms, db=db)
     except Exception as e:

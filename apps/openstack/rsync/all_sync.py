@@ -1,5 +1,4 @@
 import time
-from apps.openstack.openstack_active import OpenstackActive
 from apps.openstack.rsync.instance_sync import instance_sync
 from apps.openstack.rsync.volume_sync import volume_sync
 from apps.openstack.rsync.network_sync import network_sync, subnet_sync, netport_sync, group_sync, group_rule_sync
@@ -7,47 +6,48 @@ from apps.openstack.rsync.image_sync import image_sync, flavor_sync
 from apps.openstack.rsync.host_sync import host_sync
 from apps.openstack.active.network import network_active
 from apps.openstack.active.instance import host_active
+from apps.openstack.active import instance_active, volume_actives, image_actives, flavor_actives, netport_active, sub_network_active
 from utils.custom_log import my_logger
 
 
 def sync_instances():
-    instance = OpenstackActive.openstack_list_instance()
+    instance = instance_active.openstack_list_instance()
     for i in instance:
         instance_sync(i)
 
 
 def sync_volumes():
-    volumes = OpenstackActive.openstack_list_volume()
+    volumes = volume_actives.openstack_list_volume()
     for i in volumes:
         volume_sync(i)
 
 
 def sync_images():
-    images = OpenstackActive.openstack_list_image()
+    images = image_actives.openstack_list_image()
     for i in images:
         image_sync(i)
 
 
 def sync_flavors():
-    flavor = OpenstackActive.openstack_list_flavor()
+    flavor = flavor_actives.openstack_list_flavor()
     for i in flavor:
         flavor_sync(i)
 
 
 def sync_networks():
-    networks = OpenstackActive.openstack_list_net()
+    networks = network_active.openstack_list_net()
     for i in networks:
         network_sync(i)
 
 
 def sync_subnets():
-    subnetworks = OpenstackActive.openstack_list_subnet()
+    subnetworks = sub_network_active.openstack_list_subnet()
     for i in subnetworks:
         subnet_sync(i)
 
 
 def sync_netport():
-    netports = OpenstackActive.openstack_list_netports()
+    netports = netport_active.openstack_list_netports()
     for i in netports:
         netport_sync(i)
 
@@ -68,6 +68,7 @@ def sync_host():
     hosts = host_active.host_list()
     for i in hosts:
         host_sync(i)
+
 
 def allsync():
     print(int(time.time()))

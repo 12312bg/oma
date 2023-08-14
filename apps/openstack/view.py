@@ -26,7 +26,7 @@ from .schemas import PageList, DataInfo, DataDelete, OpenstackHostCreate, Openst
     OpenstackInstanceUpdate, \
     OpenstackNetUpdate, OpenstackNetCreate, OpenstackHostUpdate, OpenstackImageUpdate, OpenstackFlavorUpdate, \
     OpenstackVolumeUpdate, OpenstackVolumeCreate, \
-    OpenstackResourcesUpdate, VolumeAttachment, VolumeActive, InstanceOsActive, InstanceUUID, ClusterUpdate, ClusterCreate, OpenstackNatUpdate, \
+    OpenstackResourcesUpdate, VolumeActive, InstanceOsActive, ClusterUpdate, ClusterCreate, OpenstackNatUpdate, \
     OpenstackNatCreate, OpenstackGroupCreate, OpenstackGroupRuleCreate, OpenstackGroupRuleUpdate, OpenstackGroupUpdate, OpenstackSubNetCreate, \
     OpenstackSubNetUpdate, \
     OpenstackNetPortUpdate, OpenstackNetPortCreate, OpnestackNetportAttach
@@ -34,15 +34,14 @@ from .openstakapis import get_openstacksdk
 from apps.openstack.active.active_wait import wait_instance_create, wait_instance_status, wait_image_import, wait_image_status, \
     wait_volume_status
 from apps.common.depends import check_permission, get_active_user, insert_log
-from .libs import check_flavor
+from apps.openstack.tools.libs import check_flavor
 from apps.user.crud import users_db
-from .openstack_active import OpenstackActive
 from apps.openstack.active.instance import instance_active
 from apps.openstack.active.volume import volume_actives
 from apps.openstack.active.image import image_actives
+from apps.openstack.active.flavor import flavor_actives
 from apps.openstack.active.network import sub_network_active, network_active, netport_active
 from apps.openstack.rsync.image_sync import image_sync
-from apps.openstack.rsync.volume_sync import volume_sync
 from apps.openstack.rsync.all_sync import allsync
 from core.config import settings
 
@@ -58,14 +57,6 @@ host_router = APIRouter(tags=['host'])
 flavor_router = APIRouter(tags=['flavor'])
 resource_router = APIRouter(tags=['resource'])
 safe_router = APIRouter(tags=['resource'])
-
-
-# username = 'admin'
-# password = 'nimda@2021'
-# user_domain_name = 'Default'
-# project_name = 'admin'
-# project_domain_name = 'Default'
-# auth_url = 'http://172.26.5.220:35357/v3'
 
 
 @instance_router.post("/instance/list", dependencies=[Depends(check_permission(["vms:instance:list"]))], summary="云主机列表")
@@ -677,7 +668,7 @@ async def netport_add(request_data: DataDelete, db=Depends(get_db), _user=Depend
     if request_data.ids:
         for i in request_data.ids:
             _net = network_port_db.get(db=db, id=int(i))
-            OpenstackActive.openstack_delete_netport(_net.port_uuid, is_except=False)
+            netport_active.openstack_delete_netport(_net.port_uuid, is_except=False)
             data = network_port_db.remove(db=db, id=int(i))
     return respon_200(data="")
 
@@ -688,7 +679,7 @@ async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db
     _port = network_port_db.get(db=db, id=request_data.id)
     network_port = opensdk.conn.network.get_port(_port.port_uuid)
     network_port.name = request_data.name
-    OpenstackActive.openstack_update_netport(network_port)
+    netport_active.openstack_update_netport(network_port)
     data = network_port_db.update_one(db=db, db_obj=_port, obj_in=request_data)
     return respon_200(data=data)
 
@@ -697,10 +688,10 @@ async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db
 async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_db), _user=Depends(get_active_user)):
     print(jsonable_encoder(request_data))
     _port = network_port_db.get(db=db, id=request_data.id)
-    ret = OpenstackActive.openstack_interface_attach(instance_id=request_data.instance_uuid, port_id=request_data.port_uuid)
+    ret = netport_active.openstack_interface_attach(instance_id=request_data.instance_uuid, port_id=request_data.port_uuid)
     if ret.status_code != 200:
         raise HTTPException(status_code=ExceptionStatus.CODE_4104_EXCE['code'], detail="关联失败")
-    network_port = OpenstackActive.openstack_netport_list(request_data.port_uuid)
+    network_port = netport_active.openstack_netport_list(request_data.port_uuid)
     update_data = {'device_id': request_data.instance_uuid, 'instance_uuid': request_data.instance_uuid,
                    'status': 'ACTIVE',
                    'device_owner': network_port.device_owner, 'binding_host_id': network_port.binding_host_id}
@@ -713,7 +704,7 @@ async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_
     print(jsonable_encoder(request_data))
     _port = network_port_db.get(db=db, id=request_data.id)
     ret = opensdk.interfacedetach(request_data.instance_uuid, _port.port_uuid)
-    network_port = OpenstackActive.openstack_netport_list(_port.port_uuid)
+    network_port = netport_active.openstack_netport_list(_port.port_uuid)
     update_data = {'device_id': '', 'status': 'DOWN', 'device_owner': '', 'binding_host_id': '', "instance_uuid": ''}
     data = network_port_db.update_one(db=db, db_obj=_port, obj_in=update_data)
     return respon_200(data=data)
@@ -886,7 +877,7 @@ async def flavor_add(request_data: OpenstackFlavorCreate, db=Depends(get_db), _u
         'vcpus': request_data.vcpus,
         'disk': request_data.disk
     }
-    flavor = OpenstackActive.openstack_add_flavor(**flavor_data)
+    flavor = flavor_actives.openstack_add_flavor(**flavor_data)
     request_data.flavor_uuid = flavor.id
     request_data.status = "ACTIVE"
     request_data.create_time = int(time.time())
@@ -899,7 +890,7 @@ async def flavor_delete(request_data: DataDelete, db=Depends(get_db), _user=Depe
     print(jsonable_encoder(request_data))
     for i in request_data.ids:
         _flavor = flavor_db.get(db=db, id=int(i))
-        OpenstackActive.openstack_delete_flavor(_flavor.flavor_uuid, is_except=False)
+        flavor_actives.openstack_delete_flavor(_flavor.flavor_uuid, is_except=False)
         data = flavor_db.remove(db=db, id=int(i))
     return respon_200(data='')
 
@@ -1008,7 +999,7 @@ async def safe_group_rule_add(request_data: OpenstackGroupRuleCreate, db=Depends
                 request_data.remote_ip_prefix = '::/0'
 
     request_data.security_group_id = group.group_uuid
-    _rule = OpenstackActive.openstack_create_security_group_rule(request_data)
+    _rule = network_active.openstack_create_security_group_rule(request_data)
     request_data.rule_uuid = _rule.id
     data = safe_group_rule_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
@@ -1018,7 +1009,7 @@ async def safe_group_rule_add(request_data: OpenstackGroupRuleCreate, db=Depends
 async def safe_group_rule_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
     for i in request_data.ids:
         _rule = safe_group_rule_db.get(db=db, id=int(i))
-        OpenstackActive.openstack_delete_security_group_rule(_rule.rule_uuid)
+        network_active.openstack_delete_security_group_rule(_rule.rule_uuid)
         data = safe_group_rule_db.remove(db=db, id=int(i))
     return respon_200(data='')
 
