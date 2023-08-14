@@ -11,6 +11,15 @@ class NetworkActives:
         net = opensdk.conn.network.find_network(net_uuid)
         return net
 
+    @exception_handler
+    def openstack_add_net(self, **kwargs):
+        network = opensdk.conn.network.create_network(**kwargs)
+        return network
+
+    @exception_handler
+    def openstack_delete_net(self, net_uuid):
+        opensdk.conn.network.delete_network(net_uuid)
+
     @exception_pass
     def group_list(self, **kwargs):
         instance = opensdk.conn.network.security_groups()
@@ -53,4 +62,24 @@ class NetworkActives:
         return security_group_rule
 
 
+class SubNetworkAction:
+    @exception_handler
+    def openstack_delete_subnet(self, net_uuid):
+        opensdk.conn.network.delete_subnet(net_uuid)
+
+    @exception_handler
+    def openstack_update_subnet(self, uuid):
+        sub_net = opensdk.conn.network.update_subnet(uuid)
+        return sub_net
+
+
+class NetportAction:
+    @exception_handler
+    def openstack_add_netport(self, **kwargs):
+        netport = opensdk.conn.network.create_port(**kwargs)
+        return netport
+
+
 network_active = NetworkActives()
+sub_network_active = SubNetworkAction()
+netport_active = NetportAction()

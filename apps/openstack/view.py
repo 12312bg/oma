@@ -40,6 +40,7 @@ from .openstack_active import OpenstackActive
 from apps.openstack.active.instance import instance_active
 from apps.openstack.active.volume import volume_actives
 from apps.openstack.active.image import image_actives
+from apps.openstack.active.network import sub_network_active, network_active, netport_active
 from apps.openstack.rsync.image_sync import image_sync
 from apps.openstack.rsync.volume_sync import volume_sync
 from apps.openstack.rsync.all_sync import allsync
@@ -354,7 +355,7 @@ async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db), _use
         request_data.image_uuid = image.id
         request_data.status = image.id
         db_obj = image_db.create_one(db=db, obj_in=request_data)
-        OpenstackActive.openstack_import_image(
+        image_actives.openstack_import_image(
             image,
             method='web-download',
             uri=request_data.image_soure_value
@@ -409,7 +410,7 @@ async def image_update(request_data: OpenstackImageUpdate, db=Depends(get_db), _
             if open_dict.get(i):
                 open_data[i] = open_dict.get(i)
     _image = image_db.get(db=db, id=request_data.id)
-    OpenstackActive.openstack_update_image(_image.image_uuid, **open_data)
+    image_actives.openstack_update_image(_image.image_uuid, **open_data)
     data = image_db.update_one(db=db, db_obj=_image, obj_in=request_data)
     return respon_200(data=data, msg='修改成功')
 
@@ -438,7 +439,7 @@ async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db), _user=De
         'shared': request_data.is_shared}
     if request_data.provider_network_type == 'flat':
         del net_data['provider_segmentation_id']
-    network = OpenstackActive.openstack_add_net(**net_data)
+    network = network_active.openstack_add_net(**net_data)
     request_data.net_uuid = network.id
     _net = net_db.create_one(db=db, obj_in=request_data)
 
@@ -501,7 +502,7 @@ async def net_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends
     if request_data.ids:
         for i in request_data.ids:
             _net = net_db.get(db=db, id=int(i))
-            OpenstackActive.openstack_delete_net(_net.net_uuid)
+            network_active.openstack_delete_net(_net.net_uuid)
             data = net_db.remove(db=db, id=int(i))
     return respon_200(data="")
 
@@ -602,7 +603,7 @@ async def subnet_delete(request_data: DataDelete, db=Depends(get_db), _user=Depe
     if request_data.ids:
         for i in request_data.ids:
             _net = subnet_db.get(db=db, id=int(i))
-            OpenstackActive.openstack_delete_subnet(_net.subnet_uuid)
+            sub_network_active.openstack_delete_subnet(_net.subnet_uuid)
             data = subnet_db.remove(db=db, id=int(i))
     return respon_200(data="")
 
@@ -631,7 +632,7 @@ async def net_update(request_data: OpenstackSubNetUpdate, db=Depends(get_db), _u
     network.enable_dhcp = request_data.is_dhcp_enabled
     network.allocation_pools = dhcp_pool
     network.dns_nameservers = subnet_dns
-    OpenstackActive.openstack_update_subnet(network)
+    sub_network_active.openstack_update_subnet(network)
     data = net_db.update_one(db=db, db_obj=_net, obj_in=request_data)
     return respon_200(data=data)
 
@@ -660,7 +661,7 @@ async def netport_add(request_data: OpenstackNetPortCreate, db=Depends(get_db), 
         _data['fixed_ips'] = [{'ip_address': request_data.ip}]
     elif request_data.port_type == 'sub_net':
         _data['fixed_ips'] = [{'subnet_id': request_data.subnet_uuid}]
-    _port = OpenstackActive.openstack_add_netport(**_data)
+    _port = netport_active.openstack_add_netport(**_data)
     request_data.ip = _port.fixed_ips[0]['ip_address']
     request_data.mac_address = _port.mac_address
     request_data.subnet_uuid = _port.fixed_ips[0]['subnet_id']

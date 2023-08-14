@@ -10,5 +10,15 @@ class ImageActives:
         image = opensdk.conn.image.create_image(**kwargs)
         return image
 
+    @exception_handler
+    def openstack_import_image(self, image, method, uri):
+        image = opensdk.conn.image.import_image(image, method=method, uri=uri)
+        return image
+
+    @exception_handler
+    def openstack_update_image(self, image_id, **kwargs):
+        image = opensdk.conn.image.update_image(image=image_id, **kwargs)
+        return image
+
 
 image_actives = ImageActives()
