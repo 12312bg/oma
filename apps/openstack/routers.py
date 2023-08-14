@@ -9,7 +9,6 @@
 '''
 
 from fastapi import APIRouter
-# from .view import instance_router, image_router, volume_router, net_router, flavor_router, host_router, resource_router, safe_router
 from .views.instance import instance_router
 from .views.flavor import flavor_router
 from .views.hosts import host_router

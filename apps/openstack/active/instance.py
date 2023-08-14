@@ -6,6 +6,10 @@ opensdk = get_openstacksdk()
 
 class InstanceActives:
     @exception_pass
+    def get_one(self, uuid):
+        instance = opensdk.conn.compute.find_server(uuid)
+        return instance
+    @exception_pass
     def openstack_list_instance(self, **kwargs):
         instance = opensdk.conn.compute.servers(details=True, **kwargs)
         return instance

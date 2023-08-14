@@ -1,5 +1,6 @@
 import json
 from datetime import datetime
+
 from apps.openstack.crud import net_db, network_port_db, subnet_db, safe_group_db, safe_group_rule_db
 from apps.openstack.rsync.data_format import OpenstackFormats
 from apps.openstack.active import exception_pass

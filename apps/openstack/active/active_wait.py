@@ -7,6 +7,7 @@
 @Version :   1.0
 @Desc    :   None
 """
+import time
 from apps.openstack.crud import instance_db, image_db, network_port_db, volume_db, host_db, resource_db, flavor_db
 from utils.loggers import logger
 from openstack import exceptions
@@ -153,6 +154,26 @@ def wait_volume_status(opensdk, volume, db, db_obj, status, active=''):
     except exceptions.ResourceNotFound:
         if active == 'delete':
             volume_db.remove(db=db, id=db_obj.get('id'))
+    except Exception as e:
+        logger.error(e)
+    return ''
+
+
+def wait_network_port_status(opensdk, networkport, status, active=''):
+    try:
+        if isinstance(networkport, str):
+            networkport = opensdk.conn.network.get_port(networkport)
+        for i in range(10):
+            time.sleep(5)
+            port = opensdk.conn.network.get_port(networkport.id)
+            if port.status == status:
+                instance_sync()
+                return ''
+            else:
+                pass
+        return networkport
+    except exceptions.ResourceNotFound as e:
+        logger.error(e)
     except Exception as e:
         logger.error(e)
     return ''

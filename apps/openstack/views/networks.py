@@ -10,6 +10,7 @@ from rich import print
 from fastapi.encoders import jsonable_encoder
 from fastapi import APIRouter, Depends, HTTPException
 from db.database import get_db
+from utils.tools import random_str, run_in_background
 from utils.response import respon_200, respon_2000
 from utils.exception import ExceptionStatus
 from ..crud import net_db, subnet_db, network_port_db
@@ -19,6 +20,8 @@ from ..openstakapis import get_openstacksdk
 from apps.common.depends import check_permission, get_active_user, insert_log
 from apps.user.crud import users_db
 from apps.openstack.active.network import sub_network_active, network_active, netport_active
+from apps.openstack.rsync.instance_sync import instance_sync
+from apps.openstack.active.active_wait import wait_network_port_status
 
 net_router = APIRouter(tags=['net'])
 
@@ -158,6 +161,7 @@ async def subnet_list(request_data: PageList, db=Depends(get_db), _user=Depends(
 
 @net_router.post("/subnet/add", dependencies=[Depends(check_permission(["vms:subnet:add"]))], summary="子网网络添加")
 async def subnet_add(request_data: OpenstackSubNetCreate, db=Depends(get_db), _user=Depends(get_active_user)):
+    print(jsonable_encoder(request_data))
     opensdk = get_openstacksdk()
     dhcp_pool = []
     dhcp_pool_sql = ''
@@ -310,6 +314,7 @@ async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_
     ret = netport_active.openstack_interface_attach(instance_id=request_data.instance_uuid, port_id=request_data.port_uuid)
     if ret.status_code != 200:
         raise HTTPException(status_code=ExceptionStatus.CODE_4104_EXCE['code'], detail="关联失败")
+    instance_sync(request_data.instance_uuid)
     network_port = netport_active.openstack_netport_list(request_data.port_uuid)
     update_data = {'device_id': request_data.instance_uuid, 'instance_uuid': request_data.instance_uuid,
                    'status': 'ACTIVE',
@@ -323,7 +328,8 @@ async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_
     opensdk = get_openstacksdk()
     _port = network_port_db.get(db=db, id=request_data.id)
     ret = opensdk.interfacedetach(request_data.instance_uuid, _port.port_uuid)
-    network_port = netport_active.openstack_netport_list(_port.port_uuid)
+    wait_network_port_status(opensdk, _port.port_uuid, status='DOWN')
     update_data = {'device_id': '', 'status': 'DOWN', 'device_owner': '', 'binding_host_id': '', "instance_uuid": ''}
+    instance_sync(request_data.instance_uuid)
     data = network_port_db.update_one(db=db, db_obj=_port, obj_in=update_data)
     return respon_200(data=data)

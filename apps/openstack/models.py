@@ -217,6 +217,8 @@ class OpenstackHost(Base):
     running_vms = Column(Integer, comment="running_vms")
     vcpus_used = Column(Integer, comment="vcpus_used")
     vcpus = Column(Integer, comment="vcpus")
+    cpu_allocation_ratio = Column(Integer, default=1, comment="cpu_allocation_ratio")
+    ram_allocation_ratio = Column(Integer, default=1, comment="ram_allocation_ratio")
     os_user = Column(String(300), comment="系统用户")
     os_password = Column(String(300), comment="密码")
     sn = Column(String(300), comment="sn")

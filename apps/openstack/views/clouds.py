@@ -95,8 +95,24 @@ async def resource_update(request_data: OpenstackResourcesUpdate, db=Depends(get
 
 @resource_router.post("/home/info", summary="资源详情")
 async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
+    _resource = resource_db.get_filter(db=db, filters={'user_id': _user.id})
+    _instance = instance_db.get_list(db=db, page=0, filters={'user_id': _user.id})
+    total_ram = jsonable_encoder(_resource.mem)
+    total_cpu = jsonable_encoder(_resource.cpu)
+    total_disk = jsonable_encoder(_resource.volume)
+    used_ram = 0
+    used_cpu = 0
+    used_disk = 0
+    for i in _instance['dataList']:
+        used_ram = used_ram + i.ram
+        used_cpu = used_cpu + i.vcpus
+        used_disk = used_disk + i.disk
+    cpu_data = {'type': 'cpu', 'type-text': 'cpu', 'data': {'total': total_cpu, 'used': used_cpu, 'usedRate': used_cpu / total_cpu * 100}, 'unit': '核'}
+    ram_data = {'type': 'ram', 'type-text': '内存', 'data': {'total': total_ram, 'used': used_ram, 'usedRate': used_ram / total_ram * 100}, 'unit': 'G'}
+    disk_data = {'type': 'disk', 'type-text': '存储', 'data': {'total': total_disk, 'used': used_disk, 'usedRate': used_disk / total_disk * 100}, 'unit': 'G'}
+
+    used_data = [cpu_data, ram_data, disk_data]
     instance_number = instance_db.get_count(db=db, filters={'user_id': _user.id})
-    resource = resource_db.get_filter(db=db, filters={'user_id': _user.id})
     host_number = host_db.get_count(db=db)
     image_number = image_db.get_count(db=db, filters={'user_id': _user.id})
     network_number = net_db.get_count(db=db, filters={'user_id': _user.id})
@@ -126,11 +142,35 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
             "num": image_number
         }
     ]
-    data_new = {'data_info': data_info, 'resource': jsonable_encoder(resource)}
+    data_new = {'data_info': data_info, 'resource': jsonable_encoder(_resource), 'used_data': used_data}
     return respon_2000(data=data_new)
 
 
 @resource_router.post("/rsync/info", summary="资源详情", dependencies=[Depends(check_permission(["vms:resource:info"]))])
 async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     allsync()
+    _host = host_db.get_list(db=db, page=0)
     return respon_200(data='')
+
+
+@resource_router.post("/resource/total", summary="资源详情", dependencies=[Depends(check_permission(["vms:resource:info"]))])
+async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
+    total_ram = 0
+    total_cpu = 0
+    total_disk = 0
+    _host = host_db.get_list(db=db, page=0)
+    for i in _host['dataList']:
+        if i.ram_allocation_ratio:
+            ram_allocation_ratio = i.ram_allocation_ratio
+        else:
+            ram_allocation_ratio = 1
+        if i.cpu_allocation_ratio:
+            cpu_allocation_ratio = i.cpu_allocation_ratio
+        else:
+            cpu_allocation_ratio = 1
+        total_ram = total_ram + i.memory_size * ram_allocation_ratio
+        total_cpu = total_cpu + i.vcpus * cpu_allocation_ratio
+        total_disk = total_disk + i.local_disk_size
+    total_data = {'total_ram': int(total_ram / 1024), 'total_cpu': total_cpu, "total_disk": int(total_disk / 1024)}
+    new_data = {'total_data': total_data}
+    return respon_200(data=total_data)
