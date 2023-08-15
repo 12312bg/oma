@@ -8,7 +8,7 @@ from . import get_dbs
 
 
 @exception_pass
-def network_sync(i, db=get_dbs()):
+def network_sync(i, db=get_dbs(), update=False):
     _fileds = OpenstackFormats.network['fileds']
     new_data = {}
     for k, v in _fileds.items():
@@ -25,11 +25,12 @@ def network_sync(i, db=get_dbs()):
         del new_data['name']
         net_db.update_one(db=db, db_obj=_net, obj_in=new_data)
     else:
-        net_db.create_one(db=db, obj_in=new_data)
+        if not update:
+            net_db.create_one(db=db, obj_in=new_data)
 
 
 @exception_pass
-def subnet_sync(i, db=get_dbs()):
+def subnet_sync(i, db=get_dbs(), update=False):
     _fileds = OpenstackFormats.sub_net['fileds']
     _net = net_db.get_filter(db=db, filters={'net_uuid': i.network_id})
     new_data = {'net_id': _net.id}
@@ -58,11 +59,12 @@ def subnet_sync(i, db=get_dbs()):
         del new_data['name']
         subnet_db.update_one(db=db, db_obj=_net, obj_in=new_data)
     else:
-        subnet_db.create_one(db=db, obj_in=new_data)
+        if not update:
+            subnet_db.create_one(db=db, obj_in=new_data)
 
 
 @exception_pass
-def netport_sync(i, db=get_dbs()):
+def netport_sync(i, db=get_dbs(), update=False):
     _fileds = OpenstackFormats.net_port['fileds']
     if i.fixed_ips:
         subnet_uuid = i.fixed_ips[0]['subnet_id']
@@ -91,11 +93,12 @@ def netport_sync(i, db=get_dbs()):
         del new_data['name']
         network_port_db.update_one(db=db, db_obj=_net, obj_in=new_data)
     else:
-        network_port_db.create_one(db=db, obj_in=new_data)
+        if not update:
+            network_port_db.create_one(db=db, obj_in=new_data)
 
 
 @exception_pass
-def group_sync(i, db=get_dbs()):
+def group_sync(i, db=get_dbs(), update=False):
     _fileds = OpenstackFormats.net_group['fileds']
     new_data = {}
     for k, v in _fileds.items():
@@ -112,11 +115,12 @@ def group_sync(i, db=get_dbs()):
         del new_data['name']
         safe_group_db.update_one(db=db, db_obj=_net, obj_in=new_data)
     else:
-        safe_group_db.create_one(db=db, obj_in=new_data)
+        if not update:
+            safe_group_db.create_one(db=db, obj_in=new_data)
 
 
 @exception_pass
-def group_rule_sync(i, db=get_dbs()):
+def group_rule_sync(i, db=get_dbs(), update=False):
     _fileds = OpenstackFormats.net_group_rule['fileds']
     new_data = {}
     for k, v in _fileds.items():
@@ -133,4 +137,5 @@ def group_rule_sync(i, db=get_dbs()):
     if _rule:
         safe_group_rule_db.update_one(db=db, db_obj=_rule, obj_in=new_data)
     else:
-        safe_group_rule_db.create_one(db=db, obj_in=new_data)
+        if not update:
+            safe_group_rule_db.create_one(db=db, obj_in=new_data)

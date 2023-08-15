@@ -6,7 +6,7 @@ from . import get_dbs
 
 
 @exception_pass
-def image_sync(i, db=get_dbs()):
+def image_sync(i, db=get_dbs(),update=False):
     _add = OpenstackFormats.images['fileds']
     if i.properties is None:
         i.properties = {}
@@ -38,12 +38,12 @@ def image_sync(i, db=get_dbs()):
     if _image:
         image = image_db.update_one(db=db, db_obj=_image, obj_in=new_data)
     else:
-        image = image_db.create_one(db=db, obj_in=new_data)
-    return image
+        if not update:
+            image = image_db.create_one(db=db, obj_in=new_data)
 
 
 @exception_pass
-def flavor_sync(i, db=get_dbs()):
+def flavor_sync(i, db=get_dbs(),update=False):
     _fileds = OpenstackFormats.flavor['fileds']
     new_data = {}
     for k, v in _fileds.items():
@@ -59,4 +59,5 @@ def flavor_sync(i, db=get_dbs()):
         del new_data['name']
         flavor_db.update_one(db=db, db_obj=_flavor, obj_in=new_data)
     else:
-        flavor_db.create_one(db=db, obj_in=new_data)
+        if not update:
+            flavor_db.create_one(db=db, obj_in=new_data)

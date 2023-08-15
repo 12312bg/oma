@@ -6,7 +6,7 @@ from . import get_dbs
 
 
 @exception_pass
-def volume_sync(i, db=get_dbs()):
+def volume_sync(i, db=get_dbs(),update=False):
     new_data = {}
     _fileds = OpenstackFormats.volume['fileds']
     for k, v in _fileds.items():
@@ -33,4 +33,5 @@ def volume_sync(i, db=get_dbs()):
     if _volume:
         volume_db.update_one(db=db, db_obj=_volume, obj_in=new_data)
     else:
-        volume_db.create_one(db=db, obj_in=new_data)
+        if not update:
+            volume_db.create_one(db=db, obj_in=new_data)

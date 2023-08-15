@@ -10,7 +10,7 @@ from . import get_dbs
 
 
 @exception_pass
-def instance_sync(i, db=get_dbs()):
+def instance_sync(i, db=get_dbs(),update=False):
     if isinstance(i, str):
         i = instance_active.get_one(i)
     comm = {'networks_names': [], 'networks_ids': [], 'ipv4': [], 'ipv6': [], "ips": []}
@@ -61,5 +61,6 @@ def instance_sync(i, db=get_dbs()):
     if _instance:
         instance_db.update_one(db=db, db_obj=_instance, obj_in=new_data)
     else:
-        instance_db.create_one(db=db, obj_in=new_data)
+        if not update:
+            instance_db.create_one(db=db, obj_in=new_data)
     logger.info('实例同步完成!!!')

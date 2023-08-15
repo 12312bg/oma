@@ -14,7 +14,7 @@ from . import get_dbs
 
 
 @exception_pass
-def host_sync(i, db=get_dbs()):
+def host_sync(i, db=get_dbs(),update=False):
     _add = OpenstackFormats.host['fileds']
     ii = i.to_dict()
     new_data = {}
@@ -31,5 +31,5 @@ def host_sync(i, db=get_dbs()):
     if _host:
         host = host_db.update_one(db=db, db_obj=_host, obj_in=new_data)
     else:
-        host = host_db.create_one(db=db, obj_in=new_data)
-    return host
+        if not update:
+            host = host_db.create_one(db=db, obj_in=new_data)
