@@ -164,6 +164,7 @@ class OpenstackFormats:
             "volume_uuid": "id",
             "instance_uuid": "attachments",
             "host": "host",
+            "is_bootable": "is_bootable",
             "image_id": "image_id",
             "device_name": "attachments",
             "size": "size",

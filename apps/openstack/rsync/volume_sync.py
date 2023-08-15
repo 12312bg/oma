@@ -3,10 +3,14 @@ from apps.openstack.crud import volume_db
 from apps.openstack.rsync.data_format import OpenstackFormats
 from apps.openstack.active import exception_pass
 from . import get_dbs
+from apps.openstack.openstakapis import get_openstacksdk
 
 
 @exception_pass
-def volume_sync(i, db=get_dbs(),update=False):
+def volume_sync(i, db=get_dbs(), update=False):
+    opensdk = get_openstacksdk()
+    if isinstance(i, str):
+        i = opensdk.conn.volume.find_volume(i, all_projects=True)
     new_data = {}
     _fileds = OpenstackFormats.volume['fileds']
     for k, v in _fileds.items():

@@ -15,14 +15,19 @@ from apps.openstack.rsync.instance_sync import instance_sync
 from apps.openstack.rsync.image_sync import image_sync
 from apps.openstack.rsync.volume_sync import volume_sync
 from apps.openstack.active.volume import volume_actives
+from db.database import get_dbs
 
 
 def delete_instance_clear(db, instance):
+    db = get_dbs()
     volume_ = volume_db.get_list(db=db, page=0, filters={'instance_uuid': instance.id})
     volume_data = volume_['dataList']
     for i in volume_data:
-        _volume = volume_actives.get_one(i.volume_uuid)
-        volume_sync(_volume)
+        if i.is_bootable:
+            volume_db.remove(db=db, id=i.id)
+        else:
+            _volume = volume_actives.get_one(i.volume_uuid)
+            volume_sync(_volume)
     netprot_ = network_port_db.get_list(db=db, page=0, filters={'instance_uuid': instance.id})
     netprot_data = netprot_['dataList']
     for net in netprot_data:
@@ -58,28 +63,9 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None):
     # 异步任务的代码
     try:
         vms = opensdk.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=10, wait=300)
-        ipv4 = ''
-        ipv4_mac = ''
-        ipv6 = ''
-        ipv6_mac = ''
-        for i in vms.addresses:
-            if vms.addresses[i][0]['version'] == 4:
-                ipv4 = vms.addresses[i][0]['addr']
-                ipv4_mac = vms.addresses[i][0]['OS-EXT-IPS-MAC:mac_addr']
-            if vms.addresses[i][0]['version'] == 6:
-                ipv6 = vms.addresses[i][0]['addr']
-                ipv6_mac = vms.addresses[i][0]['OS-EXT-IPS-MAC:mac_addr']
-        request_data = {
-            "status": vms.status,
-            "host_id": vms.host_id,
-            "instance_name": vms.instance_name,
-            "power_state": vms.power_state,
-            "ipv4": ipv4,
-            "ipv4_mac": ipv4_mac,
-            "ipv6": ipv6,
-            "ipv6_mac": ipv6_mac
-        }
-        # data = instance_db.update_one(db=db, db_obj=db_obj, obj_in=request_data)
+        print(vms.to_dict())
+        if vms.attached_volumes:
+            volume_sync(vms.attached_volumes[0]['id'])
         if disk_data:
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': 'attaching'})
             for disk in disk_data:

@@ -172,6 +172,7 @@ class OpenstackVolume(Base):
     image_id = Column(String(300), comment="镜像id")
     device_name = Column(String(300), comment="状态")
     size = Column(Integer, comment="大小/G")
+    is_bootable = Column(Boolean, comment="是否是启动项")
     status = Column(String(300), comment="状态")
     create_time = Column(Integer, comment="创建时间")
     update_time = Column(Integer, comment="更新时间")

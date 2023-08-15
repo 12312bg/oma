@@ -97,14 +97,30 @@ async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)
         str_pwd = random_str(12)
     user_data = "#cloud-config\npassword: {0}\nchpasswd: {{ expire: False }}\n".format(str_pwd)
     b64_user_data = base64.b64encode(user_data.encode('utf-8')).decode('utf-8')
+
     for index, i in enumerate(systemSetting['hostList']):
+        # volume = opensdk.conn.block_store.create_volume(
+        #     name=i.get('name', f"cloud{index}"),
+        #     size=flavor_data['disk'],  # 卷的大小，单位为 GB
+        #     is_bootable='True'
+        # )
+        # volume_db.create_one(db=db, obj_in={'name': volume.name, 'size': flavor_data['disk'], 'volume_uuid': volume.id})
         vm_query = {
             "name": i.get('name', f"cloud{index}"),
             "image_id": image_uuid,
             "networks": networks_ids,
             "flavor_id": flavor_uuid,
             "user_data": b64_user_data,
-            "metadata": {'hostname': i.get('hostname', f"cloud{index}")}
+            "metadata": {'hostname': i.get('hostname', f"cloud{index}")},
+            "block_device_mapping_v2": [{
+                "boot_index": "0",
+                "uuid": image_uuid,
+                "source_type": "image",
+                "volume_size": flavor_data['disk'],
+                "destination_type": "volume",
+                "delete_on_termination": "true",
+                "tag": "disk1",
+                "disk_bus": "scsi"}]
         }
         if systemSetting['isCustomIp']:
             if i.get('ip'):
