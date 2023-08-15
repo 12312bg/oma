@@ -59,8 +59,8 @@ class Settings(BaseSettings):
 
     # 数据库Mysql
     DATABASE_ECHO: bool = False
-    DATABASE_URI: str = "mysql+pymysql://bfdadmin:bfd123@172.24.20.6:3306/oma?charset=utf8mb4"
-    # DATABASE_URI: str = "mysql+pymysql://bfdadmin:Root123!@127.0.0.1:3307/oma?charset=utf8mb4"
+    # DATABASE_URI: str = "mysql+pymysql://bfdadmin:bfd123@172.24.20.6:3306/oma?charset=utf8mb4"
+    DATABASE_URI: str = "mysql+pymysql://root:Root123!@127.0.0.1:3307/oma?charset=utf8mb4"
     # zabbix 配置
     ZABBI_HOST: str = 'http://ops-zabbix.percent.cn/api_jsonrpc.php'
     ZABBI_USER: str = 'Admin'
