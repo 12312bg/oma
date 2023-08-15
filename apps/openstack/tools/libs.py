@@ -23,6 +23,7 @@ def check_flavor(opensdk, flavor_data, db, user=1):
         _flavor['status'] = "ACTIVE"
         _flavor['name'] = name
         _flavor['user_id'] = user
+        _flavor['ram'] = _flavor['ram'] / 1024
         flavor_db.create_one(db=db, obj_in=_flavor)
         flavor_uuid = flavor.id
     return flavor_uuid
