@@ -58,7 +58,9 @@ def instance_sync(i, db=get_dbs(),update=False):
         else:
             new_data[k] = eval(f'i.{v}')
     _instance = instance_db.get_filter(db=db, filters={'instance_uuid': i.id})
+    print(_instance.instance_uuid)
     if _instance:
+        db = get_dbs()
         instance_db.update_one(db=db, db_obj=_instance, obj_in=new_data)
     else:
         if not update:
