@@ -177,7 +177,7 @@ async def resource_info(db=Depends(get_db)):
 
 @resource_router.post("/rsync/info", summary="资源详情", dependencies=[Depends(check_permission(["vms:resource:info"]))])
 async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
-    allsync()
+    allsync(db=db)
     _host = host_db.get_list(db=db, page=0)
     return respon_200(data='')
 

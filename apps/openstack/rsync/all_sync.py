@@ -71,18 +71,18 @@ def sync_host(db, update=False):
         host_sync(i, db=db, update=update)
 
 
-def allsync():
+def allsync(db):
     print(int(time.time()))
-    sync_instances(db=get_dbs())
-    sync_volumes(db=get_dbs())
-    sync_net_group(db=get_dbs())
-    sync_net_group_rules(db=get_dbs())
-    sync_host(db=get_dbs())
-    sync_images(db=get_dbs())
-    sync_flavors(db=get_dbs())
-    sync_networks(db=get_dbs())
-    sync_subnets(db=get_dbs())
-    sync_netport(db=get_dbs())
+    sync_instances(db=db)
+    sync_volumes(db=db)
+    sync_net_group(db=db)
+    sync_net_group_rules(db=db)
+    sync_host(db=db)
+    sync_images(db=db)
+    sync_flavors(db=db)
+    sync_networks(db=db)
+    sync_subnets(db=db)
+    sync_netport(db=db)
     print(int(time.time()))
 
 
