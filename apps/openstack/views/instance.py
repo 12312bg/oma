@@ -105,7 +105,7 @@ async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)
             "networks": networks_ids,
             "flavor_id": flavor_uuid,
             "user_data": b64_user_data,
-            "metadata": {'hostname': i.get('hostname', f"cloud{index}")}
+            "metadata": {'hostname': i.get('hostname', f"cloud{index}")},
             "block_device_mapping_v2": [{
                 "boot_index": "0",
                 "uuid": image_uuid,
