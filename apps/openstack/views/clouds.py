@@ -199,7 +199,6 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
             cpu_allocation_ratio = 1
         total_ram = total_ram + i.memory_size * ram_allocation_ratio
         total_cpu = total_cpu + i.vcpus * cpu_allocation_ratio
-        print(i.local_disk_size)
         total_disk = total_disk + i.local_disk_size
-    total_data = {'total_ram': int(total_ram / 1024), 'total_cpu': total_cpu, "total_disk": int(total_disk / 1024)}
+    total_data = {'total_ram': int(total_ram / 1024), 'total_cpu': total_cpu, "total_disk": total_disk}
     return respon_200(data=total_data)
