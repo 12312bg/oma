@@ -14,7 +14,7 @@ from . import get_dbs
 
 
 @exception_pass
-def host_sync(i, db=get_dbs(),update=False):
+def host_sync(i, db=get_dbs(), update=False):
     _add = OpenstackFormats.host['fileds']
     ii = i.to_dict()
     new_data = {}
@@ -24,7 +24,7 @@ def host_sync(i, db=get_dbs(),update=False):
             new_data[k] = int(dt_obj.timestamp())
         else:
             if not hasattr(i, v) or ii.get(v) is None:
-                new_data[k] = OpenstackFormats.images['default'].get(k)
+                new_data[k] = OpenstackFormats.host['default'].get(k)
             else:
                 new_data[k] = ii.get(v)
     _host = host_db.get_filter(db=db, filters={'host_ip': i.host_ip})
