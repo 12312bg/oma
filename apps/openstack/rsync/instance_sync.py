@@ -6,7 +6,7 @@ from apps.openstack.active import exception_pass, instance_active
 from apps.openstack.active.flavor import flavor_actives
 from apps.openstack.active.network import network_active
 from utils.loggers import logger
-from . import get_dbs
+from db.database import get_dbs
 
 
 @exception_pass
