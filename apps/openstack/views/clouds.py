@@ -170,8 +170,8 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
 
 
 @resource_router.post("/rsync/update", summary="资源详情")
-async def resource_info():
-    allupdate()
+async def resource_info(db=Depends(get_db)):
+    allupdate(db=db)
     return respon_200(data='')
 
 
