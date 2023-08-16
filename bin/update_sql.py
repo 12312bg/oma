@@ -14,9 +14,10 @@ conn = pymysql.connect(host='127.0.0.1',
                        database='oma', port=3307)
 
 cursor = conn.cursor()
-
+sql0 = "ALTER TABLE openstack_host ADD COLUMN ram_allocation_ratio INT"
 sql1 = "ALTER TABLE openstack_host ADD COLUMN cpu_allocation_ratio INT"
 sql2 = "ALTER TABLE openstack_volume ADD COLUMN is_bootable tinyint(1)"
+cursor.execute(sql0)
 cursor.execute(sql1)
 cursor.execute(sql2)
 conn.commit()

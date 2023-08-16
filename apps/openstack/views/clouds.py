@@ -104,6 +104,12 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
     used_cpu = 0
     used_disk = 0
     for i in _instance['dataList']:
+        if i.ram is None:
+            i.ram = 0
+        if i.vcpus is None:
+            i.vcpus = 0
+        if i.disk is None:
+            i.disk = 0
         used_ram = used_ram + i.ram
         used_cpu = used_cpu + i.vcpus
         used_disk = used_disk + i.disk
