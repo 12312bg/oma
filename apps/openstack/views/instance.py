@@ -111,16 +111,16 @@ async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)
             "networks": networks_ids,
             "flavor_id": flavor_uuid,
             "user_data": b64_user_data,
-            "metadata": {'hostname': i.get('hostname', f"cloud{index}")},
-            "block_device_mapping_v2": [{
-                "boot_index": "0",
-                "uuid": image_uuid,
-                "source_type": "image",
-                "volume_size": flavor_data['disk'],
-                "destination_type": "volume",
-                "delete_on_termination": "true",
-                "tag": "disk1",
-                "disk_bus": "scsi"}]
+            "metadata": {'hostname': i.get('hostname', f"cloud{index}")}
+            # "block_device_mapping_v2": [{
+            #     "boot_index": "0",
+            #     "uuid": image_uuid,
+            #     "source_type": "image",
+            #     "volume_size": flavor_data['disk'],
+            #     "destination_type": "volume",
+            #     "delete_on_termination": "true",
+            #     "tag": "disk1",
+            #     "disk_bus": "scsi"}]
         }
         if systemSetting['isCustomIp']:
             if i.get('ip'):
