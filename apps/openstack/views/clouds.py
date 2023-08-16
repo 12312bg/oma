@@ -122,7 +122,10 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
     else:
         cpuusedrate = total_cpu
     if total_disk != 0:
-        diskusedrate = used_disk / total_disk * 100
+        if total_disk is None:
+            diskusedrate = 0
+        else:
+            diskusedrate = used_disk / total_disk * 100
     else:
         diskusedrate = total_disk
 
