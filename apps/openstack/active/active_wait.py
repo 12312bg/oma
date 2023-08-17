@@ -65,7 +65,7 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None):
         vms = opensdk.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=10, wait=300)
         print(vms.to_dict())
         if vms.attached_volumes:
-            volume_sync(vms.attached_volumes[0]['id'])
+            volume_sync(vms.attached_volumes[0]['id'], db=db)
         if disk_data:
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': 'attaching'})
             for disk in disk_data:

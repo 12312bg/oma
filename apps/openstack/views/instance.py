@@ -114,7 +114,7 @@ async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)
                 "destination_type": "volume",
                 "delete_on_termination": "true",
                 "tag": "disk1",
-                "disk_bus": "scsi"}]
+            }]
         }
         if systemSetting['isCustomIp']:
             if i.get('ip'):
