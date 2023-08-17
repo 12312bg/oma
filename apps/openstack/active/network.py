@@ -1,5 +1,8 @@
 from . import exception_pass, exception_handler
 from . import get_openstacksdk
+from apps.openstack.rsync.network_sync import netport_sync
+from utils.loggers import logger
+
 opensdk = get_openstacksdk()
 
 
@@ -99,6 +102,11 @@ class SubNetworkAction:
     @exception_handler
     def openstack_update_subnet(self, uuid):
         sub_net = opensdk.conn.network.update_subnet(uuid)
+        return sub_net
+
+    @exception_handler
+    def add_subnet(self, **keyword):
+        sub_net = opensdk.conn.network.create_subnet(**keyword)
         return sub_net
 
 

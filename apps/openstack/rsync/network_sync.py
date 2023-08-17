@@ -88,13 +88,13 @@ def netport_sync(i, db=get_dbs(), update=False):
             else:
                 new_data[k] = eval(f'i.{v}')
     _net = network_port_db.get_filter(db=db, filters={'port_uuid': i.id})
-
     if _net:
         del new_data['name']
         network_port_db.update_one(db=db, db_obj=_net, obj_in=new_data)
     else:
         if not update:
-            network_port_db.create_one(db=db, obj_in=new_data)
+            port = network_port_db.create_one(db=db, obj_in=new_data)
+            print(port)
 
 
 @exception_pass
