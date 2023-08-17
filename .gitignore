@@ -3,4 +3,4 @@ __pycache__
 *.log*
 logs
 static
- alembic/versions
+alembic/versions
