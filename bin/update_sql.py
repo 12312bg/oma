@@ -12,15 +12,17 @@ conn = pymysql.connect(host='127.0.0.1',
                        user='root',
                        password='Root123!',
                        database='oma', port=3307)
-
-cursor = conn.cursor()
-sql0 = "ALTER TABLE openstack_host ADD COLUMN ram_allocation_ratio INT"
-sql1 = "ALTER TABLE openstack_host ADD COLUMN cpu_allocation_ratio INT"
-sql2 = "ALTER TABLE openstack_volume ADD COLUMN is_bootable tinyint(1)"
-cursor.execute(sql0)
-cursor.execute(sql1)
-cursor.execute(sql2)
-conn.commit()
-
-cursor.close()
-conn.close()
+update_sql = [
+    "ALTER TABLE openstack_host ADD COLUMN ram_allocation_ratio INT",
+    "ALTER TABLE openstack_host ADD COLUMN cpu_allocation_ratio INT",
+    "ALTER TABLE openstack_volume ADD COLUMN is_bootable tinyint(1)"
+]
+for sql in [update_sql]:
+    try:
+        cursor = conn.cursor()
+        cursor.execute(sql)
+        conn.commit()
+        cursor.close()
+        conn.close()
+    except Exception as e:
+        pass

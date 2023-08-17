@@ -6,7 +6,7 @@ from apps.openstack.active import exception_pass, instance_active
 from apps.openstack.active.flavor import flavor_actives
 from apps.openstack.active.network import network_active
 from utils.loggers import logger
-from . import get_dbs
+from db.database import get_dbs
 
 
 @exception_pass
@@ -58,6 +58,7 @@ def instance_sync(i, db=get_dbs(),update=False):
         else:
             new_data[k] = eval(f'i.{v}')
     _instance = instance_db.get_filter(db=db, filters={'instance_uuid': i.id})
+    print(_instance)
     if _instance:
         instance_db.update_one(db=db, db_obj=_instance, obj_in=new_data)
     else:

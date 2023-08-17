@@ -99,12 +99,6 @@ async def instance_add(request_data: OpenstackInstanceCreate, db=Depends(get_db)
     b64_user_data = base64.b64encode(user_data.encode('utf-8')).decode('utf-8')
 
     for index, i in enumerate(systemSetting['hostList']):
-        # volume = opensdk.conn.block_store.create_volume(
-        #     name=i.get('name', f"cloud{index}"),
-        #     size=flavor_data['disk'],  # 卷的大小，单位为 GB
-        #     is_bootable='True'
-        # )
-        # volume_db.create_one(db=db, obj_in={'name': volume.name, 'size': flavor_data['disk'], 'volume_uuid': volume.id})
         vm_query = {
             "name": i.get('name', f"cloud{index}"),
             "image_id": image_uuid,

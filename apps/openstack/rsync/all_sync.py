@@ -8,93 +8,94 @@ from apps.openstack.active.network import network_active
 from apps.openstack.active.instance import host_active
 from apps.openstack.active import instance_active, volume_actives, image_actives, flavor_actives, netport_active, sub_network_active
 from utils.custom_log import my_logger
+from db.database import get_dbs
 
 
-def sync_instances(update=False):
+def sync_instances(db, update=False):
     instance = instance_active.openstack_list_instance()
     for i in instance:
-        instance_sync(i, update=update)
+        instance_sync(i, db=db, update=update)
 
 
-def sync_volumes(update=False):
+def sync_volumes(db, update=False):
     volumes = volume_actives.openstack_list_volume()
     for i in volumes:
-        volume_sync(i, update=update)
+        volume_sync(i, db=db, update=update)
 
 
-def sync_images(update=False):
+def sync_images(db, update=False):
     images = image_actives.openstack_list_image()
     for i in images:
-        image_sync(i, update=update)
+        image_sync(i, db=db, update=update)
 
 
-def sync_flavors(update=False):
+def sync_flavors(db, update=False):
     flavor = flavor_actives.openstack_list_flavor()
     for i in flavor:
-        flavor_sync(i, update=update)
+        flavor_sync(i, db=db, update=update)
 
 
-def sync_networks(update=False):
+def sync_networks(db, update=False):
     networks = network_active.openstack_list_net()
     for i in networks:
-        network_sync(i, update=update)
+        network_sync(i, db=db, update=update)
 
 
-def sync_subnets(update=False):
+def sync_subnets(db, update=False):
     subnetworks = sub_network_active.openstack_list_subnet()
     for i in subnetworks:
-        subnet_sync(i, update=update)
+        subnet_sync(i, db=db, update=update)
 
 
-def sync_netport(update=False):
+def sync_netport(db, update=False):
     netports = netport_active.openstack_list_netports()
     for i in netports:
-        netport_sync(i, update=update)
+        netport_sync(i, db=db, update=update)
 
 
-def sync_net_group(update=False):
+def sync_net_group(db, update=False):
     groups = network_active.group_list()
     for i in groups:
-        group_sync(i, update=update)
+        group_sync(i, db=db, update=update)
 
 
-def sync_net_group_rules(update=False):
+def sync_net_group_rules(db, update=False):
     rules = network_active.group_rule_list()
     for i in rules:
-        group_rule_sync(i, update=update)
+        group_rule_sync(i, db=db, update=update)
 
 
-def sync_host(update=False):
+def sync_host(db, update=False):
     hosts = host_active.host_list()
     for i in hosts:
-        host_sync(i, update=update)
+        host_sync(i, db=db, update=update)
 
 
-def allsync():
+def allsync(db):
     print(int(time.time()))
-    sync_instances()
-    sync_volumes()
-    sync_net_group()
-    sync_net_group_rules()
-    sync_host()
-    sync_images()
-    sync_flavors()
-    sync_networks()
-    sync_subnets()
-    sync_netport()
+    sync_instances(db=db)
+    sync_volumes(db=db)
+    sync_net_group(db=db)
+    sync_net_group_rules(db=db)
+    sync_host(db=db)
+    sync_images(db=db)
+    sync_flavors(db=db)
+    sync_networks(db=db)
+    sync_subnets(db=db)
+    sync_netport(db=db)
     print(int(time.time()))
 
 
-def allupdate():
+def allupdate(db):
     print(int(time.time()))
-    sync_instances(update=True)
-    sync_volumes(update=True)
-    sync_net_group(update=True)
-    sync_net_group_rules(update=True)
-    sync_host(update=True)
-    sync_images(update=True)
-    sync_flavors(update=True)
-    sync_networks(update=True)
-    sync_subnets(update=True)
-    sync_netport(update=True)
+    sync_instances(db=db, update=True)
+    sync_volumes(db=db, update=True)
+    sync_net_group(db=db, update=True)
+    sync_net_group_rules(db=db, update=True)
+    sync_host(db=db, update=True)
+    sync_images(db=db, update=True)
+    sync_flavors(db=db, update=True)
+    sync_networks(db=db, update=True)
+    sync_subnets(db=db, update=True)
+    sync_netport(db=db, update=True)
     print(int(time.time()))
