@@ -45,18 +45,14 @@ async def instance_list(request_data: PageList, db=Depends(get_db)):
         user_obj = users_db.get(db=db, id=i.user_id)
         _image = image_db.get_filter(db=db, filters={'image_uuid': i.image_id})
         _host = host_db.get_filter(db=db, filters={'host_uuid': i.host_id})
+        _prot = network_port_db.get_filter_all(db=db, filters={'device_id': i.instance_uuid})
         i.user_name = user_obj.user_name
         i.ip = []
         try:
-            i.ipv4 = json.loads(i.ipv4)
-            i.ipv4_mac = json.loads(i.ipv4_mac)
-            i.ipv6_mac = json.loads(i.ipv6_mac)
-            i.ipv6 = json.loads(i.ipv6)
-            i.networks_names = json.loads(i.networks_names)
-            for ipp in i.ipv4:
-                i.ip.append(ipp)
-            for ipp in i.ipv6:
-                i.ip.append(ipp)
+            for pp in _prot:
+                for port in json.loads(pp.fixed_ips):
+                    i.ip.append(port['ip_address'])
+            i.ip = list(set(i.ip))
         except:
             pass
         if _image:
@@ -144,7 +140,7 @@ async def instance_delete(request_data: DataDelete, db=Depends(get_db)):
         _instance = instance_db.get(db=db, id=int(i))
         opensdk.conn.compute.delete_server(server=_instance.instance_uuid)
         instance_db.update_one(db=db, db_obj=_instance, obj_in={"status": 'DELETING'})
-        run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "DELETED"))
+        run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "DELETED", 'DELETED'))
     return respon_200(data='')
 
 
@@ -202,7 +198,6 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
     opensdk = get_openstacksdk()
     for i in request_data.ids:
         _instance = instance_db.get(db=db, id=i)
-        print(_instance.instance_uuid)
         if _instance.status == "SHUTOFF":
             return respon_2000(data='', msg='云主机已关机')
         instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "STOPING"})
@@ -249,7 +244,6 @@ async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db), _user
 async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk()
     _instance = instance_db.get(db=db, id=request_data.id)
-    print(jsonable_encoder(request_data))
     instance = instance_active.instance_resize(flavor_uuid=request_data.flavor_uuid, instance_uuid=_instance.instance_uuid)
     instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': 'RESIZE'})
     run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "VERIFY_RESIZE"))
@@ -260,7 +254,6 @@ async def instance_inf(request_data: InstanceOsActive, db=Depends(get_db), _user
 async def instance_rebuild(request_data: InstanceOsActive, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk()
     _instance = instance_db.get(db=db, id=request_data.id)
-    print(jsonable_encoder(request_data))
     instance = instance_active.instance_rebuild(instance_uuid=_instance.instance_uuid, image_uuid=request_data.image_uuid)
     instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': 'REBUILD'})
     run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "ACTIVE"))

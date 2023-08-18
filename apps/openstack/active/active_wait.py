@@ -8,6 +8,7 @@
 @Desc    :   None
 """
 import time
+import json
 from apps.openstack.crud import instance_db, image_db, network_port_db, volume_db, host_db, resource_db, flavor_db
 from utils.loggers import logger
 from openstack import exceptions
@@ -34,18 +35,18 @@ def delete_instance_clear(db, instance):
         network_port_db.remove(db=db, id=net.id)
 
 
-def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE"):
+def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE", active=''):
     try:
         if isinstance(instance, str):
             instance = opensdk.conn.compute.get_server(instance)
         if instance is None:
             instance = opensdk.conn.compute.find_server(db_obj['instance_uuid'])
-        if status == "DELETED":
+        if active == "DELETED":
             opensdk.conn.compute.wait_for_delete(instance, interval=2, wait=300)
             instance_db.remove(db=db, id=db_obj['id'])
             delete_instance_clear(db, instance)
         elif status == "VERIFY_RESIZE":
-            instance = opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
+            # instance = opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
             opensdk.conn.compute.confirm_server_resize(instance)
             instance = opensdk.conn.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=2)
             instance_sync(instance)
@@ -59,11 +60,16 @@ def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE"):
         data = None
 
 
-def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None):
+def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None, user_id=1):
     # 异步任务的代码
     try:
         vms = opensdk.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=10, wait=300)
-        print(vms.to_dict())
+        ports = opensdk.network.ports(details=True, all_projects=all, device_id=vms.id)
+        for i in ports:
+            data_add = {'network_id': i.network_id, 'subnet_uuid': i.subnet_id, 'port_uuid': i.id, 'device_owner': i.device_owner,
+                        'status': 'ACTIVE', 'mac_address': i.mac_address, 'create_time': int(time.time()), 'device_id': i.device_id,
+                        "fixed_ips": json.dumps(i.fixed_ips), "user_id": user_id}
+            network_port_db.create_one(db=db, obj_in=data_add)
         if vms.attached_volumes:
             volume_sync(vms.attached_volumes[0]['id'], db=db)
         if disk_data:
@@ -74,6 +80,7 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None):
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': vms.status})
         instance_sync(vms, db=db)
     except Exception as e:
+        # instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': "ERROR"})
         logger.error(e)
         return e
 
@@ -145,18 +152,28 @@ def wait_volume_status(opensdk, volume, db, db_obj, status, active=''):
     return ''
 
 
-def wait_network_port_status(opensdk, networkport, status, active=''):
+def wait_network_port_status(opensdk, networkport=None, db=None, subnet=None, _user=None, status="ACTIVE", active=''):
     try:
         if isinstance(networkport, str):
             networkport = opensdk.conn.network.get_port(networkport)
         for i in range(10):
             time.sleep(5)
-            port = opensdk.conn.network.get_port(networkport.id)
-            if port.status == status:
-                instance_sync()
-                return ''
-            else:
-                pass
+            if active == "add_subnet":
+                ports = opensdk.conn.network.ports(details=True, all_projects=all, network_id=subnet.network_id)
+                if ports:
+                    for i in ports:
+                        if i.device_owner == 'network:dhcp':
+                            port_obj = network_port_db.get_filter(db=db, filters={'port_uuid': i.id})
+                            data_add = {'network_id': i.network_id, "subnet_uuid": subnet.id, 'port_uuid': i.id, 'device_owner': 'network:dhcp',
+                                        'status': 'ACTIVE', 'mac_address': i.mac_address,
+                                        "fixed_ips": json.dumps(i.fixed_ips), "user_id": _user}
+                            if port_obj:
+                                network_port_db.update_one(db=db, db_obj=port_obj, obj_in=data_add)
+                            else:
+                                data_add['create_time'] = int(time.time())
+                                network_port_db.create_one(db=db, obj_in=data_add)
+                else:
+                    wait_network_port_status(opensdk, networkport, db, subnet=subnet, _user=_user, status="ACTIVE", active='')
         return networkport
     except exceptions.ResourceNotFound as e:
         logger.error(e)

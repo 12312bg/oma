@@ -29,7 +29,10 @@ volume_router = APIRouter(tags=['volume'])
 @volume_router.post("/volume/list", dependencies=[Depends(check_permission(["vms:volume:list"]))], summary="卷列表")
 async def volume_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     # opensdk.cinder_activate()
-    data = volume_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
+    filters = {}
+    if request_data.volume_name:
+        filters['volume_name'] = request_data.volume_name
+    data = volume_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters, sort='-id')
     for i in data['dataList']:
         i.username = ''
         i.instance_ip = []
@@ -116,15 +119,15 @@ async def volume_delete(request_data: DataDelete, db=Depends(get_db), _user=Depe
         _vol = volume_db.get(db=db, id=int(i))
         if volume_actives.get_one(_vol.volume_uuid) is None:
             volume_db.remove(db=db, id=int(i))
-            return respon_200(data='')
-        if _vol.status == 'in-use':
-            return respon_2000(data='', code=4044, msg='卷正在使用中无法删除')
-        volume_db.update_one(db=db, db_obj=_vol, obj_in={'status': 'deleting'})
-        if _vol.volume_uuid:
-            volume_actives.delete(_vol.volume_uuid)
-            run_in_background(wait_volume_status, args=(opensdk, _vol.volume_uuid, db, jsonable_encoder(_vol), 'deleted', 'delete'))
         else:
-            data = volume_db.remove(db=db, id=int(i))
+            if _vol.status == 'in-use':
+                return respon_2000(data='', code=4044, msg='卷正在使用中无法删除')
+            volume_db.update_one(db=db, db_obj=_vol, obj_in={'status': 'deleting'})
+            if _vol.volume_uuid:
+                volume_actives.delete(_vol.volume_uuid)
+                run_in_background(wait_volume_status, args=(opensdk, _vol.volume_uuid, db, jsonable_encoder(_vol), 'deleted', 'delete'))
+            else:
+                data = volume_db.remove(db=db, id=int(i))
     return respon_200(data='')
 
 

@@ -7,6 +7,7 @@
 @Desc   :  None
 """
 import json
+import time
 from rich import print
 from fastapi.encoders import jsonable_encoder
 from fastapi import APIRouter, Depends, HTTPException
@@ -16,7 +17,8 @@ from utils.response import respon_200, respon_2000
 from utils.exception import ExceptionStatus
 from ..crud import net_db, subnet_db, network_port_db
 from ..schemas import PageList, DataInfo, DataDelete, \
-    OpenstackNetUpdate, OpenstackNetCreate, OpenstackSubNetCreate, OpenstackSubNetUpdate, OpenstackNetPortUpdate, OpenstackNetPortCreate, OpnestackNetportAttach
+    OpenstackNetUpdate, OpenstackNetCreate, OpenstackSubNetCreate, OpenstackSubNetUpdate, OpenstackNetPortUpdate, OpenstackNetPortCreate, \
+    OpnestackNetportAttach
 from ..openstakapis import get_openstacksdk
 from apps.common.depends import check_permission, get_active_user, insert_log
 from apps.user.crud import users_db
@@ -92,26 +94,16 @@ async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db), _user=De
                 'gateway_ip': request_data.subnet_gateway,
                 'enable_dhcp': request_data.subnet_is_pools
             }
-            subnet = sub_network_active.add_subnet(**subbet_data)
-            ports = netport_active.openstack_list_netports(network_id=subnet.network_id)
-            for i in ports:
-                if i.device_owner == 'network:dhcp':
-                    port_obj = network_port_db.get_filter(db=db, filters={'port_uuid': i.id})
-                    data_add = {'network_id': i.network_id, "subnet_uuid": subnet.id, 'port_uuid': i.id, 'device_owner': 'network:dhcp', 'status': 'ACTIVE',
-                                "fixed_ips": json.dumps(i.fixed_ips), "user_id": _user.id}
-                    if port_obj:
-                        network_port_db.update_one(db=db, db_obj=port_obj, obj_in=data_add)
-                    else:
-                        network_port_db.create_one(db=db, obj_in=data_add)
-        if request_data.is_subnet:
-            subnet_data = {
-                'name': request_data.subnet_name, 'dns_nameservers': dns_sql, 'network_id': network.id,
-                'gateway_ip': request_data.subnet_gateway, 'ip_version': request_data.subnet_ipversion,
-                'allocation_pools': dhcp_sql, 'cidr': request_data.subnet_mask,
-                'is_dhcp_enabled': request_data.subnet_is_pools, 'is_gateway_enabled': request_data.subnet_is_gateway,
-                'net_id': _net.id, 'user_id': request_data.user_id, 'subnet_uuid': subnet.id, 'create_time': request_data.create_time,
-                'status': request_data.status}
-            _subnet = subnet_db.create_one(db=db, obj_in=subnet_data)
+        subnet = sub_network_active.add_subnet(**subbet_data)
+        run_in_background(wait_network_port_status, args=(opensdk, subnet, db, subnet, _user.id, "ACTIVE", 'add_subnet'))
+        subnet_data = {
+            'name': request_data.subnet_name, 'dns_nameservers': dns_sql, 'network_id': network.id,
+            'gateway_ip': request_data.subnet_gateway, 'ip_version': request_data.subnet_ipversion,
+            'allocation_pools': dhcp_sql, 'cidr': request_data.subnet_mask,
+            'is_dhcp_enabled': request_data.subnet_is_pools, 'is_gateway_enabled': request_data.subnet_is_gateway,
+            'net_id': _net.id, 'user_id': request_data.user_id, 'subnet_uuid': subnet.id, 'create_time': request_data.create_time,
+            'status': request_data.status}
+        _subnet = subnet_db.create_one(db=db, obj_in=subnet_data)
     return respon_200(data=_net)
 
 
@@ -135,7 +127,7 @@ async def net_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_
 async def net_update(request_data: OpenstackNetUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk()
     _net = net_db.get(db=db, id=request_data.id)
-    print(jsonable_encoder(request_data))
+    # print(jsonable_encoder(request_data))
     network = opensdk.conn.network.get_network(_net.net_uuid)
     network.name = request_data.name
     network.shared = request_data.is_shared
@@ -149,12 +141,12 @@ async def net_update(request_data: OpenstackNetUpdate, db=Depends(get_db), _user
 
 @net_router.post("/subnet/list", dependencies=[Depends(check_permission(["vms:subnet:list"]))], summary="子网网络列表")
 async def subnet_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
-    print(jsonable_encoder(request_data))
     filters = {}
     if request_data.net_uuid:
         filters['network_id'] = request_data.net_uuid
     data = subnet_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters)
     for i in data['dataList']:
+
         _user = users_db.get_one(db=db, id=i.user_id)
         i.username = ''
         if _user:
@@ -164,7 +156,6 @@ async def subnet_list(request_data: PageList, db=Depends(get_db), _user=Depends(
 
 @net_router.post("/subnet/add", dependencies=[Depends(check_permission(["vms:subnet:add"]))], summary="子网网络添加")
 async def subnet_add(request_data: OpenstackSubNetCreate, db=Depends(get_db), _user=Depends(get_active_user)):
-    print(jsonable_encoder(request_data))
     opensdk = get_openstacksdk()
     dhcp_pool = []
     dhcp_pool_sql = ''
@@ -203,16 +194,7 @@ async def subnet_add(request_data: OpenstackSubNetCreate, db=Depends(get_db), _u
             'enable_dhcp': request_data.is_dhcp_enabled
         }
     subnet = sub_network_active.add_subnet(**subbet_data)
-    ports = netport_active.openstack_list_netports(network_id=subnet.network_id)
-    for i in ports:
-        if i.device_owner == 'network:dhcp':
-            port_obj = network_port_db.get_filter(db=db, filters={'port_uuid': i.id})
-            data_add = {'network_id': i.network_id, "subnet_uuid": subnet.id, 'port_uuid': i.id, 'device_owner': 'network:dhcp', 'status': 'ACTIVE',
-                        "fixed_ips": json.dumps(i.fixed_ips), "user_id": _user.id}
-            if port_obj:
-                network_port_db.update_one(db=db, db_obj=port_obj, obj_in=data_add)
-            else:
-                network_port_db.create_one(db=db, obj_in=data_add)
+    run_in_background(wait_network_port_status, args=(opensdk, subnet, db, subnet, _user.id, "ACTIVE", 'add_subnet'))
     subnetdata = {
         'name': request_data.name, 'dns_nameservers': dns_sql, 'network_id': request_data.network_id,
         'gateway_ip': request_data.gateway_ip, 'ip_version': request_data.ip_version[-1],
@@ -232,7 +214,6 @@ async def subnet_delete(request_data: DataDelete, db=Depends(get_db), _user=Depe
             sub_network_active.openstack_delete_subnet(_net.subnet_uuid)
             prot_data = network_port_db.get_list(db=db, page=0, filters={'subnet_uuid': _net.subnet_uuid})
             for p in prot_data['dataList']:
-                print(p.port_uuid,p.id)
                 netport_active.openstack_delete_netport(p.port_uuid)
                 network_port_db.remove(db=db, id=p.id)
             data = subnet_db.remove(db=db, id=int(i))
@@ -276,6 +257,10 @@ async def netport_list(request_data: PageList, db=Depends(get_db), _user=Depends
         filters['network_id'] = request_data.net_uuid
     data = network_port_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters)
     for i in data['dataList']:
+        if i.fixed_ips:
+            i.fixed_ips = json.loads(i.fixed_ips)
+        else:
+            i.fixed_ips = []
         if not i.device_owner:
             i.device_owner = "分离"
     return respon_200(data=data)
@@ -283,7 +268,6 @@ async def netport_list(request_data: PageList, db=Depends(get_db), _user=Depends
 
 @net_router.post("/netport/add", dependencies=[Depends(check_permission(["vms:netport:add"]))], summary="网络端口列表")
 async def netport_add(request_data: OpenstackNetPortCreate, db=Depends(get_db), _user=Depends(get_active_user)):
-    print(jsonable_encoder(request_data))
     subnet_uuid = request_data.subnet_uuid
     _data = {
         "name": request_data.name,
@@ -296,6 +280,7 @@ async def netport_add(request_data: OpenstackNetPortCreate, db=Depends(get_db), 
     elif request_data.port_type == 'subnet':
         _data['fixed_ips'] = [{'subnet_id': subnet_uuid}]
     _port = netport_active.openstack_add_netport(**_data)
+    request_data.fixed_ips = json.dumps(_port.fixed_ips)
     request_data.ip = _port.fixed_ips[0]['ip_address']
     request_data.mac_address = _port.mac_address
     request_data.subnet_uuid = _port.fixed_ips[0]['subnet_id']
@@ -307,7 +292,6 @@ async def netport_add(request_data: OpenstackNetPortCreate, db=Depends(get_db), 
 
 @net_router.post("/netport/delete", dependencies=[Depends(check_permission(["vms:netport:delete"]))], summary="网络端口删除")
 async def netport_add(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
-    print(jsonable_encoder(request_data))
     if request_data.ids:
         for i in request_data.ids:
             _net = network_port_db.get(db=db, id=int(i))
@@ -329,12 +313,11 @@ async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db
 
 @net_router.post("/netport/attach", dependencies=[Depends(check_permission(["vms:netport:attach"]))], summary="网络端口挂载")
 async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_db), _user=Depends(get_active_user)):
-    print(jsonable_encoder(request_data))
     _port = network_port_db.get(db=db, id=request_data.id)
     ret = netport_active.openstack_interface_attach(instance_id=request_data.instance_uuid, port_id=request_data.port_uuid)
     if ret.status_code != 200:
         raise HTTPException(status_code=ExceptionStatus.CODE_4104_EXCE['code'], detail="关联失败")
-    instance_sync(request_data.instance_uuid)
+    # instance_sync(request_data.instance_uuid)
     network_port = netport_active.openstack_netport_list(request_data.port_uuid)
     update_data = {'device_id': request_data.instance_uuid, 'instance_uuid': request_data.instance_uuid,
                    'status': 'ACTIVE',
@@ -350,6 +333,6 @@ async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_
     ret = opensdk.interfacedetach(request_data.instance_uuid, _port.port_uuid)
     wait_network_port_status(opensdk, _port.port_uuid, status='DOWN')
     update_data = {'device_id': '', 'status': 'DOWN', 'device_owner': '', 'binding_host_id': '', "instance_uuid": ''}
-    instance_sync(request_data.instance_uuid)
+    # instance_sync(request_data.instance_uuid)
     data = network_port_db.update_one(db=db, db_obj=_port, obj_in=update_data)
     return respon_200(data=data)

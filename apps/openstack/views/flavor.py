@@ -25,7 +25,10 @@ flavor_router = APIRouter(tags=['flavor'])
 # flavor_router
 @flavor_router.post("/flavor/list", dependencies=[Depends(check_permission(["vms:flavor:list"]))], summary="类型列表")
 async def flavor_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
-    data = flavor_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id')
+    filters = {}
+    if request_data.name:
+        filters['name'] = request_data.name
+    data = flavor_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters, sort='-id')
     return respon_200(data=data)
 
 

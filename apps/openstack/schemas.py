@@ -16,6 +16,7 @@ from fastapi import UploadFile, File
 class PageList(BaseModel):
     page: int = 1
     size: int = 10
+    volume_name: Optional[str] = None
     name: Optional[str] = None
     net_uuid: Optional[str] = None
     instance_uuid: Optional[str] = None
