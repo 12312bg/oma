@@ -17,7 +17,7 @@ update_sql = [
     "ALTER TABLE openstack_host ADD COLUMN cpu_allocation_ratio INT",
     "ALTER TABLE openstack_volume ADD COLUMN is_bootable tinyint(1)"
 ]
-for sql in [update_sql]:
+for sql in update_sql:
     try:
         cursor = conn.cursor()
         cursor.execute(sql)
@@ -25,4 +25,5 @@ for sql in [update_sql]:
         cursor.close()
         conn.close()
     except Exception as e:
+        print(e)
         pass
