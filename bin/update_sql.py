@@ -26,4 +26,4 @@ for sql in update_sql:
         conn.close()
     except Exception as e:
         print(e)
-        pass
+        continue
