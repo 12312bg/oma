@@ -66,7 +66,7 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None, user_id=
         vms = opensdk.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=10, wait=300)
         ports = opensdk.network.ports(details=True, all_projects=all, device_id=vms.id)
         for i in ports:
-            data_add = {'network_id': i.network_id, 'subnet_uuid': i.subnet_id, 'port_uuid': i.id, 'device_owner': i.device_owner,
+            data_add = {'network_id': i.network_id,  'port_uuid': i.id, 'device_owner': i.device_owner,
                         'status': 'ACTIVE', 'mac_address': i.mac_address, 'create_time': int(time.time()), 'device_id': i.device_id,
                         "fixed_ips": json.dumps(i.fixed_ips), "user_id": user_id}
             network_port_db.create_one(db=db, obj_in=data_add)
