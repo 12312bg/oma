@@ -14,7 +14,6 @@ class OpenstackFormats:
         "vendor": "cpu_info.vendor",
         "host_ip": "host_ip",
         "hypervisor_type": "hypervisor_type",
-        "name": "name",
         "status": "status",
         "disk_available": "disk_available",
         "local_disk_used": "local_disk_used",
