@@ -29,6 +29,7 @@ def host_sync(i, db=get_dbs(), update=False):
                 new_data[k] = ii.get(v)
     _host = host_db.get_filter(db=db, filters={'host_ip': i.host_ip})
     if _host:
+        del new_data['name']
         host = host_db.update_one(db=db, db_obj=_host, obj_in=new_data)
     else:
         if not update:
