@@ -316,7 +316,7 @@ async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_
     opensdk = get_openstacksdk()
     _port = network_port_db.get(db=db, id=request_data.id)
     ret = opensdk.interfaceattach(server_id=request_data.instance_uuid, port_id=request_data.port_uuid)
-    # print(ret.status_code,ret.txt)
+    print(ret.status_code, ret.txt)
     if ret.status_code != 200:
         raise HTTPException(status_code=ExceptionStatus.CODE_4104_EXCE['code'], detail="关联失败")
     # instance_sync(request_data.instance_uuid)
