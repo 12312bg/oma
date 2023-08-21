@@ -333,7 +333,8 @@ async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_
     opensdk = get_openstacksdk()
     _port = network_port_db.get(db=db, id=request_data.id)
     ret = opensdk.interfacedetach(request_data.instance_uuid, _port.port_uuid)
-    wait_network_port_status(opensdk, _port.port_uuid, status='DOWN')
+    print(ret.text)
+    # wait_network_port_status(opensdk, _port.port_uuid, status='DOWN')
     update_data = {'device_id': '', 'status': 'DOWN', 'device_owner': '', 'binding_host_id': '', "instance_uuid": ''}
     # instance_sync(request_data.instance_uuid)
     data = network_port_db.update_one(db=db, db_obj=_port, obj_in=update_data)
