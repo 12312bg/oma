@@ -313,8 +313,10 @@ async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db
 
 @net_router.post("/netport/attach", dependencies=[Depends(check_permission(["vms:netport:attach"]))], summary="网络端口挂载")
 async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_db), _user=Depends(get_active_user)):
+    opensdk = get_openstacksdk()
     _port = network_port_db.get(db=db, id=request_data.id)
-    ret = netport_active.openstack_interface_attach(instance_id=request_data.instance_uuid, port_id=request_data.port_uuid)
+    ret = opensdk.interfaceattach(instance_id=request_data.instance_uuid, port_id=request_data.port_uuid)
+    # print(ret.status_code,ret.txt)
     if ret.status_code != 200:
         raise HTTPException(status_code=ExceptionStatus.CODE_4104_EXCE['code'], detail="关联失败")
     # instance_sync(request_data.instance_uuid)
