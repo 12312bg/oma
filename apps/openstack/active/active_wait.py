@@ -44,6 +44,10 @@ def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE", active=
         if active == "DELETED":
             opensdk.conn.compute.wait_for_delete(instance, interval=2, wait=300)
             instance_db.remove(db=db, id=db_obj['id'])
+            netprot_ = network_port_db.get_list(db=db, page=0, filters={'device_id': instance.id})
+            netprot_data = netprot_['dataList']
+            for net in netprot_data:
+                network_port_db.remove(db=get_dbs(), id=net.id)
             delete_instance_clear(db, instance)
         elif status == "VERIFY_RESIZE":
             # instance = opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
