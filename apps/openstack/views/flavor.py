@@ -34,7 +34,7 @@ async def flavor_list(request_data: PageList, db=Depends(get_db), _user=Depends(
 
 @flavor_router.post("/flavor/add", dependencies=[Depends(check_permission(["vms:flavor:add"]))], summary="类型添加")
 async def flavor_add(request_data: OpenstackFlavorCreate, db=Depends(get_db), _user=Depends(get_active_user)):
-    _flavor = flavor_db.get_filter(db=db, filters={'ram': request_data.ram, 'vcpus': request_data.vcpus, 'disk': request_data.disk, 'name': request_data.name})
+    _flavor = flavor_db.get_filter(db=db, filters={'ram': request_data.ram, 'vcpus': request_data.vcpus, 'disk': request_data.disk})
     if _flavor:
         raise HTTPException(status_code=ExceptionStatus.CODE_4301_EXCE['code'], detail=ExceptionStatus.CODE_4301_EXCE['msg'])
     flavor_data = {
