@@ -202,6 +202,6 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
             total_cpu = total_cpu + i.vcpus * cpu_allocation_ratio
             total_disk = total_disk + i.local_disk_size
     except Exception as e:
-        pass
+        print(e)
     total_data = {'total_ram': int(total_ram / 1024), 'total_cpu': total_cpu, "total_disk": total_disk}
-    return respon_200(data=total_data)
+    return respon_2000(data=total_data)

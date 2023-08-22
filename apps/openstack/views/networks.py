@@ -313,8 +313,10 @@ async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db
 
 @net_router.post("/netport/attach", dependencies=[Depends(check_permission(["vms:netport:attach"]))], summary="网络端口挂载")
 async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_db), _user=Depends(get_active_user)):
+    opensdk = get_openstacksdk()
     _port = network_port_db.get(db=db, id=request_data.id)
-    ret = netport_active.openstack_interface_attach(instance_id=request_data.instance_uuid, port_id=request_data.port_uuid)
+    ret = opensdk.interfaceattach(server_id=request_data.instance_uuid, port_id=request_data.port_uuid)
+    print(ret.status_code, ret.text)
     if ret.status_code != 200:
         raise HTTPException(status_code=ExceptionStatus.CODE_4104_EXCE['code'], detail="关联失败")
     # instance_sync(request_data.instance_uuid)
@@ -331,7 +333,8 @@ async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_
     opensdk = get_openstacksdk()
     _port = network_port_db.get(db=db, id=request_data.id)
     ret = opensdk.interfacedetach(request_data.instance_uuid, _port.port_uuid)
-    wait_network_port_status(opensdk, _port.port_uuid, status='DOWN')
+    print(ret.text)
+    # wait_network_port_status(opensdk, _port.port_uuid, status='DOWN')
     update_data = {'device_id': '', 'status': 'DOWN', 'device_owner': '', 'binding_host_id': '', "instance_uuid": ''}
     # instance_sync(request_data.instance_uuid)
     data = network_port_db.update_one(db=db, db_obj=_port, obj_in=update_data)

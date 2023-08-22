@@ -20,7 +20,7 @@ from db.database import get_dbs
 
 
 def delete_instance_clear(db, instance):
-    db = get_dbs()
+    # db = get_dbs()
     volume_ = volume_db.get_list(db=db, page=0, filters={'instance_uuid': instance.id})
     volume_data = volume_['dataList']
     for i in volume_data:
@@ -28,7 +28,7 @@ def delete_instance_clear(db, instance):
             volume_db.remove(db=db, id=i.id)
         else:
             _volume = volume_actives.get_one(i.volume_uuid)
-            volume_sync(_volume)
+            volume_sync(_volume, db=db)
     netprot_ = network_port_db.get_list(db=db, page=0, filters={'instance_uuid': instance.id})
     netprot_data = netprot_['dataList']
     for net in netprot_data:
@@ -44,12 +44,16 @@ def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE", active=
         if active == "DELETED":
             opensdk.conn.compute.wait_for_delete(instance, interval=2, wait=300)
             instance_db.remove(db=db, id=db_obj['id'])
+            netprot_ = network_port_db.get_list(db=db, page=0, filters={'device_id': instance.id})
+            netprot_data = netprot_['dataList']
+            for net in netprot_data:
+                network_port_db.remove(db=get_dbs(), id=net.id)
             delete_instance_clear(db, instance)
         elif status == "VERIFY_RESIZE":
             # instance = opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
             opensdk.conn.compute.confirm_server_resize(instance)
             instance = opensdk.conn.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=2)
-            instance_sync(instance)
+            instance_sync(instance, db=db)
         else:
             opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
             instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': status})
@@ -66,7 +70,7 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None, user_id=
         vms = opensdk.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=10, wait=300)
         ports = opensdk.network.ports(details=True, all_projects=all, device_id=vms.id)
         for i in ports:
-            data_add = {'network_id': i.network_id, 'subnet_uuid': i.subnet_id, 'port_uuid': i.id, 'device_owner': i.device_owner,
+            data_add = {'network_id': i.network_id, 'port_uuid': i.id, 'device_owner': i.device_owner,
                         'status': 'ACTIVE', 'mac_address': i.mac_address, 'create_time': int(time.time()), 'device_id': i.device_id,
                         "fixed_ips": json.dumps(i.fixed_ips), "user_id": user_id}
             network_port_db.create_one(db=db, obj_in=data_add)
