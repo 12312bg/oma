@@ -291,3 +291,17 @@ class NetworkNat(Base):
     status = Column(String(300), comment="状态")
     create_time = Column(Integer, comment="创建时间")
     remark = Column(String(320), comment='备注')
+
+
+class OpenstackActionLogs(Base):
+    """操作日志"""
+    __tablename__ = "openstack_action_logs"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, comment="用户id")
+    user_ip = Column(String(300), comment="Ip")
+    code = Column(Integer, comment="code")
+    instance = Column(Integer, comment="资源id")
+    status = Column(String(300), comment="status")
+    type = Column(String(300), comment="type")
+    message = Column(String(300), comment="message")
+    create_time = Column(Integer, comment="创建时间")

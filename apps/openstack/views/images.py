@@ -19,6 +19,7 @@ from ..schemas import PageList, DataInfo, DataDelete, OpenstackImageUpdate, Open
 from apps.openstack.active.active_wait import wait_image_import
 from apps.common.depends import check_permission, get_active_user, insert_log
 from apps.openstack.active.image import image_actives
+from apps.user.crud import users_db
 from ..openstakapis import get_openstacksdk
 from core.config import settings
 
@@ -32,13 +33,21 @@ async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(g
     if request_data.name:
         filters['name'] = request_data.name
     data = image_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters, sort='-id')
+    for i in data['dataList']:
+        user_obj = users_db.get_one(db=db, id=i.user_id)
+        i.username = user_obj.user_name
     return respon_200(data=data)
 
 
 @image_router.post("/image/option/list", summary="镜像列表")
 async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     new_data = {}
-    data = image_db.get_list(db=db, page=0, size=request_data.size, sort='-id')
+    filters = {}
+    if not _user.is_superman:
+        filters['user_id'] = _user.id
+    if request_data.name:
+        filters['name'] = request_data.name
+    data = image_db.get_list(db=db, page=0, size=request_data.size, filters=filters, sort='-id')
     for i in data['dataList']:
         if not i.os_type:
             i.os_type = 'other'
@@ -80,6 +89,7 @@ async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db), _use
         request_data.update_time = int(time.time())
         request_data.image_uuid = image.id
         request_data.status = image.id
+        request_data.user_id = _user.id
         db_obj = image_db.create_one(db=db, obj_in=request_data)
         image_actives.openstack_import_image(
             image,
@@ -94,6 +104,7 @@ async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db), _use
         request_data.update_time = int(time.time())
         request_data.image_uuid = image.id
         request_data.status = image.id
+        request_data.user_id = _user.id
         db_obj = image_db.create_one(db=db, obj_in=request_data)
         background_thread = run_in_background(wait_image_import, args=(opensdk, image, db, db_obj,))
     return respon_200(data='')

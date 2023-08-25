@@ -158,7 +158,8 @@ def insert_log(request: Request, user, data):
             'create_time': int(time.time()),
             "type": '--',
             "message": '--',
-            "status": "info"
+            "status": "info",
+            'instance': ""
         }
         for i in data:
             new_data[i] = data[i]

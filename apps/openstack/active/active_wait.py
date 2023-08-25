@@ -143,10 +143,10 @@ def wait_volume_status(opensdk, volume, db, db_obj, status, active=''):
             return True
         if active == 'add':
             volume = opensdk.conn.block_storage.wait_for_status(volume, status=status)
-            volume_sync(volume, db=db)
+            volume_sync(volume, db=db, update=True)
             return True
         volume = opensdk.conn.block_storage.wait_for_status(volume, status=status)
-        volume_sync(volume)
+        volume_sync(volume, db=db, update=True)
         return volume
     except exceptions.ResourceNotFound:
         if active == 'delete':

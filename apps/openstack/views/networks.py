@@ -32,7 +32,10 @@ net_router = APIRouter(tags=['net'])
 
 @net_router.post("/net/list", dependencies=[Depends(check_permission(["vms:net:list"]))], summary="网络列表")
 async def net_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
-    data = net_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    filters = {}
+    if not _user.is_superman:
+        filters['user_id'] = _user.id
+    data = net_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters)
     for i in data['dataList']:
         _user = users_db.get_one(db=db, id=i.user_id)
         i.username = ''

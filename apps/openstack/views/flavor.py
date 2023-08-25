@@ -26,6 +26,8 @@ flavor_router = APIRouter(tags=['flavor'])
 @flavor_router.post("/flavor/list", dependencies=[Depends(check_permission(["vms:flavor:list"]))], summary="类型列表")
 async def flavor_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     filters = {}
+    if not _user.is_superman:
+        filters['user_id'] = _user.id
     if request_data.name:
         filters['name'] = request_data.name
     data = flavor_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters, sort='-id')
@@ -47,6 +49,7 @@ async def flavor_add(request_data: OpenstackFlavorCreate, db=Depends(get_db), _u
     request_data.flavor_uuid = flavor.id
     request_data.status = "ACTIVE"
     request_data.create_time = int(time.time())
+    request_data.user_id = _user.id
     data = flavor_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 
