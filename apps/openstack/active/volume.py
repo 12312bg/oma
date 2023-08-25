@@ -85,7 +85,7 @@ class VolumeActive:
         """分离"""
         opensdk = get_openstacksdk()
         snapshot_name = kwargs.get('snapshot_name')
-        volume_uuid = kwargs.get('server')
+        volume_uuid = kwargs.get('volume_uuid')
         volume = opensdk.conn.block_store.create_snapshot(volume_id=volume_uuid, name=snapshot_name)
         return volume
 

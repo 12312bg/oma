@@ -108,9 +108,10 @@ async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _use
 
 @volume_router.post("/volume/snapshot/add", dependencies=[Depends(check_permission(["vms:volume:addsnapshot"]))], summary="卷快照")
 async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _user=Depends(get_active_user)):
+    print(jsonable_encoder(request_data))
     volume_uuid = request_data.volume_uuid
     db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": volume_uuid})
-    volume = volume_actives.create_snapshot(volume_id=volume_uuid, name=request_data.snapshot_name)
+    volume = volume_actives.create_snapshot(volume_uuid=volume_uuid, snapshot_name=request_data.snapshot_name)
     return respon_200(data='db_obj')
 
 

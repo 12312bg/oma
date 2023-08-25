@@ -159,7 +159,7 @@ async def instance_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends
     _instance = instance_db.get(db=db, id=request_data.id)
     log_list = []
     if _instance.instance_uuid:
-        logs = syslog_db.get_data(db=db, filters={'instance_uuid': _instance.instance_uuid})
+        logs = syslog_db.get_data(db=db, filters={'instance': _instance.instance_uuid})
         log_list = jsonable_encoder(logs)
     if _instance.instance_ip:
         _instance.instance_ip = json.loads(_instance.instance_ip)
