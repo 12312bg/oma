@@ -100,7 +100,7 @@ async def user_update(request_data: UserRest, db=Depends(get_db)):
     return respon_200(data=data)
 
 
-@user_router.post("/user/info/reset", summary="个人中心修改密码")
+@user_router.post("/user/auth/resetpw", summary="个人中心修改密码")
 async def user_info_reset(request_data: UserRest, db=Depends(get_db), _user=Depends(get_active_user)):
     if users_db.authenticate(db=db, user_name=_user.user_name, user_password=request_data.old_password):
         data = users_db.reset_password(db=db, db_obj=_user, obj_in=request_data)
@@ -108,6 +108,12 @@ async def user_info_reset(request_data: UserRest, db=Depends(get_db), _user=Depe
         raise HTTPException(status_code=ExceptionStatus.CODE_4005_USER.get('code'),
                             detail=ExceptionStatus.CODE_4005_USER.get('msg'))
     return respon_200(data=data)
+
+
+@user_router.post("/user/auth/update", summary="个人中心修改")
+async def user_info_reset(request_data: UserUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
+    users_db.update_one(db=db, db_obj=_user, obj_in=request_data)
+    return respon_200(data='')
 
 
 @user_router.post("/user/auth/info", summary="个人中心用户详情")

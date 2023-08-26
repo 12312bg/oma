@@ -1,0 +1,13 @@
+[Unit]
+Description=hytcloud
+After=network.target mysql.target
+[Service]
+Type=forking
+User=root
+Group=root
+ExecStart=/etc/init.d/hytcloud start
+ExecReload=/etc/init.d/hytcloud restart
+ExecStop=/etc/init.d/hytcloud  stop
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

@@ -2,6 +2,8 @@ from typing import TypeVar, Generic, Optional
 from pydantic.generics import GenericModel, BaseModel
 
 SchemasType = TypeVar("SchemasType")
+
+
 #
 #
 # 普通结果验证
@@ -42,6 +44,7 @@ class Token(BaseModel):
     token_type: str
     user_id: int
     user_avatar: str
+    user_name: str
 
 
 class TokenDoc(BaseModel):

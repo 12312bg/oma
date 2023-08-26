@@ -10,7 +10,7 @@ import time, json, os
 from rich import print
 from fastapi.encoders import jsonable_encoder
 from fastapi import APIRouter, Depends, HTTPException
-from db.database import get_db
+from db.database import get_db, get_dbs
 from utils.tools import random_str, run_in_background
 from utils.response import respon_200, respon_2000
 from utils.exception import ExceptionStatus
@@ -42,10 +42,14 @@ async def volume_list(request_data: PageList, db=Depends(get_db), _user=Depends(
         _user = users_db.get_one(db=db, id=i.user_id)
         if _user:
             i.username = _user.user_name
-        _instance = instance_db.get_filter(db=db, filters={'instance_uuid': i.instance_uuid})
-        if _instance:
+        try:
+            _instance = instance_db.get_filter(db=db, filters={'instance_uuid': i.instance_uuid})
             i.instance_ip = json.loads(_instance.instance_ip)
             i.instance = _instance
+        except Exception:
+            pass
+        if not i.volume_name:
+            i.volume_name = 'os_disk'
     return respon_200(data=data)
 
 

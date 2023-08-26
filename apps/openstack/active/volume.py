@@ -15,8 +15,7 @@ class VolumeActive:
         opensdk = get_openstacksdk()
         _volume = opensdk.conn.block_storage.create_volume(**kwargs)
         img = opensdk.conn.block_storage.wait_for_status(_volume, status='available')
-        volume_sync(_volume)
-        return _volume
+        return img
 
     @exception_pass
     def openstack_attachment_volume(self, **kwargs):
@@ -28,7 +27,7 @@ class VolumeActive:
         _volume = opensdk.conn.block_store.volumes(id=volume, details=True)
         for i in _volume:
             img = opensdk.conn.block_storage.wait_for_status(i, status='in-use')
-            volume_sync(img)
+            return img
         return _volume
 
     @exception_pass

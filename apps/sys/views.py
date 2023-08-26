@@ -18,7 +18,6 @@ async def sys_logs_list(request_data: PageList, db=Depends(get_db)):
         filters['type'] = request_data.type
     if request_data.instance:
         filters['instance'] = request_data.instance
-    print(filters)
     syslog_obj = syslog_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters, sort='-id')
     for i in syslog_obj['dataList']:
         i.username = ""

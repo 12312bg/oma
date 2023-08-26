@@ -26,7 +26,7 @@ class OpenstackFormats:
         "running_vms": "running_vms",
         "vcpus_used": "vcpus_used",
         "vcpus": "vcpus",
-        "host_uuid": "id",
+        "host_uuid": "name",
         "user_id": "user_id"
     }, 'default': {'user_id': 1, 'create_time': int(time.time())}}
     network = {

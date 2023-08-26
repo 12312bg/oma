@@ -25,7 +25,7 @@ class UserRest(BaseModel):
     id: int
     user_password: Optional[str]
     old_password: Optional[str]
-    new_password: Optional[str]
+    new_password: str
     confirm_password: Optional[str]
 
 

@@ -96,6 +96,8 @@ async def resource_update(request_data: OpenstackResourcesUpdate, db=Depends(get
 @resource_router.post("/home/info", summary="资源详情")
 async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     _resource = resource_db.get_filter(db=db, filters={'user_id': _user.id})
+    if not _resource:
+        _resource = resource_db.create_one(db=db, obj_in={'mem': 0, 'cpu': 0, 'volume': 0, 'user_id': _user.id})
     _instance = instance_db.get_list(db=db, page=0, filters={'user_id': _user.id})
     total_ram = jsonable_encoder(_resource.mem)
     total_cpu = jsonable_encoder(_resource.cpu)

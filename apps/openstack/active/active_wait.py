@@ -80,9 +80,13 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None, user_id=
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': 'attaching'})
             for disk in disk_data:
                 volume = volume_actives.openstack_create_volume(size=disk['size'], name=disk.get('name', 'disk'))
-                volume_actives.openstack_attachment_volume(server=vms.id, volume=volume.id)
+                volume_db.create_one(db=db, obj_in={'volume_name': disk.get('name', 'disk'), 'size': disk.get('size'), 'user_id': user_id,
+                                                    'create_time': int(time.time()), 'volume_uuid': volume.id, 'instance_uuid': '',
+                                                    'status': 'available'})
+                img = volume_actives.openstack_attachment_volume(server=vms.id, volume=volume.id)
+                volume_sync(img, db=db, update=True)
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': vms.status})
-        instance_sync(vms, db=db)
+        instance_sync(vms, db=db, update=True)
     except Exception as e:
         # instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': "ERROR"})
         logger.error(e)

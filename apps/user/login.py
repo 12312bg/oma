@@ -66,4 +66,6 @@ async def login_get_token(user_data: UserGetToken, request: Request, db: Session
     user_avatar = f"/api/v1/avatar/{user.user_avatar}"
     # set_cookie(user.user_name, response, user)
     insert_log(request, user, data={'type': '用户登录', 'message': '登录成功', 'status': 'Success'})
-    return respon_200(data={"access_token": token, "token_type": settings.TOKEN_TYPE, "user_id": user.id, 'user_avatar': user_avatar})
+    return respon_200(
+        data={"access_token": token, "token_type": settings.TOKEN_TYPE, "user_id": user.id,
+              'user_avatar': user_avatar, 'user_name': user.user_name})

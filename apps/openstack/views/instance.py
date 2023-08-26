@@ -47,8 +47,10 @@ async def instance_list(request_data: PageList, db=Depends(get_db), _user=Depend
     for i in data['dataList']:
         user_obj = users_db.get(db=db, id=i.user_id)
         _image = image_db.get_filter(db=db, filters={'image_uuid': i.image_id})
-        _host = host_db.get_filter(db=db, filters={'host_uuid': i.host_id})
+        _host = host_db.get_filter(db=db, filters={'host_uuid': i.compute_host})
         _prot = network_port_db.get_filter_all(db=db, filters={'device_id': i.instance_uuid})
+        if _host:
+            i.compute_host = _host.name
         i.user_name = user_obj.user_name
         i.ip = []
         try:
@@ -133,8 +135,8 @@ async def instance_add(request_data: OpenstackInstanceCreate, request: Request, 
         request_data.image_id = vm_query['image_id']
         request_data.user_id = _user.id
         data = instance_db.create_one(db=db, obj_in=request_data)
-        run_in_background(wait_instance_create, args=(opensdk.conn, instance, db, jsonable_encoder(data), dataDisk))
-        insert_log(request, _user, {'type': '云主机删除', 'instance': instance.id, 'message': instance.name})
+        run_in_background(wait_instance_create, args=(opensdk.conn, instance, db, jsonable_encoder(data), dataDisk, _user.id))
+        insert_log(request, _user, {'type': '云主机管理', 'instance': instance.id, 'message': '云主机添加'})
     return respon_200(data='')
 
 
@@ -143,7 +145,7 @@ async def instance_delete(request_data: DataDelete, request: Request, db=Depends
     opensdk = get_openstacksdk()
     for i in request_data.ids:
         _instance = instance_db.get(db=db, id=int(i))
-        insert_log(request, _user, {'type': '云主机删除', 'instance': _instance.instance_uuid, 'message': _instance.name})
+        insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '云主机删除'})
         opensdk.conn.compute.delete_server(server=_instance.instance_uuid)
         instance_db.update_one(db=db, db_obj=_instance, obj_in={"status": 'DELETING'})
         run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "DELETED", 'DELETED'))
@@ -185,7 +187,7 @@ async def instance_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends
 @instance_router.post("/instance/update", dependencies=[Depends(check_permission(["vms:instance:update"]))], summary="云主机更新")
 async def instance_update(request_data: OpenstackInstanceUpdate, request: Request, db=Depends(get_db), _user=Depends(get_active_user)):
     _instance = instance_db.get(db=db, id=request_data.id)
-    insert_log(request, _user, {'type': '云主机更新', 'instance': _instance.instance_uuid, 'message': _instance.name})
+    insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '云主机更新'})
     if request_data.name:
         instance_active.instance_rename(name=request_data.name, instance_uuid=_instance.instance_uuid)
     data = instance_db.update_one(db=db, obj_in=request_data, db_obj=_instance)
@@ -197,7 +199,7 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
     opensdk = get_openstacksdk()
     for i in request_data.ids:
         _instance = instance_db.get(db=db, id=i)
-        insert_log(request, _user, {'type': '云主机开机', 'instance': _instance.instance_uuid, 'message': _instance.name})
+        insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '云主机开机'})
         if _instance.status == "ACTIVE":
             return respon_2000(data='', msg='云主机已开机')
         instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "STARTING"})
@@ -212,12 +214,13 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
     opensdk = get_openstacksdk()
     for i in request_data.ids:
         _instance = instance_db.get(db=db, id=i)
+        insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '云主机关机'})
         if _instance.status == "SHUTOFF":
             return respon_2000(data='', msg='云主机已关机')
         instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "STOPING"})
         instance = instance_active.instance_os_stop(instance_uuid=_instance.instance_uuid)
         run_in_background(wait_instance_status, args=(opensdk, instance, db, jsonable_encoder(_instance), "SHUTOFF"))
-        insert_log(request, _user, {'type': '云主机关机', 'instance': _instance.instance_uuid, 'message': _instance.name})
+
     return respon_2000(data='', msg='关机执行成功')
 
 
@@ -229,7 +232,7 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
         instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "SOFT_REBOOT"})
         instance = instance_active.instance_os_reboot(instance_uuid=_instance.instance_uuid, reboot_type="SOFT")
         run_in_background(wait_instance_status, args=(opensdk, instance, db, jsonable_encoder(_instance), "ACTIVE"))
-        insert_log(request, _user, {'type': '云主机软重启', 'instance': _instance.instance_uuid, 'message': _instance.name})
+        insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '云主机软重启'})
     return respon_2000(data='', msg='软重启执行成功')
 
 
@@ -238,7 +241,7 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
     opensdk = get_openstacksdk()
     for i in request_data.ids:
         _instance = instance_db.get(db=db, id=i)
-        insert_log(request, _user, {'type': '云主机软重启', 'instance': _instance.instance_uuid, 'message': _instance.name})
+        insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '云主机软重启'})
         instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "HARD_REBOOT"})
         instance = instance_active.instance_os_reboot(instance_uuid=_instance.instance_uuid, reboot_type="HARD")
         run_in_background(wait_instance_status, args=(opensdk, instance, db, jsonable_encoder(_instance), "ACTIVE"))
@@ -250,7 +253,7 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
 async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk()
     _instance = instance_db.get(db=db, id=request_data.id)
-    insert_log(request, _user, {'type': '云主机创建快照', 'instance': _instance.instance_uuid, 'message': _instance.name})
+    insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '云主机创建快照'})
     instance_db.update_one(db=db, db_obj=_instance, obj_in={'task_state': "image_uploading"})
     image = opensdk.conn.compute.create_server_image(server=_instance.instance_uuid, name=request_data.snapshot_name, wait=False)
     db_obj = image_sync(image, db)
@@ -262,7 +265,7 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
 async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk()
     _instance = instance_db.get(db=db, id=request_data.id)
-    insert_log(request, _user, {'type': '云主机创建快照', 'instance': _instance.instance_uuid, 'message': _instance.name})
+    insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '云主机创建快照'})
     instance = instance_active.instance_resize(flavor_uuid=request_data.flavor_uuid, instance_uuid=_instance.instance_uuid)
     instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': 'RESIZE'})
     run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "VERIFY_RESIZE"))
@@ -273,7 +276,7 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
 async def instance_rebuild(request_data: InstanceOsActive, request: Request, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk()
     _instance = instance_db.get(db=db, id=request_data.id)
-    insert_log(request, _user, {'type': '实例变更', 'instance': _instance.instance_uuid, 'message': _instance.name})
+    insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '实例变更'})
     instance = instance_active.instance_rebuild(instance_uuid=_instance.instance_uuid, image_uuid=request_data.image_uuid)
     instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': 'REBUILD'})
     run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "ACTIVE"))
@@ -289,7 +292,7 @@ async def instance_vnc(request_data: InstanceOsActive, request: Request, db=Depe
         }
     }
     _instance = instance_db.get(db=db, id=request_data.id)
-    insert_log(request, _user, {'type': '云主机vnc连接', 'instance': _instance.instance_uuid, 'message': f"ip:{','.join(_instance.ipv4)}"})
+    insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '云主机vnc连接'})
     ret = opensdk.console_url(params=params, uuid=_instance.instance_uuid)
     if ret.status_code == 200:
         return respon_2000(data={'url': ret.json()['console']['url'], 'name': _instance.name})

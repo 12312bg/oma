@@ -166,4 +166,4 @@ def insert_log(request: Request, user, data):
         log = syslog_db.create_one(db=db, obj_in=new_data)
         return log
     except Exception as e:
-        pass
+        print(e)
