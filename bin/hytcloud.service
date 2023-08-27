@@ -1,6 +1,6 @@
 [Unit]
 Description=hytcloud
-After=network.target mysql.target
+After=network.target mysqld.target
 [Service]
 Type=forking
 User=root
