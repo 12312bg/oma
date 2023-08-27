@@ -2,7 +2,7 @@ import openstack
 import sys, json
 from openstack import connection
 import requests
-from db.database import get_dbs
+from db.database import get_dbs,get_db
 from fastapi import HTTPException
 from openstack import exceptions
 from utils.exception import ExceptionStatus
