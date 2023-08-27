@@ -188,7 +188,6 @@ async def subnet_add(request_data: OpenstackSubNetCreate, db=Depends(get_db), _u
             dhcp_pool.append({'start': i.split(',')[0], 'end': i.split(',')[1]})
         subbet_data['allocation_pools'] = dhcp_pool
 
-    print('cccccccccccc', subbet_data)
     subnet = sub_network_active.add_subnet(**subbet_data)
     run_in_background(wait_network_port_status, args=(opensdk, subnet, db, subnet, _user.id, "ACTIVE", 'add_subnet'))
     subnetdata = {
@@ -222,23 +221,26 @@ async def net_update(request_data: OpenstackSubNetUpdate, db=Depends(get_db), _u
     dhcp_pool = []
     if not request_data.is_gateway_enabled:
         request_data.gateway_ip = None
-    if not request_data.is_dhcp_enabled:
-        request_data.dns_nameservers = None
-        request_data.allocation_pools = None
-    if request_data.allocation_pools and ',' in request_data.allocation_pools:
-        for i in request_data.allocation_pools.split('\n'):
-            dhcp_pool.append({'start': i.split(',')[0], 'end': i.split(',')[1]})
+
+    if request_data.allocation_pools:
+        if ',' in request_data.allocation_pools:
+            for i in request_data.allocation_pools.split('\n'):
+                dhcp_pool.append({'start': i.split(',')[0], 'end': i.split(',')[1]})
+        else:
+            raise HTTPException(status_code=4045, detail='DHCP地址格式错误')
     else:
-        raise HTTPException(status_code=4045, detail='DHCP地址格式错误')
+        dhcp_pool = None
+
     if request_data.dns_nameservers:
         subnet_dns = request_data.dns_nameservers.split('\n')
     else:
         subnet_dns = None
+
     _net = subnet_db.get(db=db, id=request_data.id)
     network = opensdk.conn.network.get_subnet(_net.subnet_uuid)
     network.gateway_ip = request_data.gateway_ip
     network.name = request_data.name
-    network.enable_dhcp = request_data.is_dhcp_enabled
+    network.is_dhcp_enabled = request_data.is_dhcp_enabled
     network.allocation_pools = dhcp_pool
     network.dns_nameservers = subnet_dns
     sub_network_active.openstack_update_subnet(network)
