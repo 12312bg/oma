@@ -2,7 +2,7 @@ import openstack
 import sys, json
 from openstack import connection
 import requests
-from db.database import get_dbs,get_db
+from db.database import get_dbs,get_db2
 from fastapi import HTTPException
 from openstack import exceptions
 from utils.exception import ExceptionStatus
@@ -97,19 +97,18 @@ class OpenstackApis(object):
 
 
 def get_openstacksdk():
-    db = get_dbs()
-    cloud_obj = cluster_db.get_filter(db=db, filters={})
-    db.close()
-    username = cloud_obj.username
-    password = cloud_obj.password
-    user_domain_name = 'Default'
-    project_name = 'admin'
-    project_domain_name = 'Default'
-    auth_url = cloud_obj.url
-    try:
-        opensdk = OpenstackApis(auth_url, project_name, username, password, user_domain_name, project_domain_name)
-        return opensdk
-    except:
-        logger.error('OpenStack异常,检查openstack集群')
-        get_openstacksdk()
-        # raise
+    with get_db2() as db:
+        cloud_obj = cluster_db.get_filter(db=db, filters={})
+        username = cloud_obj.username
+        password = cloud_obj.password
+        user_domain_name = 'Default'
+        project_name = 'admin'
+        project_domain_name = 'Default'
+        auth_url = cloud_obj.url
+        try:
+            opensdk = OpenstackApis(auth_url, project_name, username, password, user_domain_name, project_domain_name)
+            return opensdk
+        except:
+            logger.error('OpenStack异常,检查openstack集群')
+            # get_openstacksdk()
+            raise

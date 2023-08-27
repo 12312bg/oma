@@ -35,7 +35,6 @@ def init_db(app):
 
 def get_dbs():
     db = SessionLocal()
-    db.commit()
     return db
 
 
@@ -57,9 +56,23 @@ def get_db() -> Generator:
     with MyDBManager() as db:
         yield db
 
-# def get_db():
-#     try:
-#         db = SessionLocal()
-#         yield db
-#     finally:
-#         db.close()
+
+class MyDBManager2:
+    def __init__(self):
+        self.db = SessionLocal()
+
+    def close(self):
+        self.db.close()
+
+
+from contextlib import contextmanager
+
+
+@contextmanager
+def get_db2():
+    db_manager = MyDBManager2()
+    try:
+        yield db_manager.db
+    finally:
+        print('close')
+        db_manager.close()

@@ -39,3 +39,5 @@ def volume_sync(i, db=get_dbs(), update=False):
     else:
         if not update:
             volume_db.create_one(db=db, obj_in=new_data)
+    db.flush()
+    db.close()

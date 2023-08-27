@@ -27,6 +27,7 @@ def network_sync(i, db=get_dbs(), update=False):
     else:
         if not update:
             net_db.create_one(db=db, obj_in=new_data)
+    db.close()
 
 
 @exception_pass
@@ -61,6 +62,7 @@ def subnet_sync(i, db=get_dbs(), update=False):
     else:
         if not update:
             subnet_db.create_one(db=db, obj_in=new_data)
+    db.close()
 
 
 @exception_pass
@@ -95,6 +97,7 @@ def netport_sync(i, db=get_dbs(), update=False):
         if not update:
             port = network_port_db.create_one(db=db, obj_in=new_data)
             print(port)
+    db.close()
 
 
 @exception_pass
@@ -117,6 +120,7 @@ def group_sync(i, db=get_dbs(), update=False):
     else:
         if not update:
             safe_group_db.create_one(db=db, obj_in=new_data)
+    db.close()
 
 
 @exception_pass
@@ -139,3 +143,4 @@ def group_rule_sync(i, db=get_dbs(), update=False):
     else:
         if not update:
             safe_group_rule_db.create_one(db=db, obj_in=new_data)
+    db.close()

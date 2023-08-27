@@ -40,7 +40,7 @@ def image_sync(i, db=get_dbs(),update=False):
     else:
         if not update:
             image = image_db.create_one(db=db, obj_in=new_data)
-
+    db.close()
 
 @exception_pass
 def flavor_sync(i, db=get_dbs(),update=False):
@@ -61,3 +61,4 @@ def flavor_sync(i, db=get_dbs(),update=False):
     else:
         if not update:
             flavor_db.create_one(db=db, obj_in=new_data)
+    db.close()

@@ -65,3 +65,4 @@ def instance_sync(i, db=get_dbs(),update=False):
         if not update:
             instance_db.create_one(db=db, obj_in=new_data)
             logger.info('实例创建同步完成!!!')
+    db.close()

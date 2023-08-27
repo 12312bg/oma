@@ -15,7 +15,7 @@ def sync_instances(db, update=False):
     instance = instance_active.openstack_list_instance()
     for i in instance:
         instance_sync(i, db=db, update=update)
-
+        
 
 def sync_volumes(db, update=False):
     volumes = volume_actives.openstack_list_volume()

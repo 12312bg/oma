@@ -140,6 +140,7 @@ def insert_logs(request: Request, user, permission):
         data['status'] = 'Success'
         data['create_time'] = int(time.time())
         log = syslog_db.create_one(db=db, obj_in=data)
+    db.close()
     return ''
 
 
@@ -164,6 +165,7 @@ def insert_log(request: Request, user, data):
         for i in data:
             new_data[i] = data[i]
         log = syslog_db.create_one(db=db, obj_in=new_data)
+        db.close()
         return log
     except Exception as e:
         print(e)
