@@ -109,5 +109,5 @@ def get_openstacksdk():
         return opensdk
     except:
         logger.error('OpenStack异常,检查openstack集群')
-        get_openstacksdk()
-
+        # get_openstacksdk()
+        raise
