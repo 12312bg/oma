@@ -13,9 +13,11 @@ conn = pymysql.connect(host='127.0.0.1',
                        password='Root123!',
                        database='oma', port=3307)
 update_sql = [
-    "ALTER TABLE openstack_host ADD COLUMN ram_allocation_ratio INT",
-    "ALTER TABLE openstack_host ADD COLUMN cpu_allocation_ratio INT",
-    "ALTER TABLE openstack_volume ADD COLUMN is_bootable tinyint(1)"
+    "ALTER TABLE openstack_host ADD COLUMN ram_allocation_ratio INT;",
+    "ALTER TABLE openstack_host ADD COLUMN cpu_allocation_ratio INT;",
+    "ALTER TABLE openstack_volume ADD COLUMN is_bootable tinyint(1);",
+    "ALTER TABLE sys_logs MODIFY instance VARCHAR(255);",
+
 ]
 for sql in update_sql:
     try:
