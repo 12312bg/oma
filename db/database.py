@@ -10,7 +10,7 @@ from sqlalchemy.pool import NullPool
 from core import settings
 import pymysql
 
-pymysql.install_as_MySQLdb()
+# pymysql.install_as_MySQLdb()
 # 创建数据库引擎
 engine = create_engine(settings.DATABASE_URI, poolclass=NullPool, echo=False)
 
