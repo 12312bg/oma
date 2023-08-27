@@ -5,6 +5,7 @@ import re
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from typing import Generator
+from contextlib import contextmanager
 from sqlalchemy.pool import NullPool
 
 from core import settings
@@ -65,14 +66,10 @@ class MyDBManager2:
         self.db.close()
 
 
-from contextlib import contextmanager
-
-
 @contextmanager
 def get_db2():
     db_manager = MyDBManager2()
     try:
         yield db_manager.db
     finally:
-        print('close')
         db_manager.close()
