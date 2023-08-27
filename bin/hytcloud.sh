@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-PATH=$PATH:/root/.nvm/versions/node/v16.19.1/bin
-PATH=$PATH:/root/.nvm/versions/node/v16.14.0/bin/
+
 function start() {
+#  PATH=$PATH:/root/.nvm/versions/node/v16.19.1/bin
+  PATH=$PATH:/root/.nvm/versions/node/v16.14.0/bin/
   pm2 start 'pnpm serve:pro' --cwd '/opt/software/cloud-management'
   cd /opt/software/oma && nohup /root/miniconda3/envs/myenv/bin/python3 /opt/software/oma/main.py &
 }
