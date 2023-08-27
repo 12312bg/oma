@@ -19,5 +19,5 @@ function page_install() {
 }
 function api_install() {
     cd $work_path/oma && pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
-    cd $work_path/cloud-management
+    cd $work_path/cloud-management && $work_node/pnpm install
 }
