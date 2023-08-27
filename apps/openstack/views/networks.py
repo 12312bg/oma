@@ -228,8 +228,6 @@ async def net_update(request_data: OpenstackSubNetUpdate, db=Depends(get_db), _u
                 dhcp_pool.append({'start': i.split(',')[0], 'end': i.split(',')[1]})
         else:
             raise HTTPException(status_code=4045, detail='DHCP地址格式错误')
-    else:
-        dhcp_pool = None
 
     if request_data.dns_nameservers:
         subnet_dns = request_data.dns_nameservers.split('\n')
