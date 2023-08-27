@@ -159,43 +159,36 @@ async def subnet_list(request_data: PageList, db=Depends(get_db), _user=Depends(
 
 @net_router.post("/subnet/add", dependencies=[Depends(check_permission(["vms:subnet:add"]))], summary="子网网络添加")
 async def subnet_add(request_data: OpenstackSubNetCreate, db=Depends(get_db), _user=Depends(get_active_user)):
+    print(jsonable_encoder(request_data))
     opensdk = get_openstacksdk()
     dhcp_pool = []
     dhcp_pool_sql = ''
     _net = net_db.get_filter(db=db, filters={'net_uuid': request_data.network_id})
     if not request_data.gateway_ip:
         request_data.gateway_ip = None
-    if request_data.is_dhcp_enabled:
-        dhcp_pool_sql = request_data.allocation_pools.replace('\n', '\\n')
-        for i in request_data.allocation_pools.split('\n'):
-            dhcp_pool.append({'start': i.split(',')[0], 'end': i.split(',')[1]})
 
+    subbet_data = {
+        'network_id': request_data.network_id,
+        'name': request_data.name,
+        'cidr': request_data.cidr,
+        'ip_version': request_data.ip_version[-1],
+        'gateway_ip': request_data.gateway_ip,
+        'is_dhcp_enabled': request_data.is_dhcp_enabled
+    }
     if request_data.dns_nameservers:
         subnet_dns = request_data.dns_nameservers.split('\n')
-        dns_sql = request_data.dns_nameservers.replace('\n', '\\n')
+        dns_sql = request_data.dns_nameservers
+        subbet_data['dns_nameservers'] = subnet_dns
     else:
         dns_sql = None
-        subnet_dns = None
-    if request_data.subnet_is_pools:
-        subbet_data = {
-            'network_id': request_data.network_id,
-            'name': request_data.name,
-            'cidr': request_data.cidr,
-            'ip_version': request_data.ip_version[-1],
-            'gateway_ip': request_data.gateway_ip,
-            'enable_dhcp': request_data.is_dhcp_enabled,
-            'dns_nameservers': subnet_dns,
-            'allocation_pools': dhcp_pool
-        }
-    else:
-        subbet_data = {
-            'network_id': request_data.network_id,
-            'name': request_data.name,
-            'cidr': request_data.cidr,
-            'ip_version': request_data.ip_version[-1],
-            'gateway_ip': request_data.gateway_ip,
-            'enable_dhcp': request_data.is_dhcp_enabled
-        }
+        subbet_data['dns_nameservers'] = None
+    if request_data.allocation_pools:
+        dhcp_pool_sql = request_data.allocation_pools
+        for i in request_data.allocation_pools.split('\n'):
+            dhcp_pool.append({'start': i.split(',')[0], 'end': i.split(',')[1]})
+        subbet_data['allocation_pools'] = dhcp_pool
+
+    print('cccccccccccc', subbet_data)
     subnet = sub_network_active.add_subnet(**subbet_data)
     run_in_background(wait_network_port_status, args=(opensdk, subnet, db, subnet, _user.id, "ACTIVE", 'add_subnet'))
     subnetdata = {
@@ -233,12 +226,12 @@ async def net_update(request_data: OpenstackSubNetUpdate, db=Depends(get_db), _u
         request_data.dns_nameservers = None
         request_data.allocation_pools = None
     if request_data.allocation_pools and ',' in request_data.allocation_pools:
-        for i in request_data.allocation_pools.split('\\n'):
+        for i in request_data.allocation_pools.split('\n'):
             dhcp_pool.append({'start': i.split(',')[0], 'end': i.split(',')[1]})
     else:
         raise HTTPException(status_code=4045, detail='DHCP地址格式错误')
     if request_data.dns_nameservers:
-        subnet_dns = request_data.dns_nameservers.split('\\n')
+        subnet_dns = request_data.dns_nameservers.split('\n')
     else:
         subnet_dns = None
     _net = subnet_db.get(db=db, id=request_data.id)

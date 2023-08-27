@@ -40,10 +40,10 @@ def subnet_sync(i, db=get_dbs(), update=False):
             new_data[k] = int(dt_obj.timestamp())
         elif k == "dns_nameservers":
             dns = eval(f'i.{v}')
-            new_data[k] = "\\n".join(dns)
+            new_data[k] = "\n".join(dns)
         elif k == "allocation_pools":
             pool = [item['start'] + ',' + item['end'] for item in eval(f'i.{v}')]
-            new_data[k] = "\\n".join(pool)
+            new_data[k] = "\n".join(pool)
         elif k == "is_gateway_enabled":
             if i.gateway_ip:
                 new_data[k] = True
