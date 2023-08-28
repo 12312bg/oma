@@ -14,7 +14,7 @@ from . import get_dbs
 
 
 @exception_pass
-def host_sync(i, db=get_dbs(), update=False):
+def host_sync(i, db=get_dbs(), opensdk=None, update=False):
     _add = OpenstackFormats.host['fileds']
     ii = i.to_dict()
     new_data = {}

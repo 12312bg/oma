@@ -7,8 +7,8 @@ from apps.openstack.openstakapis import get_openstacksdk
 
 
 @exception_pass
-def volume_sync(i, db=get_dbs(), update=False):
-    opensdk = get_openstacksdk()
+def volume_sync(i, db=get_dbs(), opensdk=None, update=False):
+    opensdk = get_openstacksdk(db)
     if isinstance(i, str):
         i = opensdk.conn.volume.find_volume(i, all_projects=True)
     new_data = {}

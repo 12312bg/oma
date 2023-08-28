@@ -14,6 +14,7 @@ from utils.response import respon_200, respon_2000
 from utils.exception import ExceptionStatus
 from ..crud import cluster_db, resource_db, instance_db, volume_db, image_db, net_db, host_db
 from ..schemas import PageList, DataInfo, DataDelete, ClusterUpdate, ClusterCreate, OpenstackResourcesUpdate, OpenstackResourcesCreate
+from ..openstakapis import get_openstacksdk
 from apps.common.depends import check_permission, get_active_user, insert_log
 from apps.openstack.rsync.all_sync import allsync, allupdate
 
@@ -173,13 +174,15 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
 
 @resource_router.post("/rsync/update", summary="资源详情")
 async def resource_info(db=Depends(get_db)):
-    allupdate(db=db)
+    opensdk = get_openstacksdk(db)
+    allupdate(db=db, opensdk=opensdk)
     return respon_200(data='')
 
 
 @resource_router.post("/rsync/info", summary="资源详情", dependencies=[Depends(check_permission(["vms:resource:info"]))])
 async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
-    allsync(db=db)
+    opensdk = get_openstacksdk(db)
+    allsync(db=db, opensdk=opensdk)
     _host = host_db.get_list(db=db, page=0)
     return respon_200(data='')
 

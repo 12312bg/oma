@@ -60,7 +60,7 @@ async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(g
 
 @image_router.post("/image/add", dependencies=[Depends(check_permission(["vms:image:add"]))], summary="镜像添加")
 async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db), _user=Depends(get_active_user)):
-    opensdk = get_openstacksdk()
+    opensdk = get_openstacksdk(db)
     if request_data.hw_boot_menu:
         hw_boot_menu = 'true'
     else:
@@ -92,6 +92,7 @@ async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db), _use
         request_data.user_id = _user.id
         db_obj = image_db.create_one(db=db, obj_in=request_data)
         image_actives.openstack_import_image(
+            opensdk,
             image,
             method='web-download',
             uri=request_data.image_soure_value
@@ -99,7 +100,7 @@ async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db), _use
         db_obj = image_db.update_one(db=db, db_obj=db_obj, obj_in={'status': 'importing'})
         background_thread = run_in_background(wait_image_import, args=(opensdk, image, db, db_obj,))
     else:
-        image = image_actives.create_image_local(filename=request_data.file_path, **image_params)
+        image = image_actives.create_image_local(opensdk, filename=request_data.file_path, **image_params)
         request_data.create_time = int(time.time())
         request_data.update_time = int(time.time())
         request_data.image_uuid = image.id
@@ -112,7 +113,7 @@ async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db), _use
 
 @image_router.post("/image/delete", dependencies=[Depends(check_permission(["vms:image:delete"]))], summary="镜像删除")
 async def image_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
-    opensdk = get_openstacksdk()
+    opensdk = get_openstacksdk(db)
     for i in request_data.ids:
         _image = image_db.get_one(db=db, id=int(i))
         image_db.update_one(db=db, db_obj=_image, obj_in={'status': 'deleted'})
@@ -134,6 +135,7 @@ async def image_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends(ge
 
 @image_router.post("/image/update", dependencies=[Depends(check_permission(["vms:image:update"]))], summary="镜像更新")
 async def image_update(request_data: OpenstackImageUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
+    opensdk = get_openstacksdk(db)
     open_data = {}
     open_dict = jsonable_encoder(request_data)
     for i in open_dict:
@@ -148,7 +150,7 @@ async def image_update(request_data: OpenstackImageUpdate, db=Depends(get_db), _
             if open_dict.get(i):
                 open_data[i] = open_dict.get(i)
     _image = image_db.get(db=db, id=request_data.id)
-    image_actives.openstack_update_image(_image.image_uuid, **open_data)
+    image_actives.openstack_update_image(opensdk, _image.image_uuid, **open_data)
     data = image_db.update_one(db=db, db_obj=_image, obj_in=request_data)
     return respon_200(data=data, msg='修改成功')
 

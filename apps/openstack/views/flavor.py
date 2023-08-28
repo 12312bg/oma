@@ -18,6 +18,7 @@ from ..crud import flavor_db
 from ..schemas import PageList, DataInfo, DataDelete, OpenstackFlavorUpdate, OpenstackFlavorCreate
 from apps.common.depends import check_permission, get_active_user, insert_log
 from apps.openstack.active.flavor import flavor_actives
+from ..openstakapis import get_openstacksdk
 
 flavor_router = APIRouter(tags=['flavor'])
 
@@ -36,6 +37,7 @@ async def flavor_list(request_data: PageList, db=Depends(get_db), _user=Depends(
 
 @flavor_router.post("/flavor/add", dependencies=[Depends(check_permission(["vms:flavor:add"]))], summary="类型添加")
 async def flavor_add(request_data: OpenstackFlavorCreate, db=Depends(get_db), _user=Depends(get_active_user)):
+    opensdk = get_openstacksdk(db)
     _flavor = flavor_db.get_filter(db=db, filters={'ram': request_data.ram, 'vcpus': request_data.vcpus, 'disk': request_data.disk, 'name': request_data.name})
     if _flavor:
         raise HTTPException(status_code=ExceptionStatus.CODE_4301_EXCE['code'], detail=ExceptionStatus.CODE_4301_EXCE['msg'])
@@ -45,7 +47,7 @@ async def flavor_add(request_data: OpenstackFlavorCreate, db=Depends(get_db), _u
         'vcpus': request_data.vcpus,
         'disk': request_data.disk
     }
-    flavor = flavor_actives.openstack_add_flavor(**flavor_data)
+    flavor = flavor_actives.openstack_add_flavor(opensdk, **flavor_data)
     request_data.flavor_uuid = flavor.id
     request_data.status = "ACTIVE"
     request_data.create_time = int(time.time())
@@ -56,10 +58,10 @@ async def flavor_add(request_data: OpenstackFlavorCreate, db=Depends(get_db), _u
 
 @flavor_router.post("/flavor/delete", dependencies=[Depends(check_permission(["vms:flavor:delete"]))], summary="类型删除")
 async def flavor_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
-    print(jsonable_encoder(request_data))
+    opensdk = get_openstacksdk(db)
     for i in request_data.ids:
         _flavor = flavor_db.get(db=db, id=int(i))
-        flavor_actives.openstack_delete_flavor(_flavor.flavor_uuid, is_except=False)
+        flavor_actives.openstack_delete_flavor(opensdk, _flavor.flavor_uuid, is_except=False)
         data = flavor_db.remove(db=db, id=int(i))
     return respon_200(data='')
 

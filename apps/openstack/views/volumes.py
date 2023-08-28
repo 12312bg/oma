@@ -55,14 +55,14 @@ async def volume_list(request_data: PageList, db=Depends(get_db), _user=Depends(
 
 @volume_router.post("/volume/add", dependencies=[Depends(check_permission(["vms:volume:add"]))], summary="卷添加")
 async def volume_add(request_data: OpenstackVolumeCreate, db=Depends(get_db), _user=Depends(get_active_user)):
-    opensdk = get_openstacksdk()
+    opensdk = get_openstacksdk(db)
     for v in request_data.dataDisk:
         # "volume_type": 'ceph'
         vol = {
             "name": v.get('volume_name'),
             "size": v.get('size')
         }
-        volume = volume_actives.add(**vol)
+        volume = volume_actives.add(opensdk, **vol)
         request_data.user_id = _user.id
         request_data.volume_uuid = volume.id
         request_data.volume_name = v.get('volume_name')
@@ -76,10 +76,10 @@ async def volume_add(request_data: OpenstackVolumeCreate, db=Depends(get_db), _u
 
 @volume_router.post("/volume/attachment", dependencies=[Depends(check_permission(["vms:volume:attach"]))], summary="卷挂载")
 async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _user=Depends(get_active_user)):
-    opensdk = get_openstacksdk()
+    opensdk = get_openstacksdk(db)
     volume_uuid = request_data.volume_uuid
     db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": volume_uuid})
-    volume_actives.create_attachment(instance_uuid=request_data.instance_uuid, volume_uuid=volume_uuid)
+    volume_actives.create_attachment(opensdk, instance_uuid=request_data.instance_uuid, volume_uuid=volume_uuid)
     db_obj = volume_db.update_one(db=db, obj_in={'status': 'reserved'}, db_obj=db_vol)
     run_in_background(wait_volume_status, args=(opensdk, volume_uuid, db, jsonable_encoder(db_obj), 'in-use'))
     return respon_200(data=db_obj)
@@ -87,10 +87,11 @@ async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _use
 
 @volume_router.post("/volume/detach", dependencies=[Depends(check_permission(["vms:volume:detach"]))], summary="卷分离")
 async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _user=Depends(get_active_user)):
-    opensdk = get_openstacksdk()
+    opensdk = get_openstacksdk(db)
     volume_uuid = request_data.volume_uuid
     db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": volume_uuid})
     volume_actives.delete_attachment(
+        opensdk,
         volume=request_data.volume_uuid,
         server=db_vol.instance_uuid
     )
@@ -101,10 +102,10 @@ async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _use
 
 @volume_router.post("/volume/resize", dependencies=[Depends(check_permission(["vms:volume:resize"]))], summary="卷扩容")
 async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _user=Depends(get_active_user)):
-    opensdk = get_openstacksdk()
+    opensdk = get_openstacksdk(db)
     volume_uuid = request_data.volume_uuid
     db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": volume_uuid})
-    volume = volume_actives.resize(volume_uuid=volume_uuid, size=request_data.new_size)
+    volume = volume_actives.resize(opensdk, volume_uuid=volume_uuid, size=request_data.new_size)
     volume_db.update_one(db=db, db_obj=db_vol, obj_in={'size': request_data.new_size})
     run_in_background(wait_volume_status, args=(opensdk, volume, db, db_vol, 'available'))
     return respon_200(data='db_obj')
@@ -113,15 +114,16 @@ async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _use
 @volume_router.post("/volume/snapshot/add", dependencies=[Depends(check_permission(["vms:volume:addsnapshot"]))], summary="卷快照")
 async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _user=Depends(get_active_user)):
     print(jsonable_encoder(request_data))
+    opensdk = get_openstacksdk(db)
     volume_uuid = request_data.volume_uuid
-    db_vol = volume_db.get_filter(db=db, filters={"volume_uuid": volume_uuid})
-    volume = volume_actives.create_snapshot(volume_uuid=volume_uuid, snapshot_name=request_data.snapshot_name)
+    volume_db.get_filter(db=db, filters={"volume_uuid": volume_uuid})
+    volume_actives.create_snapshot(opensdk, volume_uuid=volume_uuid, snapshot_name=request_data.snapshot_name)
     return respon_200(data='db_obj')
 
 
 @volume_router.post("/volume/delete", dependencies=[Depends(check_permission(["vms:volume:delete"]))], summary="卷删除")
 async def volume_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
-    opensdk = get_openstacksdk()
+    opensdk = get_openstacksdk(db)
     for i in request_data.ids:
         _vol = volume_db.get(db=db, id=int(i))
         if volume_actives.get_one(_vol.volume_uuid) is None:
@@ -131,7 +133,7 @@ async def volume_delete(request_data: DataDelete, db=Depends(get_db), _user=Depe
                 return respon_2000(data='', code=4044, msg='卷正在使用中无法删除')
             volume_db.update_one(db=db, db_obj=_vol, obj_in={'status': 'deleting'})
             if _vol.volume_uuid:
-                volume_actives.delete(_vol.volume_uuid)
+                volume_actives.delete(opensdk, _vol.volume_uuid)
                 run_in_background(wait_volume_status, args=(opensdk, _vol.volume_uuid, db, jsonable_encoder(_vol), 'deleted', 'delete'))
             else:
                 data = volume_db.remove(db=db, id=int(i))
@@ -146,8 +148,9 @@ async def permission_inf(request_data: DataInfo, db=Depends(get_db), _user=Depen
 
 @volume_router.post("/volume/update", summary="卷更新")
 async def volume_update(request_data: OpenstackVolumeUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
+    opensdk = get_openstacksdk(db)
     for i in request_data.dataDisk:
         volume_obj = volume_db.get(db=db, id=i['uniqueId'])
-        volume_actives.renma(volume_uuid=volume_obj.volume_uuid, name=i['volume_name'])
+        volume_actives.renma(opensdk, volume_uuid=volume_obj.volume_uuid, name=i['volume_name'])
         data = volume_db.update_one(db=db, db_obj=volume_obj, obj_in={'volume_name': i['volume_name']})
     return respon_200(data='')

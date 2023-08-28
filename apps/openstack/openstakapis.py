@@ -33,7 +33,7 @@ class OpenstackApis(object):
             user_domain_name=self.user_domain_name,
             project_domain_name=self.project_domain_name,
             identity_cache_seconds=30000,
-            timeit=1000,
+            timeit=1,
             identity_provider_recheck_frequencies=100
         )
         return conn
@@ -96,8 +96,7 @@ class OpenstackApis(object):
         pass
 
 
-def get_openstacksdk():
-    db = get_dbs()
+def get_openstacksdk(db):
     try:
         cloud_obj = cluster_db.get_filter(db=db, filters={})
         username = cloud_obj.username
@@ -107,8 +106,6 @@ def get_openstacksdk():
         project_domain_name = 'Default'
         auth_url = cloud_obj.url
         opensdk = OpenstackApis(auth_url, project_name, username, password, user_domain_name, project_domain_name)
-        db.close()
         return opensdk
     except:
         logger.error('OpenStack异常,检查openstack集群')
-        db.close()

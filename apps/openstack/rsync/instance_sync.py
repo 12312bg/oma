@@ -10,13 +10,13 @@ from db.database import get_dbs
 
 
 @exception_pass
-def instance_sync(i, db=get_dbs(),update=False):
+def instance_sync(i, db=get_dbs(), opensdk=None, update=False):
     if isinstance(i, str):
         i = instance_active.get_one(i)
     comm = {'networks_names': [], 'networks_ids': [], 'ipv4': [], 'ipv6': [], "ips": []}
     for net in i.addresses:
         comm['networks_names'].append(net)
-        _net = network_active.find_net(net_uuid=net)
+        _net = network_active.find_net(opensdk=opensdk, net_uuid=net)
         comm['networks_ids'].append(_net.id)
         for ipinfo in i.addresses[net]:
             comm['ips'].append(ipinfo.get('addr'))
@@ -43,7 +43,7 @@ def instance_sync(i, db=get_dbs(),update=False):
         elif k == 'user_id':
             new_data[k] = OpenstackFormats.instance_data['default'][k]
         elif k == "flavor_id":
-            _flavor = flavor_actives.flavor_find(flavor_uuid=i.flavor.id)
+            _flavor = flavor_actives.flavor_find(opensdk, flavor_uuid=i.flavor.id)
             if _flavor:
                 new_data[k] = _flavor.id
             else:

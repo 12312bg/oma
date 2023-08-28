@@ -19,14 +19,14 @@ from apps.openstack.active.volume import volume_actives
 from db.database import get_dbs
 
 
-def delete_instance_clear(db, instance):
+def delete_instance_clear(db, instance, opensdk):
     volume_ = volume_db.get_list(db=db, page=0, filters={'instance_uuid': instance.id})
     volume_data = volume_['dataList']
     for i in volume_data:
         if i.is_bootable:
             volume_db.remove(db=db, id=i.id)
         else:
-            _volume = volume_actives.get_one(i.volume_uuid)
+            _volume = volume_actives.get_one(opensdk, i.volume_uuid)
             volume_sync(_volume, db=db)
     netprot_ = network_port_db.get_list(db=db, page=0, filters={'instance_uuid': instance.id})
     netprot_data = netprot_['dataList']
@@ -49,7 +49,7 @@ def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE", active=
                 db = get_dbs()
                 network_port_db.remove(db=db, id=net.id)
                 db.close()
-            delete_instance_clear(db, instance)
+            delete_instance_clear(db, instance, opensdk)
         elif status == "VERIFY_RESIZE":
             # instance = opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
             opensdk.conn.compute.confirm_server_resize(instance)
@@ -70,8 +70,8 @@ def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE", active=
 def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None, user_id=1):
     # 异步任务的代码
     try:
-        vms = opensdk.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=10, wait=300)
-        ports = opensdk.network.ports(details=True, all_projects=all, device_id=vms.id)
+        vms = opensdk.conn.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=10, wait=300)
+        ports = opensdk.conn.network.ports(details=True, all_projects=all, device_id=vms.id)
         for i in ports:
             data_add = {'network_id': i.network_id, 'port_uuid': i.id, 'device_owner': i.device_owner,
                         'status': 'ACTIVE', 'mac_address': i.mac_address, 'create_time': int(time.time()), 'device_id': i.device_id,
@@ -82,14 +82,14 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None, user_id=
         if disk_data:
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': 'attaching'})
             for disk in disk_data:
-                volume = volume_actives.openstack_create_volume(size=disk['size'], name=disk.get('name', 'disk'))
+                volume = volume_actives.openstack_create_volume(opensdk, size=disk['size'], name=disk.get('name', 'disk'))
                 volume_db.create_one(db=db, obj_in={'volume_name': disk.get('name', 'disk'), 'size': disk.get('size'), 'user_id': user_id,
                                                     'create_time': int(time.time()), 'volume_uuid': volume.id, 'instance_uuid': '',
                                                     'status': 'available'})
-                img = volume_actives.openstack_attachment_volume(server=vms.id, volume=volume.id)
+                img = volume_actives.openstack_attachment_volume(opensdk, server=vms.id, volume=volume.id)
                 volume_sync(img, db=db, update=True)
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': vms.status})
-        instance_sync(vms, db=db, update=True)
+        instance_sync(vms, db=db, opensdk=opensdk, update=True)
     except Exception as e:
         # instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': "ERROR"})
         logger.error(e)

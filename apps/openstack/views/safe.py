@@ -69,6 +69,7 @@ async def safe_group_rule_list(request_data: PageList, db=Depends(get_db), _user
 
 @safe_router.post("/safe/rule/add", dependencies=[Depends(check_permission(["network:rule:add"]))], summary="安全组规则添加")
 async def safe_group_rule_add(request_data: OpenstackGroupRuleCreate, db=Depends(get_db), _user=Depends(get_active_user)):
+    opensdk = get_openstacksdk(db)
     group = safe_group_db.get_filter(db=db, filters={'name': 'default'})
     if not request_data.port_range_max:
         request_data.port_range_max = request_data.port_range_min
@@ -82,7 +83,7 @@ async def safe_group_rule_add(request_data: OpenstackGroupRuleCreate, db=Depends
                 request_data.remote_ip_prefix = '::/0'
 
     request_data.security_group_id = group.group_uuid
-    _rule = network_active.openstack_create_security_group_rule(request_data)
+    _rule = network_active.openstack_create_security_group_rule(opensdk, request_data)
     request_data.rule_uuid = _rule.id
     data = safe_group_rule_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
@@ -90,9 +91,10 @@ async def safe_group_rule_add(request_data: OpenstackGroupRuleCreate, db=Depends
 
 @safe_router.post("/safe/rule/delete", dependencies=[Depends(check_permission(["network:rule:delete"]))], summary="安全组规则删除")
 async def safe_group_rule_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
+    opensdk = get_openstacksdk(db)
     for i in request_data.ids:
         _rule = safe_group_rule_db.get(db=db, id=int(i))
-        network_active.openstack_delete_security_group_rule(_rule.rule_uuid)
+        network_active.openstack_delete_security_group_rule(opensdk, _rule.rule_uuid)
         safe_group_rule_db.remove(db=db, id=int(i))
     return respon_200(data='')
 
