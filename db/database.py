@@ -14,7 +14,7 @@ import pymysql
 # pymysql.install_as_MySQLdb()
 # 创建数据库引擎
 # engine = create_engine(settings.DATABASE_URI, poolclass=NullPool, echo=False)
-engine = create_engine(settings.DATABASE_URI, pool_size=20, echo=False)
+engine = create_engine(settings.DATABASE_URI, pool_size=50, echo=False)
 
 # 创建数据库会话
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
@@ -36,6 +36,7 @@ def init_db(app):
 
 def get_dbs():
     db = SessionLocal()
+    db.commit()
     return db
 
 

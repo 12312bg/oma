@@ -8,7 +8,7 @@ from apps.openstack.active.network import network_active
 from apps.openstack.active.instance import host_active
 from apps.openstack.active import instance_active, volume_actives, image_actives, flavor_actives, netport_active, sub_network_active
 from utils.custom_log import my_logger
-from db.database import get_dbs
+
 
 
 def sync_instances(db, update=False):
