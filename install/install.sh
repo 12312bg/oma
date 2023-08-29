@@ -25,17 +25,17 @@ EOF
     systemctl enable mysqld
     systemctl start mysqld
     mysql_secure_installation
-    mysql -h127.0.0.1 -P3307 -pRoot123! oma < $work_path/oma/oma.sql
+    mysql -h127.0.0.1 -P3307 -pRoot123! oma < $work_path/oma/install/oma.sql
 }
 
 function app_install() {
     cd $work_path/oma && pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
-    cd $work_path/cloud-management && $work_node/pnpm install
+    cd $work_path/cloud-management && pnpm install
 }
 
 function run_init() {
-    \cp $work_path/oma/bin/hytcloud.service /etc/systemd/system
-    \cp $work_path/oma/bin/hytcloud.sh /etc/init.d/hytcloud
+    \cp $work_path/oma/install/hytcloud.service /etc/systemd/system
+    \cp $work_path/oma/install/hytcloud.sh /etc/init.d/hytcloud
     chmod +x /etc/init.d/hytcloud
     systemctl daemon-reload
     systemctl enable hytcloud

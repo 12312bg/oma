@@ -6,7 +6,7 @@
 str01="\033[34m 外网正常 \033[0m"
 str01_1="\033[35m 外网外网异常 \033[0m"
 str10="\033[34m==========完成部署==========\033[0m"
-koll_path='/data/apps/oma/apps/openstack/kolla'
+koll_path='/opt/software/oma/install/kolla'
 #read -p $'\033[0;36mEnter the name: \033[0m' name
 
 function check() {
