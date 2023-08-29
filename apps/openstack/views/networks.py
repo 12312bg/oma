@@ -55,7 +55,7 @@ async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db), _user=De
         'shared': request_data.is_shared}
     if request_data.provider_network_type == 'flat':
         del net_data['provider_segmentation_id']
-    network = network_active.openstack_add_net(**net_data)
+    network = network_active.openstack_add_net(opensdk=opensdk, **net_data)
     request_data.net_uuid = network.id
     _net = net_db.create_one(db=db, obj_in=request_data)
 
@@ -110,10 +110,11 @@ async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db), _user=De
 
 @net_router.post("/net/delete", dependencies=[Depends(check_permission(["vms:net:delete"]))], summary="网络删除")
 async def net_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
+    opensdk = get_openstacksdk(db)
     if request_data.ids:
         for i in request_data.ids:
             _net = net_db.get(db=db, id=int(i))
-            network_active.openstack_delete_net(_net.net_uuid)
+            network_active.openstack_delete_net(opensdk, _net.net_uuid)
             data = net_db.remove(db=db, id=int(i))
     return respon_200(data="")
 
@@ -147,7 +148,6 @@ async def subnet_list(request_data: PageList, db=Depends(get_db), _user=Depends(
         filters['network_id'] = request_data.net_uuid
     data = subnet_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters)
     for i in data['dataList']:
-
         _user = users_db.get_one(db=db, id=i.user_id)
         i.username = ''
         if _user:
@@ -208,7 +208,7 @@ async def subnet_delete(request_data: DataDelete, db=Depends(get_db), _user=Depe
             sub_network_active.openstack_delete_subnet(opensdk, _net.subnet_uuid)
             prot_data = network_port_db.get_list(db=db, page=0, filters={'subnet_uuid': _net.subnet_uuid})
             for p in prot_data['dataList']:
-                netport_active.openstack_delete_netport(p.port_uuid)
+                netport_active.openstack_delete_netport(opensdk, p.port_uuid)
                 network_port_db.remove(db=db, id=p.id)
             data = subnet_db.remove(db=db, id=int(i))
     return respon_200(data="")
@@ -263,6 +263,7 @@ async def netport_list(request_data: PageList, db=Depends(get_db), _user=Depends
 
 @net_router.post("/netport/add", dependencies=[Depends(check_permission(["vms:netport:add"]))], summary="网络端口列表")
 async def netport_add(request_data: OpenstackNetPortCreate, db=Depends(get_db), _user=Depends(get_active_user)):
+    opensdk = get_openstacksdk(db)
     subnet_uuid = request_data.subnet_uuid
     _data = {
         "name": request_data.name,
@@ -274,7 +275,7 @@ async def netport_add(request_data: OpenstackNetPortCreate, db=Depends(get_db), 
         _data['fixed_ips'] = [{'ip_address': request_data.ip}]
     elif request_data.port_type == 'subnet':
         _data['fixed_ips'] = [{'subnet_id': subnet_uuid}]
-    _port = netport_active.openstack_add_netport(**_data)
+    _port = netport_active.openstack_add_netport(opensdk, **_data)
     request_data.fixed_ips = json.dumps(_port.fixed_ips)
     request_data.ip = _port.fixed_ips[0]['ip_address']
     request_data.mac_address = _port.mac_address
@@ -287,10 +288,11 @@ async def netport_add(request_data: OpenstackNetPortCreate, db=Depends(get_db), 
 
 @net_router.post("/netport/delete", dependencies=[Depends(check_permission(["vms:netport:delete"]))], summary="网络端口删除")
 async def netport_add(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
+    opensdk = get_openstacksdk(db)
     if request_data.ids:
         for i in request_data.ids:
             _net = network_port_db.get(db=db, id=int(i))
-            netport_active.openstack_delete_netport(_net.port_uuid, is_except=False)
+            netport_active.openstack_delete_netport(opensdk, _net.port_uuid, is_except=False)
             data = network_port_db.remove(db=db, id=int(i))
     return respon_200(data="")
 
@@ -301,7 +303,7 @@ async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db
     _port = network_port_db.get(db=db, id=request_data.id)
     network_port = opensdk.conn.network.get_port(_port.port_uuid)
     network_port.name = request_data.name
-    netport_active.openstack_update_netport(network_port)
+    netport_active.openstack_update_netport(opensdk, network_port)
     data = network_port_db.update_one(db=db, db_obj=_port, obj_in=request_data)
     return respon_200(data=data)
 
@@ -314,7 +316,7 @@ async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_
     print(ret.status_code, ret.text)
     if ret.status_code != 200:
         raise HTTPException(status_code=ExceptionStatus.CODE_4104_EXCE['code'], detail="关联失败")
-    network_port = netport_active.openstack_netport_list(request_data.port_uuid)
+    network_port = netport_active.openstack_netport_list(opensdk, request_data.port_uuid)
     update_data = {'device_id': request_data.instance_uuid, 'instance_uuid': request_data.instance_uuid,
                    'status': 'ACTIVE',
                    'device_owner': network_port.device_owner, 'binding_host_id': network_port.binding_host_id}
