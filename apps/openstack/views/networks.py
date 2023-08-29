@@ -304,7 +304,7 @@ async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db
     network_port = opensdk.conn.network.get_port(_port.port_uuid)
     network_port.name = request_data.name
     netport_active.openstack_update_netport(opensdk, network_port)
-    data = network_port_db.update_one(db=db, db_obj=_port, obj_in=request_data)
+    data = network_port_db.update_one(db=db, db_obj=_port, obj_in={'name': request_data.name})
     return respon_200(data=data)
 
 
