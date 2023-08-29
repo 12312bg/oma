@@ -78,7 +78,7 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None, user_id=
                         "fixed_ips": json.dumps(i.fixed_ips), "user_id": user_id}
             network_port_db.create_one(db=db, obj_in=data_add)
         if vms.attached_volumes:
-            volume_db.create_one(db=db, obj_in={'volume_name': 'os_disk', 'size': vms.attached_volumes[0]['size'], 'user_id': user_id, 'create_time': int(time.time()),
+            volume_db.create_one(db=db, obj_in={'volume_name': 'os_disk', 'user_id': user_id, 'create_time': int(time.time()),
                                                 'volume_uuid': vms.attached_volumes[0]['id'], 'instance_uuid': '',
                                                 'status': 'available'})
             volume_sync(vms.attached_volumes[0]['id'], db=db, update=True)
