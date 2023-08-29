@@ -1,17 +1,6 @@
 #!/usr/bin/env bash
-PATH=$PATH:/root/.nvm/versions/node/v16.19.1/bin
+export PATH=/opt/anaconda3/bin/python3:/root/.nvm/versions/node/v16.19.1/bin:/opt/software/anaconda3/bin:/opt/anaconda3/envs/myenv/bin/python3:$PATH
 cd /opt/software/oma
-nohup /root/miniconda3/envs/myenv/bin/python3 /opt/software/oma/main.py &
+which python3
+nohup python3 /opt/software/oma/main.py &
 pm2 start 'pnpm dev' --cwd '/opt/software/cloud-management'
-
-case "$1" in
-start)
-  echo '----start----'
-  ;;
-stop)
-  echo '----start----'
-  ;;
-restart)
-  echo '----start----'
-  ;;
-*)

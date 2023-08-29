@@ -4,9 +4,9 @@
   tasks:
     - name: Copy local script to remote hosts
       copy:
-        src: kollainit.sh
-        dest: /tmp/kollainit.sh
+        src: ../openstack_one_install.sh
+        dest: /tmp/kollainstall.sh
         mode: '0755'
 
     - name: Execute remote script
-      script: /tmp/kollainit.sh
+      script: /tmp/kollainstall.sh
