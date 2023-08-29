@@ -1,11 +1,7 @@
 import openstack
 import sys, json
-from openstack import connection
 import requests
-from db.database import get_dbs
-from fastapi import HTTPException
-from openstack import exceptions
-from utils.exception import ExceptionStatus
+import traceback
 from apps.openstack.crud import cluster_db
 from utils.loggers import logger
 
@@ -31,10 +27,10 @@ class OpenstackApis(object):
             username=self.username,
             password=self.password,
             user_domain_name=self.user_domain_name,
-            project_domain_name=self.project_domain_name,
-            identity_cache_seconds=30000,
-            timeit=1,
-            identity_provider_recheck_frequencies=100
+            project_domain_name=self.project_domain_name
+            # identity_cache_seconds=30000,
+            # timeit=1,
+            # identity_provider_recheck_frequencies=100
         )
         return conn
 
@@ -99,6 +95,7 @@ class OpenstackApis(object):
 def get_openstacksdk(db):
     try:
         cloud_obj = cluster_db.get_filter(db=db, filters={})
+        print(cloud_obj.id)
         username = cloud_obj.username
         password = cloud_obj.password
         user_domain_name = 'Default'
@@ -107,5 +104,7 @@ def get_openstacksdk(db):
         auth_url = cloud_obj.url
         opensdk = OpenstackApis(auth_url, project_name, username, password, user_domain_name, project_domain_name)
         return opensdk
-    except:
+    except Exception as e:
         logger.error('OpenStack异常,检查openstack集群')
+        traceback.print_exc()
+        get_openstacksdk(db)
