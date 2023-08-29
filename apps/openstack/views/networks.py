@@ -275,7 +275,7 @@ async def netport_add(request_data: OpenstackNetPortCreate, db=Depends(get_db), 
         _data['fixed_ips'] = [{'ip_address': request_data.ip}]
     elif request_data.port_type == 'subnet':
         _data['fixed_ips'] = [{'subnet_id': subnet_uuid}]
-    _port = netport_active.openstack_add_netport(opensdk, **_data)
+    _port = netport_active.openstack_add_netport(opensdk=opensdk, **_data)
     request_data.fixed_ips = json.dumps(_port.fixed_ips)
     request_data.ip = _port.fixed_ips[0]['ip_address']
     request_data.mac_address = _port.mac_address
