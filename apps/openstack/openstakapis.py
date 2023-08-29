@@ -105,6 +105,6 @@ def get_openstacksdk(db):
         opensdk = OpenstackApis(auth_url, project_name, username, password, user_domain_name, project_domain_name)
         return opensdk
     except Exception as e:
-        logger.error('OpenStack异常,检查openstack集群')
+        logger.error(f'OpenStack异常,检查openstack集群{str(traceback.print_exc())}')
         traceback.print_exc()
         get_openstacksdk(db)
