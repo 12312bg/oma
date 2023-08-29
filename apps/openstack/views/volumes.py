@@ -126,7 +126,7 @@ async def volume_delete(request_data: DataDelete, db=Depends(get_db), _user=Depe
     opensdk = get_openstacksdk(db)
     for i in request_data.ids:
         _vol = volume_db.get(db=db, id=int(i))
-        if volume_actives.get_one(_vol.volume_uuid) is None:
+        if volume_actives.get_one(opensdk, _vol.volume_uuid) is None:
             volume_db.remove(db=db, id=int(i))
         else:
             if _vol.status == 'in-use':
