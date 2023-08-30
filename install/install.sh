@@ -58,6 +58,7 @@ function run_init() {
     systemctl daemon-reload
     systemctl enable hytcloud
     systemctl start hytcloud
+    echo "*/10 * * * * curl -X POST -d '' http://127.0.0.1:8866/api/v1/rsync/update" | crontab -
 }
 case "$1" in
 base_install_repo)
