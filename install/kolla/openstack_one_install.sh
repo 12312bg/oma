@@ -93,9 +93,10 @@ function openstack_install() {
 }
 function openstack_reconfigure() {
   if [ -z "$2" ]; then
+    echo $2
     kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml reconfigure -t $2
   else
-      kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml reconfigure
+    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml reconfigure
   fi
 
 }
