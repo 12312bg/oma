@@ -91,8 +91,8 @@ function openstack_install() {
     kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml deploy
     kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml post-deploy
 }
-function openstack_update() {
-    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml
+function openstack_reconfigure() {
+    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml reconfigure
 }
 function openstack_client() {
   if [ -f "$koll_path/admin-openrc.sh" ]
@@ -140,6 +140,9 @@ openstack_client)
   openstack_client
   echo -e "\033[34m openstack客户端安装成功 \033[0m"
   ;;
+openstack_reconfigure)
+  openstack_reconfigure
+  ;;
 all)
   check
   base_install
@@ -156,7 +159,7 @@ all)
   ;;
 *)
   echo ''
-  echo $"Usage: $0 {base_os_one|check|base_install|koll_install|docker_install|openstack_install|openstack_client|all}"
+  echo $"Usage: $0 {base_os_one|check|base_install|koll_install|docker_install|openstack_install|openstack_client|all|openstack_reconfigure}"
   exit 2
   ;;
 esac
