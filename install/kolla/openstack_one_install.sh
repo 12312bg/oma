@@ -54,22 +54,33 @@ EOF
     systemctl restart docker
     systemctl enable docker
 }
-
+function base_os() {
+     interface=$(ip -o -4 route show to default | awk '{print $5}')
+     ip_address=$(ip -o -4 addr show dev "$interface" | awk '{split($4,a,"/"); print a[1]}')
+     echo $ip_address openstack01 >>/etc/hosts
+     disk="/dev/nvme0n1"
+     echo -e "n\np\n4\n\n\nw" | fdisk "$disk"
+     pvcreate "${disk}p4"
+     vgcreate cinder-volumes "${disk}p4"
+}
 function openstack_install() {
-    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path/kolla --passwords $koll_path/passwords.yml bootstrap-servers
-    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path/kolla --passwords $koll_path/passwords.yml prechecks
-    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path/kolla --passwords $koll_path/passwords.yml pull
-    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path/kolla --passwords $koll_path/passwords.yml deploy
-    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path/kolla --passwords $koll_path/passwords.yml post-deploy
+    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml bootstrap-servers
+    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml prechecks
+    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml pull
+    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml deploy
+    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml post-deploy
 }
 function openstack_client() {
-    docker run -d --name client \
-  --restart always \
-  -v $koll_path/admin-openrc.sh:/admin-openrc.sh:ro \
-  -v $koll_path/scripts/init-runonce:/init-runonce:rw \
-  kolla/centos-binary-openstack-base:train sleep infinity
-
-  docker exec -it client bash /init-runonce
+  if [ -f "$koll_path/admin-openrc.sh" ]
+  then
+      docker run -d --name client \
+    --restart always \
+    -v $koll_path/admin-openrc.sh:/admin-openrc.sh:ro \
+    -v $koll_path/scripts/init-runonce:/init-runonce:rw \
+    kolla/centos-binary-openstack-base:train sleep infinity
+    docker exec -it client bash /init-runonce
+  else
+    echo -e ''
 #  source /admin-openrc.sh
 #  openstack service list
 
@@ -93,6 +104,9 @@ docker_install)
   docker_install
   echo -e "\033[34m docker安装成功 \033[0m"
   ;;
+base_os)
+  base_os
+  ;;
 openstack_install)
   openstack_install
   echo -e "\033[34m openstack安装成功 \033[0m"
@@ -109,6 +123,7 @@ all)
   echo -e "\033[34m kolla装成功 \033[0m"
   docker_install
   echo -e "\033[34m docker安装成功 \033[0m"
+  base_os
   openstack_install
   echo -e "\033[34m openstack安装成功 \033[0m"
   openstack_client
@@ -117,7 +132,7 @@ all)
   ;;
 *)
   echo ''
-  echo $"Usage: $0 {base_install|data_init|app_install|run_init|all}"
+  echo $"Usage: $0 {check|base_install|koll_install|docker_install|openstack_install|openstack_client|all}"
   exit 2
   ;;
 esac
