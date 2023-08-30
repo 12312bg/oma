@@ -1,20 +1,20 @@
 # These initial groups are the only groups required to be modified. The
 # additional groups are for more control of the environment.
 [control]
-openstack01 ansible_port=22
-#control[01:03]     ansible_user=kolla
+openstack01 ansible_port=22 ansible_ssh_pass=Abc123,./
+#control[01:03]     ansible_user=kolla ansible_ssh_pass
 
 [network]
-openstack01 ansible_port=22
+openstack01 ansible_port=22 ansible_ssh_pass=Abc123,./
 
 [compute]
-openstack01 ansible_port=22
+openstack01 ansible_port=22 ansible_ssh_pass=Abc123,./
 
 [monitoring]
-openstack01 ansible_port=22
+openstack01 ansible_port=22 ansible_ssh_pass=Abc123,./
 
 [storage]
-openstack01 ansible_port=22
+openstack01 ansible_port=22 ansible_ssh_pass=Abc123,./
 
 [deployment]
 localhost       ansible_connection=local
