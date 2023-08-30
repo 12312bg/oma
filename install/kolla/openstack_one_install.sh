@@ -81,6 +81,7 @@ function openstack_client() {
     docker exec -it client bash /init-runonce
   else
     echo -e ''
+  fi 
 #  source /admin-openrc.sh
 #  openstack service list
 
