@@ -18,7 +18,7 @@ EOF
 }
 function base_install() {
     yum install nodejs-16.19.1 mysql-community-server  -y
-    pnpm config set registry https://registry.npm.aliyun.com/
+    npm config set registry https://registry.npm.taobao.org/
     npm install pnpm -g
     npm install  pm2 -g
     bash  Miniconda3-latest-Linux-x86_64.sh -b -p /opt/software/anaconda3
