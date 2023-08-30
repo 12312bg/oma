@@ -92,9 +92,12 @@ class OpenstackApis(object):
         pass
 
 
-def get_openstacksdk(db):
+def get_openstacksdk(db, cloud=None):
     try:
-        cloud_obj = cluster_db.get_filter(db=db, filters={})
+        if cloud:
+            cloud_obj = cloud
+        else:
+            cloud_obj = cluster_db.get_filter(db=db, filters={})
         print(cloud_obj.id)
         username = cloud_obj.username
         password = cloud_obj.password
@@ -105,6 +108,6 @@ def get_openstacksdk(db):
         opensdk = OpenstackApis(auth_url, project_name, username, password, user_domain_name, project_domain_name)
         return opensdk
     except Exception as e:
-        logger.error(f'OpenStack异常,检查openstack集群{str(traceback.print_exc())}')
+        logger.error(f'OpenStack异常,检查openstack集群{e}---{str(traceback.print_exc())}')
         traceback.print_exc()
-        get_openstacksdk(db)
+        return None

@@ -175,7 +175,10 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
 @resource_router.post("/rsync/update", summary="资源详情")
 async def resource_info(db=Depends(get_db)):
     opensdk = get_openstacksdk(db)
-    allupdate(db=db, opensdk=opensdk)
+    if opensdk is None:
+        pass
+    else:
+        allupdate(db=db, opensdk=opensdk)
     return respon_200(data='')
 
 
