@@ -23,7 +23,7 @@ function base_install() {
     npm install pnpm -g
     npm install  pm2 -g
     bash  Miniconda3-latest-Linux-x86_64.sh -b -p /opt/software/anaconda3
-    /opt/software/anaconda3/bin/conda install python=3.10.11
+    /opt/software/anaconda3/bin/conda install python=3.10.11 -y
 }
 function data_init() {
     echo 'Root123!'
