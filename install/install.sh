@@ -2,13 +2,8 @@
 work_path=/opt/software
 mkdir -p /opt/software
 
-function base_install() {
-    wget  http://dev.mysql.com/get/mysql57-community-release-el7-10.noarch.rpm
-    yum -y install mysql57-community-release-el7-10.noarch.rpm
+function base_install_repo() {
     curl -fsSL https://rpm.nodesource.com/setup_16.x | sudo bash -
-    yum install  nodejs-16.19.1 -y
-    npm install pnpm -g
-    npm install  pm2 -g
     wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
     bash  Miniconda3-latest-Linux-x86_64.sh -b -p /opt/software/anaconda3
     /opt/software/anaconda3/bin/conda install python=3.10.11
@@ -23,7 +18,13 @@ EOF
     yum install  mysql-community-server mysql-community -y
 
 }
-
+function base_install() {
+    yum install nodejs-16.19.1 mysql-community-server mysql-community -y
+    npm install pnpm -g
+    npm install  pm2 -g
+    bash  Miniconda3-latest-Linux-x86_64.sh -b -p /opt/software/anaconda3
+    /opt/software/anaconda3/bin/conda install python=3.10.11
+}
 function data_init() {
     echo 'Root123!'
     cat > /etc/my.cnf << EOF
@@ -57,6 +58,9 @@ function run_init() {
     systemctl start hytcloud
 }
 case "$1" in
+base_install_repo)
+  base_install_repo
+  ;;
 base_install)
   echo '----base_install----'
   base_install
@@ -73,6 +77,7 @@ run_init)
   run_init
   ;;
 all)
+  base_install_repo
   base_install
   data_init
   app_install
@@ -80,7 +85,7 @@ all)
   ;;
 *)
   echo ''
-  echo $"Usage: $0 {base_install|data_init|app_install|run_init|all}"
+  echo $"Usage: $0 {base_install_repo|base_install|data_init|app_install|run_init|all}"
   exit 2
   ;;
 esac
