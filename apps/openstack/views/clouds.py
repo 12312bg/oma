@@ -174,17 +174,18 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
 
 @resource_router.post("/rsync/update", summary="资源详情")
 async def resource_info(db=Depends(get_db)):
-    opensdk = get_openstacksdk(db)
-    if opensdk is None:
-        pass
-    else:
+    cloud_obj = cluster_db.get_filter(db=db, filters={})
+    if cloud_obj:
+        opensdk = get_openstacksdk(db=db, cloud=cloud_obj)
         allupdate(db=db, opensdk=opensdk)
+    else:
+        pass
     return respon_200(data='')
 
 
 @resource_router.post("/rsync/info", summary="资源详情", dependencies=[Depends(check_permission(["vms:resource:info"]))])
 async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
-    opensdk = get_openstacksdk(db)
+    opensdk = get_openstacksdk(db=db)
     allsync(db=db, opensdk=opensdk)
     _host = host_db.get_list(db=db, page=0)
     return respon_200(data='')
