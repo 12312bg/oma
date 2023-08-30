@@ -46,7 +46,7 @@ EOF
 }
 
 function app_install() {
-    cd $work_path/oma && pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+    cd $work_path/oma && /opt/software/anaconda3/bin/pip3 install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
     cd $work_path/cloud-management && pnpm install
 }
 

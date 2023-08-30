@@ -6,7 +6,7 @@ network_interface: "eno1"
 neutron_external_interface: "eno2"
 kolla_internal_vip_address: "172.16.1.101"
 nova_console: "novnc"
-node_custom_config: "/opt/software/oma/apps/openstack/kolla/config"
+node_custom_config: "/opt/software/oma/install/kolla/config"
 nova_compute_virt_type: "kvm"
 ############# enable ###############################################################################################
 enable_horizon: "yes"
