@@ -113,7 +113,7 @@ all)
   echo -e "\033[34m openstack安装成功 \033[0m"
   openstack_client
   echo -e "\033[34m openstack客户端安装成功 \033[0m"
-  echo $str10
+  echo -e $str10
   ;;
 *)
   echo ''
