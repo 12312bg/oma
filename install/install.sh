@@ -10,16 +10,14 @@ function base_install_repo() {
     cat > /etc/yum.repos.d/mysql-community.repo << EOF
 [mysql57-community]
 name=MySQL 5.7 Community Server
-baseurl=http://repo.mysql.com/yum/mysql-5.7-community/el/7/$basearch/
+baseurl=http://repo.mysql.com/yum/mysql-5.7-community/el/7/\$basearch/
 enabled=1
 gpgcheck=0
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-mysql
 EOF
-    yum install  mysql-community-server mysql-community -y
-
 }
 function base_install() {
-    yum install nodejs-16.19.1 mysql-community-server mysql-community -y
+    yum install nodejs-16.19.1 mysql-community-server  -y
     npm install pnpm -g
     npm install  pm2 -g
     bash  Miniconda3-latest-Linux-x86_64.sh -b -p /opt/software/anaconda3
@@ -33,15 +31,17 @@ datadir=/var/lib/mysql
 socket=/var/lib/mysql/mysql.sock
 port=3307
 symbolic-links=0
-[mysqld_safe]
-log-error=/var/log/mariadb/mariadb.log
-pid-file=/var/run/mariadb/mariadb.pid
+log-error=/var/log/mysqld.log
+pid-file=/var/run/mysqld/mysqld.pid
 !includedir /etc/my.cnf.d
 EOF
     systemctl enable mysqld
     systemctl start mysqld
-    mysql_secure_installation
+    #mysql_secure_installation
+    password_str=`grep 'temporary password' /var/log/mysqld.log|awk '{print $11}'`
+    mysqladmin -uroot -P3307 -p$password_str password "Root123!"
     mysql -h127.0.0.1 -P3307 -pRoot123! oma < $work_path/oma/install/oma.sql
+    echo -e '数据库初始化完成'
 }
 
 function app_install() {
