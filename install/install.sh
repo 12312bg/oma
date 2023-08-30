@@ -40,6 +40,7 @@ EOF
     #mysql_secure_installation
     password_str=`grep 'temporary password' /var/log/mysqld.log|awk '{print $11}'`
     mysqladmin -uroot -P3307 -p$password_str password "Root123!"
+    mysql -h127.0.0.1 -P3307 -pRoot123! -e "CREATE DATABASE oma CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
     mysql -h127.0.0.1 -P3307 -pRoot123! oma < $work_path/oma/install/oma.sql
     echo -e '数据库初始化完成'
 }
