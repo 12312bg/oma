@@ -92,7 +92,12 @@ function openstack_install() {
     kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml post-deploy
 }
 function openstack_reconfigure() {
-    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml reconfigure
+  if [ -z "$2" ]; then
+    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml reconfigure -t $2
+  else
+      kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml reconfigure
+  fi
+
 }
 function openstack_client() {
   if [ -f "$koll_path/admin-openrc.sh" ]
