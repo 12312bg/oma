@@ -74,15 +74,50 @@ function openstack_client() {
 #  openstack service list
 
 }
-check
-base_install
-echo -e "\033[34m 基础包安装成功 \033[0m"
-koll_install
-echo -e "\033[34m kolla装成功 \033[0m"
-docker_install
-echo -e "\033[34m docker安装成功 \033[0m"
-openstack_install
-echo -e "\033[34m openstack安装成功 \033[0m"
-openstack_client
-echo -e "\033[34m openstack客户端安装成功 \033[0m"
-echo $str10
+case "$1" in
+check)
+  echo '----check----'
+  check
+  ;;
+base_install)
+  echo '----base_install----'
+  base_install
+  echo -e "\033[34m 基础包安装成功 \033[0m"
+  ;;
+koll_install)
+  echo '----koll_install----'
+  koll_install
+  echo -e "\033[34m kolla装成功 \033[0m"
+  ;;
+docker_install)
+  docker_install
+  echo -e "\033[34m docker安装成功 \033[0m"
+  ;;
+openstack_install)
+  openstack_install
+  echo -e "\033[34m openstack安装成功 \033[0m"
+  ;;
+openstack_client)
+  openstack_client
+  echo -e "\033[34m openstack客户端安装成功 \033[0m"
+  ;;
+all)
+  check
+  base_install
+  echo -e "\033[34m 基础包安装成功 \033[0m"
+  koll_install
+  echo -e "\033[34m kolla装成功 \033[0m"
+  docker_install
+  echo -e "\033[34m docker安装成功 \033[0m"
+  openstack_install
+  echo -e "\033[34m openstack安装成功 \033[0m"
+  openstack_client
+  echo -e "\033[34m openstack客户端安装成功 \033[0m"
+  echo $str10
+  ;;
+*)
+  echo ''
+  echo $"Usage: $0 {base_install|data_init|app_install|run_init|all}"
+  exit 2
+  ;;
+esac
