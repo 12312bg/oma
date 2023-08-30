@@ -13,4 +13,6 @@ openstack quota set \
 --ports -1  \
 --snapshots -1 \
 admin
+net_group=`openstack security group list|awk '{print $2}'| grep -vE '^ID|^ |^$'`
+openstack security group rule create --protocol icmp --dst-port -1 --remote-ip 0.0.0.0/0  $net_group
 openstack service list

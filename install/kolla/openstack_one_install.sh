@@ -108,7 +108,7 @@ function openstack_client() {
     -v $koll_path/admin-openrc.sh:/admin-openrc.sh:ro \
     -v $koll_path/scripts/init-runonce.sh:/init-runonce.sh:rw \
     kolla/centos-binary-openstack-base:train sleep infinity
-    docker exec -it client bash /init-runonce
+    docker exec -it client bash /init-runonce.sh
   else
     echo -e ''
   fi
