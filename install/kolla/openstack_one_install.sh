@@ -35,7 +35,7 @@ function base_install() {
   if ! grep -q "host_key_checking  =  False" /etc/ansible/ansible.cfg; then
     sed -i '/\[defaults\]/a host_key_checking  =  False' /etc/ansible/ansible.cfg
   fi
-  
+
 }
 
 function koll_install() {

@@ -6,8 +6,8 @@ function base_install_repo() {
 #    curl -fsSL https://rpm.nodesource.com/setup_16.x | sudo bash -
     cat > /etc/yum.repos.d/nodejs16.repo << EOF
 [nodesource]
-name=Node.js Packages for Enterprise Linux 7 - $basearch
-baseurl=https://rpm.nodesource.com/pub_16.x/el/7/$basearch
+name=Node.js Packages for Enterprise Linux 7 - \$basearch
+baseurl=https://rpm.nodesource.com/pub_16.x/el/7/\$basearch
 failovermethod=priority
 enabled=1
 gpgcheck=0
