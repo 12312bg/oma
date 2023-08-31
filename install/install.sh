@@ -3,8 +3,17 @@ work_path=/opt/software
 mkdir -p /opt/software
 
 function base_install_repo() {
-    curl -fsSL https://rpm.nodesource.com/setup_16.x | sudo bash -
-    if [ -f "/opt/software/anaconda3" ];then
+#    curl -fsSL https://rpm.nodesource.com/setup_16.x | sudo bash -
+    cat > /etc/yum.repos.d/nodejs16.repo << EOF
+[nodesource]
+name=Node.js Packages for Enterprise Linux 7 - $basearch
+baseurl=https://rpm.nodesource.com/pub_16.x/el/7/$basearch
+failovermethod=priority
+enabled=1
+gpgcheck=0
+gpgkey=file:///etc/pki/rpm-gpg/NODESOURCE-GPG-SIGNING-KEY-EL
+EOF
+    if [ -d "/opt/software/anaconda3" ];then
       echo ''
     else
       wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
@@ -52,7 +61,7 @@ EOF
 function app_install() {
     cd $work_path/oma && /opt/software/anaconda3/bin/pip3 install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
     npm config set registry https://registry.npm.taobao.org/
-    cd $work_path/cloud-management && pnpm install
+    cd $work_path/cloud-management && rm -rf node_modules && pnpm install
 }
 
 function run_init() {
@@ -62,6 +71,7 @@ function run_init() {
     systemctl daemon-reload
     systemctl enable hytcloud
     systemctl start hytcloud
+    systemctl restart hytcloud
     echo "*/5 * * * * curl -X POST -d '' http://127.0.0.1:8866/api/v1/rsync/update" | crontab -
 }
 case "$1" in
