@@ -63,8 +63,9 @@ EOF
     systemctl enable docker
 }
 function base_os_one() {
-     interface=$(ip -o -4 route show to default | awk '{print $5}')
-     ip_address=$(ip -o -4 addr show dev "$interface" | awk '{split($4,a,"/"); print a[1]}')
+     interface=$(ip -o -4 route show |grep eno1 | awk '{print $5}')
+#     ip_address=$(ip -o -4 addr show dev "$interface" | awk '{split($4,a,"/"); print a[1]}')
+     ip_address=$(ip -4 addr show eno1 | grep -oP '(?<=inet\s)\d+(\.\d+){3}')
      cat /etc/hosts |grep $ip_address
      if [  $? -eq 0 ]
      then
