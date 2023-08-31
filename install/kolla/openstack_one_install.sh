@@ -10,119 +10,112 @@ koll_path='/opt/software/oma/install/kolla'
 #read -p $'\033[0;36mEnter the name: \033[0m' name
 
 function check() {
-     ping -W 5 -c 3  www.baidu.com  >/dev/null
-     if [  $? -eq 0 ]
-     then
-       echo -e $str01
-     else
-       echo -e $str01_1
-       exit  1
-     fi
-     vgscan |grep cinder-volumes
-     if [  $? -eq 0 ]
-     then
-       echo 'vg cinder-volumes'
-     else
-       echo -e "缺少cinder-volumes vg"
-       exit  1
-     fi
+  ping -W 5 -c 3 www.baidu.com >/dev/null
+  if [ $? -eq 0 ]; then
+    echo -e $str01
+  else
+    echo -e $str01_1
+    exit 1
+  fi
+  vgscan | grep cinder-volumes
+  if [ $? -eq 0 ]; then
+    echo 'vg cinder-volumes'
+  else
+    echo -e "缺少cinder-volumes vg"
+    exit 1
+  fi
 }
 
-
 function base_install() {
-     yum install epel-release -y
-     yum install -y python-devel libffi-devel gcc openssl-devel libselinux-python git wget vim yum-utils python-pip ansible
+  yum install epel-release -y
+  yum install -y python-devel libffi-devel gcc openssl-devel libselinux-python git wget vim yum-utils python-pip ansible
+  if ! grep -q "ask_pass  =  False" /etc/ansible/ansible.cfg; then
+    sed -i '/\[defaults\]/a ask_pass  =  False' /etc/ansible/ansible.cfg
+  fi
+  if ! grep -q "host_key_checking  =  False" /etc/ansible/ansible.cfg; then
+    sed -i '/\[defaults\]/a host_key_checking  =  False' /etc/ansible/ansible.cfg
+  fi
 }
 
 function koll_install() {
-    mkdir ~/.pip
-    cat > ~/.pip/pip.conf << EOF
+  mkdir ~/.pip
+  cat >~/.pip/pip.conf <<EOF
 [global]
 trusted-host=mirrors.aliyun.com
 index-url=https://mirrors.aliyun.com/pypi/simple/
 EOF
-    pip install -U pip==19.3.1
-    pip install -U setuptools
-    pip install --ignore-installed requests
-    pip install pbr
-    pip install 'ansible==2.9.18'
-    pip install kolla-ansible==9.3.2 --ignore-installed PyYAML
+  pip install -U pip==19.3.1
+  pip install -U setuptools
+  pip install --ignore-installed requests
+  pip install pbr
+  pip install 'ansible==2.9.18'
+  pip install kolla-ansible==9.3.2 --ignore-installed PyYAML
 }
 
 function docker_install() {
-    yum-config-manager --add-repo http://mirrors.aliyun.com/docker-ce/linux/centos/docker-ce.repo
-    yum install -y docker-ce-20.10.14-3.el7 docker-ce-cli-20.10.14.el7 containerd.io
-    systemctl enable docker && systemctl start docker
-    mkdir /etc/systemd/system/docker.service.d
-    tee /etc/systemd/system/docker.service.d/kolla.conf << EOF
+  yum-config-manager --add-repo http://mirrors.aliyun.com/docker-ce/linux/centos/docker-ce.repo
+  yum install -y docker-ce-20.10.14-3.el7 docker-ce-cli-20.10.14.el7 containerd.io
+  systemctl enable docker && systemctl start docker
+  mkdir /etc/systemd/system/docker.service.d
+  tee /etc/systemd/system/docker.service.d/kolla.conf <<EOF
 [Service]
 MountFlags=shared
 EOF
-    systemctl daemon-reload
-    systemctl restart docker
-    systemctl enable docker
+  systemctl daemon-reload
+  systemctl restart docker
+  systemctl enable docker
 }
 function base_os_one() {
-     if ! grep -q "ask_pass  =  False" /etc/ansible/ansible.cfg; then
-        sed -i '/\[defaults\]/a ask_pass  =  False' /etc/ansible/ansible.cfg
-     fi
-     if ! grep -q "host_key_checking  =  False" /etc/ansible/ansible.cfg; then
-        sed -i '/\[defaults\]/a host_key_checking  =  False' /etc/ansible/ansible.cfg
-     fi
-     interface=$(ip -o -4 route show |grep eno1 | awk '{print $5}')
-#     ip_address=$(ip -o -4 addr show dev "$interface" | awk '{split($4,a,"/"); print a[1]}')
-     ip_address=$(ip -4 addr show eno1 | grep -oP '(?<=inet\s)\d+(\.\d+){3}')
-     cat /etc/hosts |grep $ip_address
-     if [  $? -eq 0 ]
-     then
-       echo -e "$ip_address"
-     else
-       echo $ip_address openstack01 >>/etc/hosts
-     fi
-     vgscan |grep cinder-volumes
-     if [  $? -eq 0 ]
-     then
-       echo 'vg cinder-volumes'
-     else
-       disk="/dev/nvme0n1"
-       echo -e "n\np\n4\n\n\nw" | fdisk "$disk"
-       pvcreate "${disk}p4"
-       vgcreate cinder-volumes "${disk}p4"
-     fi
+  interface=$(ip -o -4 route show | grep eno1 | awk '{print $5}')
+  #     ip_address=$(ip -o -4 addr show dev "$interface" | awk '{split($4,a,"/"); print a[1]}')
+  ip_address=$(ip -4 addr show eno1 | grep -oP '(?<=inet\s)\d+(\.\d+){3}')
+  cat /etc/hosts | grep $ip_address
+  if [ $? -eq 0 ]; then
+    echo -e "$ip_address"
+  else
+    echo $ip_address openstack01 >>/etc/hosts
+  fi
+  vgscan | grep cinder-volumes
+  if [ $? -eq 0 ]; then
+    echo 'vg cinder-volumes'
+  else
+    disk="/dev/nvme0n1"
+    echo -e "n\np\n4\n\n\nw" | fdisk "$disk"
+    pvcreate "${disk}p4"
+    vgcreate cinder-volumes "${disk}p4"
+  fi
 
 }
 function openstack_install() {
-    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml bootstrap-servers
-    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml prechecks
-    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml pull
-    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml deploy
-    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml post-deploy
+  kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml bootstrap-servers
+  kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml prechecks
+  kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml pull
+  kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml deploy
+  kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml post-deploy
 }
 function openstack_reconfigure() {
   if [ -z "$2" ]; then
     echo $2
-    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml upgrade
+    kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml upgrade
   else
-    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path --passwords $koll_path/passwords.yml reconfigure -t $2
+    kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml reconfigure -t $2
   fi
-
 }
 function openstack_client() {
-  if [ -f "$koll_path/admin-openrc.sh" ]
-  then
-      docker run -d --name client \
-    --restart always \
-    -v /etc/kolla/:/etc/kolla/ \
-    -v $koll_path/admin-openrc.sh:/admin-openrc.sh:ro \
-    -v $koll_path/scripts/init-runonce.sh:/init-runonce.sh:rw \
-    kolla/centos-binary-openstack-base:train sleep infinity
+  if [ -f "$koll_path/admin-openrc.sh" ]; then
+    docker run -d --name client \
+      --restart always \
+      -v /etc/kolla/:/etc/kolla/ \
+      -v $koll_path/admin-openrc.sh:/admin-openrc.sh:ro \
+      -v $koll_path/scripts/init-runonce.sh:/init-runonce.sh:rw \
+      kolla/centos-binary-openstack-base:train sleep infinity
     docker exec -it client bash /init-runonce.sh
   else
     echo -e ''
   fi
   docker restart cinder_volume
-#  source /admin-openrc.sh
-#  openstack service list
+  #  source /admin-openrc.sh
+  #  openstack service list
 
 }
 case "$1" in
