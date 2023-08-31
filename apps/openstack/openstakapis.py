@@ -5,7 +5,7 @@ import traceback
 from apps.openstack.crud import cluster_db
 from utils.loggers import logger
 
-openstack.enable_logging(debug=False, path='openstack.log', stream=sys.stdout)
+openstack.enable_logging(debug=True, path='openstack.log', stream=sys.stdout)
 
 
 class OpenstackApis(object):
