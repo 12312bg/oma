@@ -17,8 +17,8 @@ net_group=`openstack security group list|awk '{print $2}'| grep -vE '^ID|^ |^$'`
 openstack security group rule create --protocol icmp --dst-port -1 --remote-ip 0.0.0.0/0  $net_group
 poid=$(openstack project list | grep admin | cut -b 3-34)
 usid=$(openstack user list | grep cinder | cut -b 3-34)
-sed -i "434c cinder_internal_tenant_project_id = ${poid}" /etc/kolla/cinder-volume/cinder.conf
-sed -i "438c cinder_internal_tenant_user_id =  ${usid}" /etc/kolla/cinder-volume/cinder.conf
-sed -i '$i \image_volume_cache_max_size_gb = 100\n\image_volume_cache_max_count = 5\n\image_volume_cache_enabled = True' /etc/cinder/cinder.conf
+sed -i "/\[DEFAULT\]/a cinder_internal_tenant_project_id = ${poid}" /etc/kolla/cinder-volume/cinder.conf
+sed -i "/\[DEFAULT\]/a cinder_internal_tenant_user_id =  ${usid}" /etc/kolla/cinder-volume/cinder.conf
+sed -i '/\[lvm-1\]/a image_volume_cache_max_size_gb = 100\n\image_volume_cache_max_count = 5\n\image_volume_cache_enabled = True' /etc/kolla/cinder-volume/cinder.conf
 
 openstack service list
