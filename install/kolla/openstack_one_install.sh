@@ -161,15 +161,44 @@ openstack_reconfigure)
 all)
   check
   base_install
-  echo -e "\033[34m 基础包安装成功 \033[0m"
+  if [ $? -eq 0 ]; then
+    echo -e "\033[34m 基础包安装成功 \033[0m"
+  else
+    echo -e "\033[35m 基础包安装失败 \033[0m"
+    exit 111
+  fi
+
   koll_install
-  echo -e "\033[34m kolla装成功 \033[0m"
+  if [ $? -eq 0 ]; then
+    echo -e "\033[34m kolla装成功 \033[0m"
+  else
+    echo -e "\033[35m kolla装失败 \033[0m"
+    exit 111
+  fi
+
   docker_install
-  echo -e "\033[34m docker安装成功 \033[0m"
+  if [ $? -eq 0 ]; then
+    echo -e "\033[34m docker安装成功 \033[0m"
+  else
+    echo -e "\033[35m docker安装失败 \033[0m"
+    exit 111
+  fi
+
   openstack_install
-  echo -e "\033[34m openstack安装成功 \033[0m"
+  if [ $? -eq 0 ]; then
+    echo -e "\033[34m openstack安装成功 \033[0m"
+  else
+    echo -e "\033[35m openstack安装失败 \033[0m"
+    exit 111
+  fi
+
   openstack_client
-  echo -e "\033[34m openstack客户端安装成功 \033[0m"
+  if [ $? -eq 0 ]; then
+    echo -e "\033[34m openstack客户端安装成功 \033[0m"
+  else
+    echo -e "\033[34m openstack客户端安装失败 \033[0m"
+    exit 111
+  fi
   echo -e $str10
   ;;
 *)
