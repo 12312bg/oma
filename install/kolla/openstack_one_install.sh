@@ -63,6 +63,12 @@ EOF
     systemctl enable docker
 }
 function base_os_one() {
+     if ! grep -q "ask_pass  =  False" /etc/ansible/ansible.cfg; then
+        sed -i '/\[defaults\]/a ask_pass  =  False' /etc/ansible/ansible.cfg
+     fi
+     if ! grep -q "host_key_checking  =  False" /etc/ansible/ansible.cfg; then
+        sed -i '/\[defaults\]/a host_key_checking  =  False' /etc/ansible/ansible.cfg
+     fi
      interface=$(ip -o -4 route show |grep eno1 | awk '{print $5}')
 #     ip_address=$(ip -o -4 addr show dev "$interface" | awk '{split($4,a,"/"); print a[1]}')
      ip_address=$(ip -4 addr show eno1 | grep -oP '(?<=inet\s)\d+(\.\d+){3}')
