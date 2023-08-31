@@ -4,9 +4,12 @@ mkdir -p /opt/software
 
 function base_install_repo() {
     curl -fsSL https://rpm.nodesource.com/setup_16.x | sudo bash -
-    wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
-    bash  Miniconda3-latest-Linux-x86_64.sh -b -p /opt/software/anaconda3
-    /opt/software/anaconda3/bin/conda install python=3.10.11
+    if [ -f "/opt/software/anaconda3" ];then
+      echo ''
+    else
+      wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+      bash  Miniconda3-latest-Linux-x86_64.sh -b -p /opt/software/anaconda3
+      /opt/software/anaconda3/bin/conda install python=3.10.11
     cat > /etc/yum.repos.d/mysql-community.repo << EOF
 [mysql57-community]
 name=MySQL 5.7 Community Server
