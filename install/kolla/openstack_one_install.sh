@@ -112,6 +112,7 @@ function openstack_client() {
   then
       docker run -d --name client \
     --restart always \
+    -v /etc/kolla/:/etc/kolla/ \
     -v $koll_path/admin-openrc.sh:/admin-openrc.sh:ro \
     -v $koll_path/scripts/init-runonce.sh:/init-runonce.sh:rw \
     kolla/centos-binary-openstack-base:train sleep infinity
@@ -119,6 +120,7 @@ function openstack_client() {
   else
     echo -e ''
   fi
+  docker restart cinder_volume
 #  source /admin-openrc.sh
 #  openstack service list
 
