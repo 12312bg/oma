@@ -10,6 +10,7 @@ function base_install_repo() {
       wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
       bash  Miniconda3-latest-Linux-x86_64.sh -b -p /opt/software/anaconda3
       /opt/software/anaconda3/bin/conda install python=3.10.11
+    fi
     cat > /etc/yum.repos.d/mysql-community.repo << EOF
 [mysql57-community]
 name=MySQL 5.7 Community Server
