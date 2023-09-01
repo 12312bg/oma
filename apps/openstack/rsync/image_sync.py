@@ -3,11 +3,10 @@ from apps.openstack.crud import image_db, flavor_db
 from apps.openstack.rsync.data_format import OpenstackFormats
 from apps.openstack.active import exception_pass
 from utils.loggers import logger
-from . import get_dbs
 
 
 @exception_pass
-def image_sync(i, db=get_dbs(), opensdk=None, update=False):
+def image_sync(i, db, opensdk=None, update=False):
     _add = OpenstackFormats.images['fileds']
     if i.properties is None:
         i.properties = {}
@@ -41,11 +40,11 @@ def image_sync(i, db=get_dbs(), opensdk=None, update=False):
     else:
         if not update:
             image = image_db.create_one(db=db, obj_in=new_data)
-    db.close()
     logger.info("镜像更新成功")
 
+
 @exception_pass
-def flavor_sync(i, db=get_dbs(), opensdk=None, update=False):
+def flavor_sync(i, db, opensdk=None, update=False):
     _fileds = OpenstackFormats.flavor['fileds']
     new_data = {}
     for k, v in _fileds.items():
@@ -63,5 +62,4 @@ def flavor_sync(i, db=get_dbs(), opensdk=None, update=False):
     else:
         if not update:
             flavor_db.create_one(db=db, obj_in=new_data)
-    db.close()
     logger.info("配置更新成功!!")

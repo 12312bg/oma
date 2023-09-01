@@ -10,11 +10,11 @@ from datetime import datetime
 from apps.openstack.crud import host_db
 from apps.openstack.rsync.data_format import OpenstackFormats
 from apps.openstack.active import exception_pass
-from . import get_dbs
+from utils.loggers import logger
 
 
 @exception_pass
-def host_sync(i, db=get_dbs(), opensdk=None, update=False):
+def host_sync(i, db, opensdk=None, update=False):
     _add = OpenstackFormats.host['fileds']
     ii = i.to_dict()
     new_data = {}
@@ -34,4 +34,4 @@ def host_sync(i, db=get_dbs(), opensdk=None, update=False):
     else:
         if not update:
             host = host_db.create_one(db=db, obj_in=new_data)
-    db.close()
+    logger.info("host更新成功!!!")

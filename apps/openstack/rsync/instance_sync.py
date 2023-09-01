@@ -6,11 +6,10 @@ from apps.openstack.active import exception_pass, instance_active
 from apps.openstack.active.flavor import flavor_actives
 from apps.openstack.active.network import network_active
 from utils.loggers import logger
-from db.database import get_dbs
 
 
 @exception_pass
-def instance_sync(i, db=get_dbs(), opensdk=None, update=False):
+def instance_sync(i, db, opensdk=None, update=False):
     if isinstance(i, str):
         i = instance_active.get_one(i)
     comm = {'networks_names': [], 'networks_ids': [], 'ipv4': [], 'ipv6': [], "ips": []}
@@ -63,5 +62,4 @@ def instance_sync(i, db=get_dbs(), opensdk=None, update=False):
     else:
         if not update:
             instance_db.create_one(db=db, obj_in=new_data)
-    db.close()
     logger.info('实例更新同步完成!!!')

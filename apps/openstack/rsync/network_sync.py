@@ -5,11 +5,10 @@ from apps.openstack.crud import net_db, network_port_db, subnet_db, safe_group_d
 from apps.openstack.rsync.data_format import OpenstackFormats
 from apps.openstack.active import exception_pass
 from utils.loggers import logger
-from . import get_dbs
 
 
 @exception_pass
-def network_sync(i, db=get_dbs(), opensdk=None, update=False):
+def network_sync(i, db, opensdk=None, update=False):
     _fileds = OpenstackFormats.network['fileds']
     new_data = {}
     for k, v in _fileds.items():
@@ -28,12 +27,11 @@ def network_sync(i, db=get_dbs(), opensdk=None, update=False):
     else:
         if not update:
             net_db.create_one(db=db, obj_in=new_data)
-    db.close()
     logger.info("网络更新成功!!!")
 
 
 @exception_pass
-def subnet_sync(i, db=get_dbs(), opensdk=None, update=False):
+def subnet_sync(i, db, opensdk=None, update=False):
     _fileds = OpenstackFormats.sub_net['fileds']
     _net = net_db.get_filter(db=db, filters={'net_uuid': i.network_id})
     new_data = {'net_id': _net.id}
@@ -64,12 +62,11 @@ def subnet_sync(i, db=get_dbs(), opensdk=None, update=False):
     else:
         if not update:
             subnet_db.create_one(db=db, obj_in=new_data)
-    db.close()
     logger.info("子网更新成功!!!")
 
 
 @exception_pass
-def netport_sync(i, db=get_dbs(), opensdk=None, update=False):
+def netport_sync(i, db, opensdk=None, update=False):
     _fileds = OpenstackFormats.net_port['fileds']
     if i.fixed_ips:
         subnet_uuid = i.fixed_ips[0]['subnet_id']
@@ -99,12 +96,11 @@ def netport_sync(i, db=get_dbs(), opensdk=None, update=False):
     else:
         if not update:
             port = network_port_db.create_one(db=db, obj_in=new_data)
-    db.close()
     logger.info("网络端口更新成功!!!")
 
 
 @exception_pass
-def group_sync(i, db=get_dbs(), opensdk=None, update=False):
+def group_sync(i, db, opensdk=None, update=False):
     _fileds = OpenstackFormats.net_group['fileds']
     new_data = {}
     for k, v in _fileds.items():
@@ -123,12 +119,11 @@ def group_sync(i, db=get_dbs(), opensdk=None, update=False):
     else:
         if not update:
             safe_group_db.create_one(db=db, obj_in=new_data)
-    db.close()
     logger.info("网络安全组更新成功!!!")
 
 
 @exception_pass
-def group_rule_sync(i, db=get_dbs(), opensdk=None, update=False):
+def group_rule_sync(i, db, opensdk=None, update=False):
     _fileds = OpenstackFormats.net_group_rule['fileds']
     new_data = {}
     for k, v in _fileds.items():
@@ -147,5 +142,4 @@ def group_rule_sync(i, db=get_dbs(), opensdk=None, update=False):
     else:
         if not update:
             safe_group_rule_db.create_one(db=db, obj_in=new_data)
-    db.close()
     logger.info("安全组规则更新成功!!!")

@@ -2,13 +2,12 @@ from datetime import datetime
 from apps.openstack.crud import volume_db
 from apps.openstack.rsync.data_format import OpenstackFormats
 from apps.openstack.active import exception_pass
-from . import get_dbs
 from apps.openstack.openstakapis import get_openstacksdk
 from utils.loggers import logger
 
 
 @exception_pass
-def volume_sync(i, db=get_dbs(), opensdk=None, update=False):
+def volume_sync(i, db, opensdk=None, update=False):
     opensdk = get_openstacksdk(db)
     if isinstance(i, str):
         i = opensdk.conn.volume.find_volume(i, all_projects=True)
@@ -40,6 +39,4 @@ def volume_sync(i, db=get_dbs(), opensdk=None, update=False):
     else:
         if not update:
             volume_db.create_one(db=db, obj_in=new_data)
-    db.flush()
-    db.close()
     logger.info('卷更新成功!!')
