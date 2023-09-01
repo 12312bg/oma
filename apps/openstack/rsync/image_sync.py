@@ -2,6 +2,7 @@ from datetime import datetime
 from apps.openstack.crud import image_db, flavor_db
 from apps.openstack.rsync.data_format import OpenstackFormats
 from apps.openstack.active import exception_pass
+from utils.loggers import logger
 from . import get_dbs
 
 
@@ -41,7 +42,7 @@ def image_sync(i, db=get_dbs(), opensdk=None, update=False):
         if not update:
             image = image_db.create_one(db=db, obj_in=new_data)
     db.close()
-
+    logger.info("镜像更新成功")
 
 @exception_pass
 def flavor_sync(i, db=get_dbs(), opensdk=None, update=False):
@@ -63,3 +64,4 @@ def flavor_sync(i, db=get_dbs(), opensdk=None, update=False):
         if not update:
             flavor_db.create_one(db=db, obj_in=new_data)
     db.close()
+    logger.info("配置更新成功!!")

@@ -60,9 +60,8 @@ def instance_sync(i, db=get_dbs(), opensdk=None, update=False):
     _instance = instance_db.get_filter(db=db, filters={'instance_uuid': i.id})
     if _instance:
         instance_db.update_one(db=db, db_obj=_instance, obj_in=new_data)
-        logger.info('实例更新同步完成!!!')
     else:
         if not update:
             instance_db.create_one(db=db, obj_in=new_data)
-            logger.info('实例创建同步完成!!!')
     db.close()
+    logger.info('实例更新同步完成!!!')

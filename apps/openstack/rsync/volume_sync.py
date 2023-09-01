@@ -4,6 +4,7 @@ from apps.openstack.rsync.data_format import OpenstackFormats
 from apps.openstack.active import exception_pass
 from . import get_dbs
 from apps.openstack.openstakapis import get_openstacksdk
+from utils.loggers import logger
 
 
 @exception_pass
@@ -41,3 +42,4 @@ def volume_sync(i, db=get_dbs(), opensdk=None, update=False):
             volume_db.create_one(db=db, obj_in=new_data)
     db.flush()
     db.close()
+    logger.info('卷更新成功!!')
