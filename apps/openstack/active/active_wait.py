@@ -27,7 +27,7 @@ def delete_instance_clear(db, instance, opensdk):
             volume_db.remove(db=db, id=i.id)
         else:
             _volume = volume_actives.get_one(opensdk, i.volume_uuid)
-            volume_sync(_volume, db=db)
+            volume_sync(_volume, db=db, update=True)
     netprot_ = network_port_db.get_list(db=db, page=0, filters={'instance_uuid': instance.id})
     netprot_data = netprot_['dataList']
     for net in netprot_data:
@@ -54,7 +54,7 @@ def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE", active=
             # instance = opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
             opensdk.conn.compute.confirm_server_resize(instance)
             instance = opensdk.conn.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=2)
-            instance_sync(instance, db=db)
+            instance_sync(instance, db=db, update=True)
         else:
             opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
             instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': status})
@@ -138,7 +138,7 @@ def wait_image_status(opensdk, image, db, db_obj, status, active=''):
                 image_db.remove(db=db, id=db_obj.get('id'))
         else:
             image = opensdk.conn.image.wait_for_task(image, status=status, failures=['ERROR'], interval=10, wait=3000)
-            image_sync(image, db=db)
+            image_sync(image, db=db,update=True)
         opensdk.close()
         return image
     except exceptions.ResourceNotFound as e:
