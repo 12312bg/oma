@@ -105,6 +105,7 @@ async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db), _user=De
             'net_id': _net.id, 'user_id': request_data.user_id, 'subnet_uuid': subnet.id, 'create_time': request_data.create_time,
             'status': request_data.status}
         _subnet = subnet_db.create_one(db=db, obj_in=subnet_data)
+    opensdk.close()
     return respon_200(data=_net)
 
 
@@ -116,6 +117,7 @@ async def net_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends
             _net = net_db.get(db=db, id=int(i))
             network_active.openstack_delete_net(opensdk, _net.net_uuid)
             data = net_db.remove(db=db, id=int(i))
+    opensdk.close()
     return respon_200(data="")
 
 
@@ -138,6 +140,7 @@ async def net_update(request_data: OpenstackNetUpdate, db=Depends(get_db), _user
     network.provider_segmentation_id = request_data.provider_segmentation_id
     opensdk.conn.network.update_network(network)
     data = net_db.update_one(db=db, db_obj=_net, obj_in=request_data)
+    opensdk.close()
     return respon_200(data=data)
 
 
@@ -196,6 +199,7 @@ async def subnet_add(request_data: OpenstackSubNetCreate, db=Depends(get_db), _u
         'net_id': _net.id, 'user_id': request_data.user_id, 'subnet_uuid': subnet.id, 'create_time': request_data.create_time,
         'status': request_data.status}
     _subnet = subnet_db.create_one(db=db, obj_in=subnetdata)
+    opensdk.close()
     return respon_200(data=_subnet)
 
 
@@ -211,6 +215,7 @@ async def subnet_delete(request_data: DataDelete, db=Depends(get_db), _user=Depe
                 netport_active.openstack_delete_netport(opensdk, p.port_uuid)
                 network_port_db.remove(db=db, id=p.id)
             data = subnet_db.remove(db=db, id=int(i))
+    opensdk.close()
     return respon_200(data="")
 
 
@@ -242,6 +247,7 @@ async def net_update(request_data: OpenstackSubNetUpdate, db=Depends(get_db), _u
     network.dns_nameservers = subnet_dns
     sub_network_active.openstack_update_subnet(opensdk, network)
     data = net_db.update_one(db=db, db_obj=_net, obj_in=request_data)
+    opensdk.close()
     return respon_200(data=data)
 
 
@@ -283,6 +289,7 @@ async def netport_add(request_data: OpenstackNetPortCreate, db=Depends(get_db), 
     request_data.status = _port.status
     request_data.port_uuid = _port.id
     data = network_port_db.create_one(db=db, obj_in=request_data)
+    opensdk.close()
     return respon_200(data=data)
 
 
@@ -294,6 +301,7 @@ async def netport_add(request_data: DataDelete, db=Depends(get_db), _user=Depend
             _net = network_port_db.get(db=db, id=int(i))
             netport_active.openstack_delete_netport(opensdk, _net.port_uuid, is_except=False)
             data = network_port_db.remove(db=db, id=int(i))
+    opensdk.close()
     return respon_200(data="")
 
 
@@ -305,6 +313,7 @@ async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db
     network_port.name = request_data.name
     netport_active.openstack_update_netport(opensdk, network_port)
     data = network_port_db.update_one(db=db, db_obj=_port, obj_in={'name': request_data.name})
+    opensdk.close()
     return respon_200(data=data)
 
 
@@ -321,6 +330,7 @@ async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_
                    'status': 'ACTIVE',
                    'device_owner': network_port.device_owner, 'binding_host_id': network_port.binding_host_id}
     data = network_port_db.update_one(db=db, db_obj=_port, obj_in=update_data)
+    opensdk.close()
     return respon_200(data=data)
 
 
@@ -331,4 +341,5 @@ async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_
     ret = opensdk.interfacedetach(request_data.instance_uuid, _port.port_uuid)
     update_data = {'device_id': '', 'status': 'DOWN', 'device_owner': '', 'binding_host_id': '', "instance_uuid": ''}
     data = network_port_db.update_one(db=db, db_obj=_port, obj_in=update_data)
+    opensdk.close()
     return respon_200(data=data)

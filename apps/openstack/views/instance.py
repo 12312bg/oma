@@ -150,7 +150,7 @@ async def instance_delete(request_data: DataDelete, request: Request, db=Depends
         opensdk.conn.compute.delete_server(server=_instance.instance_uuid)
         instance_db.update_one(db=db, db_obj=_instance, obj_in={"status": 'DELETING'})
         run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "DELETED", 'DELETED'))
-
+    opensdk.close()
     return respon_200(data='')
 
 
@@ -193,6 +193,7 @@ async def instance_update(request_data: OpenstackInstanceUpdate, request: Reques
     if request_data.name:
         instance_active.instance_rename(opensdk, name=request_data.name, instance_uuid=_instance.instance_uuid)
     data = instance_db.update_one(db=db, obj_in=request_data, db_obj=_instance)
+    opensdk.close()
     return respon_200(data=data)
 
 
@@ -207,7 +208,7 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
         instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "STARTING"})
         instance = instance_active.instance_os_start(opensdk, instance_uuid=_instance.instance_uuid)
         run_in_background(wait_instance_status, args=(opensdk, instance, db, jsonable_encoder(_instance), "ACTIVE"))
-
+    opensdk.close()
     return respon_2000(data='', msg='开机执行成功')
 
 
@@ -222,7 +223,7 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
         instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "STOPING"})
         instance = instance_active.instance_os_stop(opensdk, instance_uuid=_instance.instance_uuid)
         run_in_background(wait_instance_status, args=(opensdk, instance, db, jsonable_encoder(_instance), "SHUTOFF"))
-
+    opensdk.close()
     return respon_2000(data='', msg='关机执行成功')
 
 
@@ -235,6 +236,7 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
         instance = instance_active.instance_os_reboot(opensdk, instance_uuid=_instance.instance_uuid, reboot_type="SOFT")
         run_in_background(wait_instance_status, args=(opensdk, instance, db, jsonable_encoder(_instance), "ACTIVE"))
         insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '云主机软重启'})
+    opensdk.close()
     return respon_2000(data='', msg='软重启执行成功')
 
 
@@ -247,7 +249,7 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
         instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': "HARD_REBOOT"})
         instance = instance_active.instance_os_reboot(opensdk, instance_uuid=_instance.instance_uuid, reboot_type="HARD")
         run_in_background(wait_instance_status, args=(opensdk, instance, db, jsonable_encoder(_instance), "ACTIVE"))
-
+    opensdk.close()
     return respon_2000(data='', msg='硬重启执行成功')
 
 
@@ -260,6 +262,7 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
     image = opensdk.conn.compute.create_server_image(server=_instance.instance_uuid, name=request_data.snapshot_name, wait=False)
     db_obj = image_sync(image, db)
     run_in_background(wait_image_status, args=(opensdk, image, db, db_obj, "active"))
+    opensdk.close()
     return respon_2000(data='')
 
 
@@ -271,6 +274,7 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
     instance = instance_active.instance_resize(opensdk, flavor_uuid=request_data.flavor_uuid, instance_uuid=_instance.instance_uuid)
     instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': 'RESIZE'})
     run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "VERIFY_RESIZE"))
+    opensdk.close()
     return respon_2000(data='')
 
 
@@ -282,6 +286,7 @@ async def instance_rebuild(request_data: InstanceOsActive, request: Request, db=
     instance = instance_active.instance_rebuild(opensdk, instance_uuid=_instance.instance_uuid, image_uuid=request_data.image_uuid)
     instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': 'REBUILD'})
     run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "ACTIVE"))
+    opensdk.close()
     return respon_2000(data='')
 
 
@@ -296,6 +301,7 @@ async def instance_vnc(request_data: InstanceOsActive, request: Request, db=Depe
     _instance = instance_db.get(db=db, id=request_data.id)
     insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '云主机vnc连接'})
     ret = opensdk.console_url(params=params, uuid=_instance.instance_uuid)
+    opensdk.close()
     if ret.status_code == 200:
         return respon_2000(data={'url': ret.json()['console']['url'], 'name': _instance.name})
     else:

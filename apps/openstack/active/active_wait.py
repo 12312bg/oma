@@ -58,11 +58,14 @@ def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE", active=
         else:
             opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
             instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': status})
+        opensdk.close()
     except exceptions.ResourceNotFound:
         instance_db.remove(db=db, id=db_obj['id'])
         db.close()
+        opensdk.close()
     except Exception as e:
         db.close()
+        opensdk.close()
         logger.error(e)
         data = None
 
@@ -93,7 +96,9 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None, user_id=
                 volume_sync(img, db=db, update=True)
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': vms.status})
         instance_sync(vms, db=db, opensdk=opensdk, update=True)
+        opensdk.close()
     except Exception as e:
+        opensdk.close()
         # instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': "ERROR"})
         logger.error(e)
         return e
@@ -115,8 +120,10 @@ def wait_image_import(opensdk, image, db, db_obj):
                 "status": img.status
             }
         data = image_db.update_one(db=db, db_obj=db_obj, obj_in=update)
+        opensdk.close()
     except Exception as e:
         logger.error(e)
+        opensdk.close()
         data = None
     return data
 
@@ -132,13 +139,16 @@ def wait_image_status(opensdk, image, db, db_obj, status, active=''):
         else:
             image = opensdk.conn.image.wait_for_task(image, status=status, failures=['ERROR'], interval=10, wait=3000)
             image_sync(image, db=db)
+        opensdk.close()
         return image
     except exceptions.ResourceNotFound as e:
         logger.error(e)
+        opensdk.close()
         if active == 'delete':
             image_db.remove(db=db, id=db_obj.get('id'))
         return None
     except Exception as e:
+        opensdk.close()
         logger.error(e)
         return None
 
@@ -159,9 +169,11 @@ def wait_volume_status(opensdk, volume, db, db_obj, status, active=''):
         volume_sync(volume, db=db, update=True)
         return volume
     except exceptions.ResourceNotFound:
+        opensdk.close()
         if active == 'delete':
             volume_db.remove(db=db, id=db_obj.get('id'))
     except Exception as e:
+        opensdk.close()
         logger.error(e)
     return ''
 
@@ -188,9 +200,12 @@ def wait_network_port_status(opensdk, networkport=None, db=None, subnet=None, _u
                                 network_port_db.create_one(db=db, obj_in=data_add)
                 else:
                     wait_network_port_status(opensdk, networkport, db, subnet=subnet, _user=_user, status="ACTIVE", active='')
+        opensdk.close()
         return networkport
     except exceptions.ResourceNotFound as e:
+        opensdk.close()
         logger.error(e)
     except Exception as e:
+        opensdk.close()
         logger.error(e)
     return ''

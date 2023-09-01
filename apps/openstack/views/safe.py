@@ -86,6 +86,7 @@ async def safe_group_rule_add(request_data: OpenstackGroupRuleCreate, db=Depends
     _rule = network_active.openstack_create_security_group_rule(opensdk, request_data)
     request_data.rule_uuid = _rule.id
     data = safe_group_rule_db.create_one(db=db, obj_in=request_data)
+    opensdk.close()
     return respon_200(data=data)
 
 
@@ -96,6 +97,7 @@ async def safe_group_rule_delete(request_data: DataDelete, db=Depends(get_db), _
         _rule = safe_group_rule_db.get(db=db, id=int(i))
         network_active.openstack_delete_security_group_rule(opensdk, _rule.rule_uuid)
         safe_group_rule_db.remove(db=db, id=int(i))
+    opensdk.close()
     return respon_200(data='')
 
 

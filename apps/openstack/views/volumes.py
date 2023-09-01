@@ -71,6 +71,7 @@ async def volume_add(request_data: OpenstackVolumeCreate, db=Depends(get_db), _u
         request_data.update_time = int(time.time())
         db_obj = volume_db.create_one(db=db, obj_in=request_data)
         background_thread = run_in_background(wait_volume_status, args=(opensdk, volume, db, jsonable_encoder(db_obj), 'available', 'add'))
+    opensdk.close()
     return respon_200(data='')
 
 
@@ -82,6 +83,7 @@ async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _use
     volume_actives.create_attachment(opensdk, instance_uuid=request_data.instance_uuid, volume_uuid=volume_uuid)
     db_obj = volume_db.update_one(db=db, obj_in={'status': 'reserved'}, db_obj=db_vol)
     run_in_background(wait_volume_status, args=(opensdk, volume_uuid, db, jsonable_encoder(db_obj), 'in-use'))
+    opensdk.close()
     return respon_200(data=db_obj)
 
 
@@ -97,6 +99,7 @@ async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _use
     )
     db_obj = volume_db.update_one(db=db, obj_in={'status': 'detaching'}, db_obj=db_vol)
     run_in_background(wait_volume_status, args=(opensdk, request_data.volume_uuid, db, db_obj, 'available'))
+    opensdk.close()
     return respon_200(data='db_obj')
 
 
@@ -108,6 +111,7 @@ async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _use
     volume = volume_actives.resize(opensdk, volume_uuid=volume_uuid, size=request_data.new_size)
     volume_db.update_one(db=db, db_obj=db_vol, obj_in={'size': request_data.new_size})
     run_in_background(wait_volume_status, args=(opensdk, volume, db, db_vol, 'available'))
+    opensdk.close()
     return respon_200(data='db_obj')
 
 
@@ -118,6 +122,7 @@ async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _use
     volume_uuid = request_data.volume_uuid
     volume_db.get_filter(db=db, filters={"volume_uuid": volume_uuid})
     volume_actives.create_snapshot(opensdk, volume_uuid=volume_uuid, snapshot_name=request_data.snapshot_name)
+    opensdk.close()
     return respon_200(data='db_obj')
 
 
@@ -137,6 +142,7 @@ async def volume_delete(request_data: DataDelete, db=Depends(get_db), _user=Depe
                 run_in_background(wait_volume_status, args=(opensdk, _vol.volume_uuid, db, jsonable_encoder(_vol), 'deleted', 'delete'))
             else:
                 data = volume_db.remove(db=db, id=int(i))
+    opensdk.close()
     return respon_200(data='')
 
 
@@ -153,4 +159,5 @@ async def volume_update(request_data: OpenstackVolumeUpdate, db=Depends(get_db),
         volume_obj = volume_db.get(db=db, id=i['uniqueId'])
         volume_actives.renma(opensdk, volume_uuid=volume_obj.volume_uuid, name=i['volume_name'])
         data = volume_db.update_one(db=db, db_obj=volume_obj, obj_in={'volume_name': i['volume_name']})
+    opensdk.close()
     return respon_200(data='')
