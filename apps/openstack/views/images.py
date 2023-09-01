@@ -124,6 +124,7 @@ async def image_delete(request_data: DataDelete, db=Depends(get_db), _user=Depen
             # run_in_background(wait_image_status, args=(opensdk, _image.image_uuid, db, jsonable_encoder(_image), 'None', 'delete'))
         else:
             data = image_db.remove(db=db, id=int(i))
+        opensdk.close()
     return respon_200(data='data')
 
 
@@ -152,6 +153,7 @@ async def image_update(request_data: OpenstackImageUpdate, db=Depends(get_db), _
     _image = image_db.get(db=db, id=request_data.id)
     image_actives.openstack_update_image(opensdk, _image.image_uuid, **open_data)
     data = image_db.update_one(db=db, db_obj=_image, obj_in=request_data)
+    opensdk.close()
     return respon_200(data=data, msg='修改成功')
 
 

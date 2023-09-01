@@ -34,6 +34,9 @@ class OpenstackApis(object):
         )
         return conn
 
+    def close(self):
+        self.conn.close()
+
     def create_image(self, **query):
         new_image = self.conn.image.create_image(**query)
         return new_image

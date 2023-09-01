@@ -53,6 +53,7 @@ async def flavor_add(request_data: OpenstackFlavorCreate, db=Depends(get_db), _u
     request_data.create_time = int(time.time())
     request_data.user_id = _user.id
     data = flavor_db.create_one(db=db, obj_in=request_data)
+    opensdk.close()
     return respon_200(data=data)
 
 
@@ -63,6 +64,7 @@ async def flavor_delete(request_data: DataDelete, db=Depends(get_db), _user=Depe
         _flavor = flavor_db.get(db=db, id=int(i))
         flavor_actives.openstack_delete_flavor(opensdk, _flavor.flavor_uuid, is_except=False)
         data = flavor_db.remove(db=db, id=int(i))
+    opensdk.close()
     return respon_200(data='')
 
 

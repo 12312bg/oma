@@ -178,6 +178,7 @@ async def resource_info(db=Depends(get_db)):
     if cloud_obj:
         opensdk = get_openstacksdk(db=db, cloud=cloud_obj)
         allupdate(db=db, opensdk=opensdk)
+        opensdk.close()
     else:
         pass
     return respon_200(data='')
@@ -187,7 +188,7 @@ async def resource_info(db=Depends(get_db)):
 async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk(db=db)
     allsync(db=db, opensdk=opensdk)
-    _host = host_db.get_list(db=db, page=0)
+    opensdk.close()
     return respon_200(data='')
 
 

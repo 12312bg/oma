@@ -137,6 +137,7 @@ async def instance_add(request_data: OpenstackInstanceCreate, request: Request, 
         data = instance_db.create_one(db=db, obj_in=request_data)
         run_in_background(wait_instance_create, args=(opensdk, instance, db, jsonable_encoder(data), dataDisk, _user.id))
         insert_log(request, _user, {'type': '云主机管理', 'instance': instance.id, 'message': '云主机添加'})
+        opensdk.close()
     return respon_200(data='')
 
 
