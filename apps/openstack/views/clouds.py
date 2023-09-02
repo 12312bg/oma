@@ -117,11 +117,11 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
         used_cpu = used_cpu + i.vcpus
         used_disk = used_disk + i.disk
     if total_ram != 0:
-        ramusedrate = used_cpu / total_cpu * 100
+        ramusedrate = used_ram / total_ram * 100
     else:
         ramusedrate = total_ram
     if total_cpu != 0:
-        cpuusedrate = used_ram / total_ram * 100
+        cpuusedrate = used_cpu / total_cpu * 100
     else:
         cpuusedrate = total_cpu
     if total_disk != 0:
