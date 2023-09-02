@@ -4,6 +4,7 @@ import requests
 import traceback
 from apps.openstack.crud import cluster_db
 from utils.loggers import logger
+from openstack import connection
 
 openstack.enable_logging(debug=False, path='openstack.log', stream=sys.stdout)
 
@@ -21,7 +22,7 @@ class OpenstackApis(object):
                         'Accept': '*/*'}
 
     def create_connt(self):
-        conn = openstack.connect(
+        conn = connection.Connection(
             auth_url=self.auth_url,
             project_name=self.project_name,
             username=self.username,
