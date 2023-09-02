@@ -83,8 +83,8 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None, user_id=
         if vms.attached_volumes:
             volume_db.create_one(db=db, obj_in={'volume_name': 'os_disk', 'user_id': user_id, 'create_time': int(time.time()),
                                                 'volume_uuid': vms.attached_volumes[0]['id'], 'instance_uuid': '',
-                                                'status': 'available'})
-            volume_sync(vms.attached_volumes[0]['id'], db=db, update=True)
+                                                'status': 'available', 'is_bootable': 1})
+            volume_sync(vms.attached_volumes[0]['id'], db=db, opensdk=opensdk, update=True)
         if disk_data:
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': 'attaching'})
             for disk in disk_data:
@@ -138,7 +138,7 @@ def wait_image_status(opensdk, image, db, db_obj, status, active=''):
                 image_db.remove(db=db, id=db_obj.get('id'))
         else:
             image = opensdk.conn.image.wait_for_task(image, status=status, failures=['ERROR'], interval=10, wait=3000)
-            image_sync(image, db=db,update=True)
+            image_sync(image, db=db, update=True)
         opensdk.close()
         return image
     except exceptions.ResourceNotFound as e:
