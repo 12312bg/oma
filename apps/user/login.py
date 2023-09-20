@@ -18,7 +18,7 @@ from starlette.responses import Response
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from starlette.requests import Request
-
+from fastapi.encoders import jsonable_encoder
 from apps.common.schemas import ResultModel
 from apps.common.schemas import Token, TokenDoc
 from apps.common.security import create_access_token
@@ -53,6 +53,7 @@ async def login_access_token(db: Session = Depends(get_db), form_data: OAuth2Pas
 @login_router.post("/login/token", response_model=ResultModel[Token], summary="获取token")
 async def login_get_token(user_data: UserGetToken, request: Request, db: Session = Depends(get_db)) -> Any:
     """用户认证获取token值"""
+    print(jsonable_encoder(user_data))
     # user = users_db.get(db=db,id=1)
     user = users_db.authenticate(db, user_name=user_data.user_name, user_password=user_data.user_password)
     # 判断是否有该用户
