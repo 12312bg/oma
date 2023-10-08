@@ -12,6 +12,7 @@ from utils.response import respon_200, respon_2000
 from ..crud import host_db
 from ..schemas import PageList, DataInfo, DataDelete, OpenstackHostCreate, OpenstackHostUpdate
 from apps.common.depends import check_permission, get_active_user, insert_log
+from libs.sshclient import ssh_execute_command
 
 host_router = APIRouter(tags=['host'])
 
@@ -25,6 +26,13 @@ async def host_list(request_data: PageList, db=Depends(get_db), _user=Depends(ge
 
 @host_router.post("/host/add", dependencies=[Depends(check_permission(["vms:host:add"]))], summary="主机添加")
 async def host_add(request_data: OpenstackHostCreate, db=Depends(get_db), _user=Depends(get_active_user)):
+    request_data.user_id = _user.id
+    request_data.status = 'ready'
+    out, msg = ssh_execute_command(hostname=request_data.host_ip, username=request_data.os_user, password=request_data.os_password, command='ls', port=3222)
+    if isinstance(out, str):
+        request_data.status = 'ready'
+    else:
+        request_data.status = 'error'
     data = host_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 
@@ -47,3 +55,17 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
     host_obj = host_db.get(db=db, id=request_data.id)
     data = host_db.update_one(db=db, db_obj=host_obj, obj_in=request_data)
     return respon_200(data=data)
+
+
+@host_router.post("/host/test", dependencies=[Depends(check_permission(["vms:host:test"]))], summary="主机测试")
+async def host_test(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
+    host_obj = host_db.get_info(db=db, id=request_data.id)
+    out, msg = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='ls', port=3222)
+    print(type(out))
+    if isinstance(out, str):
+        if host_obj.status not in ['enabled', 'disabled']:
+            host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'ready'})
+        return respon_200(data=host_obj, msg='测试访问成功')
+    else:
+        host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'error'})
+        return respon_200(data=host_obj, code=5001, msg=msg)

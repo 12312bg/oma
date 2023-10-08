@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     AVATAE_PATH = os.path.join(BASE_PATH, 'static', 'avatar')
     LOGO_PATH = os.path.join(BASE_PATH, 'static', 'logos')
     IMAGE_PATH = os.path.join(BASE_PATH, 'static', 'image')
+    TOOL_PATH = os.path.join(BASE_PATH, 'install')
+    os.makedirs(TOOL_PATH, exist_ok=True)
     os.makedirs(AVATAE_PATH, exist_ok=True)
     os.makedirs(LOGO_PATH, exist_ok=True)
     os.makedirs(IMAGE_PATH, exist_ok=True)

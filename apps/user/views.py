@@ -95,6 +95,7 @@ async def user_update(request_data: UserUpdate, db=Depends(get_db)):
 
 @user_router.post("/user/reset", summary="用户重置密码==sys:user:resetpwd")
 async def user_update(request_data: UserRest, db=Depends(get_db)):
+    print(jsonable_encoder(request_data))
     _user = users_db.get(db=db, id=request_data.id)
     data = users_db.reset_password(db=db, db_obj=_user, obj_in={'new_password': request_data.user_password})
     return respon_200(data=data)

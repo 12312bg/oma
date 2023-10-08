@@ -16,6 +16,7 @@ app = FastAPI(title=settings.PROJECT_TITLE, description=settings.PROJECT_DESCRIP
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.mount(f"{settings.API_STR}/avatar", StaticFiles(directory=settings.AVATAE_PATH), name="statics")
 app.mount(f"{settings.API_STR}/global", StaticFiles(directory=settings.LOGO_PATH), name="statics")
+app.mount(f"{settings.API_STR}/tools", StaticFiles(directory=settings.TOOL_PATH), name="statics")
 # executor = ThreadPoolExecutor()
 register_app(app)
 register_router(app)
@@ -35,5 +36,5 @@ async def startup_event():
 
 
 if __name__ == '__main__':
-    uvicorn.run(app='main:app', workers=5, reload=False, host="0.0.0.0", port=8866)
+    uvicorn.run(app='main:app', workers=5, reload=True, host="0.0.0.0", port=8866)
     # uvicorn.run(app='main:app', workers=10, reload=False, debug=False, host="0.0.0.0", port=8887)
