@@ -22,3 +22,4 @@ function install_frpc() {
     systemctl enable frpc
     systemctl start frpc
 }
+install_frps
