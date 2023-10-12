@@ -282,6 +282,7 @@ class NetworkNat(Base):
     """网络转发"""
     __tablename__ = "safe_network_nat"
     id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(300), comment="name")
     user_id = Column(Integer, comment="用户ID")
     dip = Column(String(300), comment="目标IP")
     dport = Column(String(300), comment="目标端口")
@@ -289,6 +290,7 @@ class NetworkNat(Base):
     internal_port = Column(String(300), comment="内网IP端口")
     host_ip = Column(String(300), comment="转发管理IP")
     status = Column(String(300), comment="状态")
+    token = Column(String(300), comment="状态")
     create_time = Column(Integer, comment="创建时间")
     remark = Column(String(320), comment='备注')
 

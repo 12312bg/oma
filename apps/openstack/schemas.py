@@ -407,6 +407,7 @@ class OpenstackGroupRuleUpdate(OpenstackGroupCreate):
 
 
 class OpenstackNatCreate(BaseModel):
+    name: Optional[str] = None
     dip: Optional[str] = Field(None, description="目标IP")
     dport: Optional[str] = Field(None, description="目标端口")
     internal_ip: Optional[str] = Field(None, description="内网IP")
@@ -414,6 +415,7 @@ class OpenstackNatCreate(BaseModel):
     host_ip: Optional[str] = Field(None, description="转发管理IP")
     status: Optional[str] = Field('1', description="状态")
     user_id: Optional[int] = Field(1, description="用户ID")
+    token: Optional[str] = None
     create_time: Optional[int] = Field(int(time.time()), description="创建时间")
     update_time: Optional[int] = Field(int(time.time()), description="更新时间")
     remark: Optional[str] = Field(None, description="备注")
