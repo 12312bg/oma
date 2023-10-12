@@ -12,7 +12,7 @@ from jose import jwt
 from datetime import timedelta
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Form
 from db.database import get_db
 from utils.response import respon_200, respon_2000
 from utils.exception import ExceptionStatus
@@ -23,7 +23,6 @@ from ..openstakapis import get_openstacksdk
 from apps.common.depends import check_permission, get_active_user, insert_log
 from apps.user.crud import users_db
 from apps.openstack.active.network import network_active
-from libs.file_data import ini_frps
 from core.config import settings
 
 safe_router = APIRouter(tags=['safe'])
@@ -171,70 +170,3 @@ async def cloud_user_info(request_data: OpenstackNatUpdate, db=Depends(get_db), 
         "vms_count": 10,
     }
     return respon_200(data=data)
-
-
-@safe_router.get("/frps/{item_path:path}", summary="资源统计")
-async def cloud_user_info(item_path: str, request: Request, db=Depends(get_db)):
-    print(item_path)
-    base_url = request.base_url
-    full_url = 'http://172.24.1.42:8866/api/v1/frps'
-    print(request.query_params)
-    config = {
-        "issuer": str(full_url),
-        "authorization_endpoint": f"{full_url}/auth",
-        "token_endpoint": f"{full_url}/token",
-        "userinfo_endpoint": f"{full_url}/userinfo",
-        "jwks_uri": f"{full_url}/jwks",
-        "response_types_supported": ["code", "token"],
-        "subject_types_supported": ["public"],
-        "id_token_signing_alg_values_supported": ["RS256"]
-    }
-    print(config)
-    return JSONResponse(config)
-
-
-@safe_router.post("/frps/token", summary="资源统计")
-async def cloud_user_info(request: Request, db=Depends(get_db)):
-    print(request.json())
-    query_params = request.query_params
-    query_param1 = request.query_params.get("param1")
-    query_param2 = request.query_params.get("param2", default="default_value")
-
-    # 获取路径参数
-    path_params = request.path_params
-    path_param1 = request.path_params.get("param1")
-
-    # 获取请求头
-    headers = request.headers
-    header_value = request.headers.get("Header-Name")
-
-    # 获取请求体中的 JSON 数据
-    json_data = await  request.form()
-
-
-    # 获取请求方法
-    http_method = request.method
-
-    data = {
-        "query_params": query_params,
-        "path_params": path_params,
-        "headers": headers,
-        "json_data": json_data,
-        "http_method": http_method
-    }
-    print(data)
-    access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
-    token = create_access_token(1, expires_delta=access_token_expires)
-    return {"access_token": token, "token_type": "Bearer"}
-
-
-from apps.common.security import create_access_token
-
-
-@safe_router.post("/oidc/token")
-async def oidc_authorization(request: Request):
-    # 获取从 frps 转发的请求中的 OIDC 令牌
-    print(request.headers)
-    access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
-    token = create_access_token(1, expires_delta=access_token_expires)
-    return {"access_token": token, "token_type": "Bearer"}

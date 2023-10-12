@@ -17,6 +17,7 @@ from .views.networks import net_router
 from .views.volumes import volume_router
 from .views.clouds import resource_router
 from .views.safe import safe_router
+from .views.auth3 import auth_router
 
 openstack_routers = APIRouter()
 openstack_routers.include_router(instance_router)
@@ -27,3 +28,4 @@ openstack_routers.include_router(flavor_router)
 openstack_routers.include_router(host_router)
 openstack_routers.include_router(resource_router)
 openstack_routers.include_router(safe_router)
+openstack_routers.include_router(auth_router)
