@@ -291,6 +291,8 @@ class NetworkNat(Base):
     host_ip = Column(String(300), comment="转发管理IP")
     status = Column(String(300), comment="状态")
     token = Column(String(300), comment="状态")
+    oidc_client_id = Column(String(300), comment="oidc_client_id")
+    oidc_client_secret = Column(String(300), comment="oidc_client_secret")
     create_time = Column(Integer, comment="创建时间")
     remark = Column(String(320), comment='备注')
 
