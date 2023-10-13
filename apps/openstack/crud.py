@@ -13,7 +13,6 @@ from .schemas import OpenstackHostCreate, OpenstackFlavorCreate, OpenstackInstan
     OpenstackResourcesUpdate, ClusterCreate, ClusterUpdate, OpenstackSubNetCreate, OpenstackSubNetUpdate, OpenstackGroupUpdate, OpenstackGroupCreate, \
     OpenstackGroupRuleUpdate, OpenstackGroupRuleCreate, OpenstackNatCreate, OpenstackNatUpdate, OpenstackNetPortCreate, OpenstackNetPortUpdate
 from db.database import Base
-
 ModelType = TypeVar("ModelType", bound=Base)
 
 

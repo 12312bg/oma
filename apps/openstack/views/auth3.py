@@ -1,10 +1,8 @@
 import time
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Form, status
-from pydantic import BaseModel
 from passlib.context import CryptContext
 from typing import Dict
-# import jwt
 from jose import jwt
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -13,7 +11,7 @@ import base64
 from cryptography.hazmat.backends import default_backend
 from datetime import datetime, timedelta
 
-auth_router = APIRouter(tags=['auth3'])
+auth_router = APIRouter(tags=['oauth'])
 # 模拟数据库
 clients_db: Dict[str, str] = {}
 auth_codes_db: Dict[str, str] = {}
@@ -24,8 +22,6 @@ secret_key = "your-secret-key"
 
 def create_pem():
     # 生产密钥对
-    from cryptography.hazmat.backends import default_backend
-    from cryptography.hazmat.primitives.asymmetric import rsa
 
     private_key = rsa.generate_private_key(
         public_exponent=65537,
@@ -91,14 +87,6 @@ def create_access_token(payload: dict) -> str:
     return access_token
 
 
-# @auth_router.post("/register-client")
-# def register_client(client: str):
-#     if client.client_id in clients_db:
-#         raise HTTPException(status_code=400, detail="客户端已注册")
-#     clients_db[client.client_id] = get_password_hash(client.client_secret)
-#     return {"message": "客户端注册成功"}
-
-
 @auth_router.post("/oauth/token")
 async def token(request: Request,
                 grant_type: str = Form(...),
@@ -108,13 +96,14 @@ async def token(request: Request,
                 code_verifier: str = Form(None),
                 client_id: str = Form(None),
                 client_secret: str = Form(None)):
+    base_url = request.base_url
     expire = datetime.utcnow() + timedelta(minutes=60 * 24 * 8)
     payload = {
         "exp": expire,
         "grant_type": "client_credentials",
         "client_id": 'Aybonk9RoG1I6YzTLKUDnPXU647rtJymig0I2PPj',
         "client_secret": 'fNPvjFbZv6Q0IUwE4o2QAHAWjtdlQbgO75RjU3IbKEdythlKmUu3ZShlO8juOhsxCbE7U9gAgXQTbUMsoXt5YrshAt2CwARSz63T5OfnbhwPNl8HtsdqfG2HMFRjMaCK',
-        "iss": 'http://172.24.1.42:8866/api/v1/frp',
+        "iss": f'{base_url}api/v1/frp',
         "openid": "audience",
         "audience": "openid",
         # "access_token": jwt.encode({'user_id': 1}, secret_key, algorithm="HS256"),
@@ -122,7 +111,6 @@ async def token(request: Request,
 
     }
     if client_id is None:
-        print(grant_type)
         return ''
     else:
         print(client_id)
@@ -131,48 +119,24 @@ async def token(request: Request,
         return {"access_token": access_token, "token_type": "bearer"}
 
 
-@auth_router.get("/frp/token")
-def exchange_token(request: Request,
-                   grant_type: str = Form(...),
-                   scope: str = Form(None),
-                   code: str = Form(None),
-                   refresh_token: str = Form(None),
-                   code_verifier: str = Form(None),
-                   client_id: str = Form(None),
-                   client_secret: str = Form(None)):
-    print(client_id)
-    expire = datetime.utcnow() + timedelta(minutes=60 * 24 * 8)
-    payload = {
-        "exp": expire,
-        "grant_type": "client_credentials",
-        "client_id": 'Aybonk9RoG1I6YzTLKUDnPXU647rtJymig0I2PPj',
-        "client_secret": 'fNPvjFbZv6Q0IUwE4o2QAHAWjtdlQbgO75RjU3IbKEdythlKmUu3ZShlO8juOhsxCbE7U9gAgXQTbUMsoXt5YrshAt2CwARSz63T5OfnbhwPNl8HtsdqfG2HMFRjMaCK',
-        "iss": 'http://172.24.1.42:8866/api/v1/frp',
-        "openid": "openid",
-        "audience": ["openid"],
-        # "access_token": jwt.encode({'user_id': 1}, secret_key, algorithm="HS256"),
-        "sub": '123'
+@auth_router.get("/oauth/.well-known/openid-configuration")
+async def openid_configuration(request: Request):
+    print(request.base_url)
+    base_url = request.base_url
 
-    }
-    access_token = create_access_token(payload)
-    return {"access_token": access_token, "token_type": "bearer"}
-
-
-@auth_router.get("/frp/.well-known/openid-configuration")
-async def openid_configuration():
     return {
-        "issuer": "http://172.24.1.42:8866/api/v1/frp",
-        "authorization_endpoint": "http://172.24.1.42:8866/api/v1/frp/auth",
-        "token_endpoint": "http://172.24.1.42:8866/api/v1/frp/token",
-        "userinfo_endpoint": "http://172.24.1.42:8866/api/v1/frp/userinfo",
-        "jwks_uri": "http://172.24.1.42:8866/api/v1/frp/.well-known/jwks.json",
+        "issuer": f"{base_url}api/v1/frp",
+        "authorization_endpoint": f"{base_url}api/v1/oauth/auth",
+        "token_endpoint": f"{base_url}api/v1/oauth/token",
+        "userinfo_endpoint": f"{base_url}api/v1/oauth/userinfo",
+        "jwks_uri": f"{base_url}api/v1/frp/.well-known/jwks.json",
         "response_types_supported": ["code", "token"],
         "subject_types_supported": ["public"],
         "id_token_signing_alg_values_supported": ["RS256"]
     }
 
 
-@auth_router.get("/frp/.well-known/jwks.json")
+@auth_router.get("/oauth/.well-known/jwks.json")
 async def openid_configuration():
     public_key_json = get_jwks()
     return public_key_json

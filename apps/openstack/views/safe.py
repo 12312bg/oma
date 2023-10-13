@@ -24,6 +24,7 @@ from apps.common.depends import check_permission, get_active_user, insert_log
 from apps.user.crud import users_db
 from apps.openstack.active.network import network_active
 from core.config import settings
+from libs.tools import generate_random_string
 
 safe_router = APIRouter(tags=['safe'])
 
@@ -132,8 +133,11 @@ async def safe_nat_list(request_data: PageList, db=Depends(get_db), _user=Depend
 
 @safe_router.post("/safe/nat/add", dependencies=[Depends(check_permission(["network:nat:add"]))], summary="网络转发添加")
 async def safe_nat_add(request_data: OpenstackNatCreate, db=Depends(get_db), _user=Depends(get_active_user)):
-    print(jsonable_encoder(request_data))
     request_data.user_id = _user.id
+    oidc_client_id = uuid.uuid1().hex
+    oidc_client_secret = generate_random_string(32)
+    request_data.oidc_client_id = oidc_client_id
+    request_data.oidc_client_secret = oidc_client_secret
     data = network_nat_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 
