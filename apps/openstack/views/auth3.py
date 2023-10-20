@@ -91,9 +91,6 @@ def create_access_token(payload: dict) -> str:
 async def token(request: Request,
                 grant_type: str = Form(...),
                 scope: str = Form(None),
-                code: str = Form(None),
-                refresh_token: str = Form(None),
-                code_verifier: str = Form(None),
                 client_id: str = Form(None),
                 client_secret: str = Form(None)):
     base_url = request.base_url
@@ -103,18 +100,20 @@ async def token(request: Request,
         "grant_type": "client_credentials",
         "client_id": 'Aybonk9RoG1I6YzTLKUDnPXU647rtJymig0I2PPj',
         "client_secret": 'fNPvjFbZv6Q0IUwE4o2QAHAWjtdlQbgO75RjU3IbKEdythlKmUu3ZShlO8juOhsxCbE7U9gAgXQTbUMsoXt5YrshAt2CwARSz63T5OfnbhwPNl8HtsdqfG2HMFRjMaCK',
-        "iss": f'{base_url}api/v1/frp',
+        "iss": f'{base_url}api/v1/oauth',
         "openid": "audience",
         "audience": "openid",
         # "access_token": jwt.encode({'user_id': 1}, secret_key, algorithm="HS256"),
         "sub": '123'
-
     }
     if client_id is None:
+        print(request._form)
         return ''
     else:
+        print(request._form)
         print(client_id)
         print(client_secret)
+        print(scope)
         access_token = create_access_token(payload)
         return {"access_token": access_token, "token_type": "bearer"}
 
@@ -125,11 +124,11 @@ async def openid_configuration(request: Request):
     base_url = request.base_url
 
     return {
-        "issuer": f"{base_url}api/v1/frp",
+        "issuer": f"{base_url}api/v1/oauth",
         "authorization_endpoint": f"{base_url}api/v1/oauth/auth",
         "token_endpoint": f"{base_url}api/v1/oauth/token",
         "userinfo_endpoint": f"{base_url}api/v1/oauth/userinfo",
-        "jwks_uri": f"{base_url}api/v1/frp/.well-known/jwks.json",
+        "jwks_uri": f"{base_url}api/v1/oauth/.well-known/jwks.json",
         "response_types_supported": ["code", "token"],
         "subject_types_supported": ["public"],
         "id_token_signing_alg_values_supported": ["RS256"]

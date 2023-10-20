@@ -135,7 +135,7 @@ async def safe_nat_list(request_data: PageList, db=Depends(get_db), _user=Depend
 async def safe_nat_add(request_data: OpenstackNatCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     request_data.user_id = _user.id
     oidc_client_id = uuid.uuid1().hex
-    oidc_client_secret = generate_random_string(32)
+    oidc_client_secret = generate_random_string(64)
     request_data.oidc_client_id = oidc_client_id
     request_data.oidc_client_secret = oidc_client_secret
     data = network_nat_db.create_one(db=db, obj_in=request_data)
