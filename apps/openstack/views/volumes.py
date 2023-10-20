@@ -21,6 +21,7 @@ from apps.openstack.active.active_wait import wait_volume_status
 from apps.common.depends import check_permission, get_active_user, insert_log
 from apps.user.crud import users_db
 from apps.openstack.active.volume import volume_actives
+from apps.openstack.depends import check_resorce
 
 volume_router = APIRouter(tags=['volume'])
 
@@ -56,6 +57,8 @@ async def volume_list(request_data: PageList, db=Depends(get_db), _user=Depends(
 @volume_router.post("/volume/add", dependencies=[Depends(check_permission(["vms:volume:add"]))], summary="卷添加")
 async def volume_add(request_data: OpenstackVolumeCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk(db)
+    if not check_resorce(db=db, _user=_user):
+        return respon_2000(data='', code=2019, msg='分配资源不足,请联系管理员')
     for v in request_data.dataDisk:
         # "volume_type": 'ceph'
         vol = {

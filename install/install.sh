@@ -3,6 +3,7 @@ work_path=/opt/software
 mkdir -p /opt/software
 
 function base_install_repo() {
+  echo '=======Yum repo install======='
 #    curl -fsSL https://rpm.nodesource.com/setup_16.x | sudo bash -
     cat > /etc/yum.repos.d/nodejs16.repo << EOF
 [nodesource]
@@ -30,6 +31,7 @@ gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-mysql
 EOF
 }
 function base_install() {
+    echo '=======Base install======='
     yum install nodejs-16.19.1 mysql-community-server  -y
     npm install pnpm -g
     npm install  pm2 -g
@@ -37,6 +39,7 @@ function base_install() {
     /opt/software/anaconda3/bin/conda install python=3.10.11 -y
 }
 function data_init() {
+    echo '=======Data init======='
     echo 'Root123!'
     cat > /etc/my.cnf << EOF
 [mysqld]
@@ -59,12 +62,14 @@ EOF
 }
 
 function app_install() {
+    echo '=======App install======='
     cd $work_path/oma && /opt/software/anaconda3/bin/pip3 install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
     npm config set registry https://registry.npm.taobao.org/
     cd $work_path/cloud-management && rm -rf node_modules && pnpm install
 }
 
 function run_init() {
+    echo '=======init install======='
     \cp $work_path/oma/install/hytcloud.service /etc/systemd/system
     \cp $work_path/oma/install/hytcloud.sh /etc/init.d/hytcloud
     chmod +x /etc/init.d/hytcloud
@@ -72,26 +77,43 @@ function run_init() {
     systemctl enable hytcloud
     systemctl start hytcloud
     systemctl restart hytcloud
-    echo "*/5 * * * * curl -X POST -d '' http://127.0.0.1:8866/api/v1/rsync/update" | crontab -
+    echo "*/20 * * * * curl -X POST -d '' http://127.0.0.1:8866/api/v1/rsync/update" | crontab -
+}
+function install_frps() {
+    echo '=======Frps install======='
+    source_dir=/opt/software/oma/install/frps/frp
+    \cp -r $source_dir  $work_path
+    \cp -r $source_dir/frps /usr/bin/frps
+    \cp -r $source_dir/systemd/frps.service /etc/systemd/system
+    chmod +x /usr/bin/frps
+    systemctl enable frps
+    systemctl start frps
+}
+function update_mysql() {
+    echo '=======Update MySQL======='
+    mysql -h127.0.0.1 -P3307 -pRoot123! oma < $work_path/oma/install/update.sql
 }
 case "$1" in
 base_install_repo)
   base_install_repo
   ;;
 base_install)
-  echo '----base_install----'
   base_install
   ;;
 data_init)
-  echo '----data_init----'
   data_init
   ;;
 app_install)
-  echo '----app_install----'
   app_install
   ;;
 run_init)
   run_init
+  ;;
+install_frps)
+  install_frps
+  ;;
+update_mysql)
+  update_mysql
   ;;
 all)
   base_install_repo
@@ -99,10 +121,11 @@ all)
   data_init
   app_install
   run_init
+  install_frps
   ;;
 *)
   echo ''
-  echo $"Usage: $0 {base_install_repo|base_install|data_init|app_install|run_init|all}"
+  echo $"Usage: $0 {base_install_repo|base_install|data_init|app_install|run_init|install_frps|update_mysql|all}"
   exit 2
   ;;
 esac

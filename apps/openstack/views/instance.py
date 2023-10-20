@@ -17,7 +17,7 @@ from db.database import get_db
 from utils.tools import random_str, run_in_background
 from utils.response import respon_200, respon_2000
 
-from ..crud import instance_db, image_db, net_db, volume_db, host_db, flavor_db, network_port_db
+from ..crud import instance_db, image_db, net_db, volume_db, host_db, flavor_db, network_port_db, resource_db
 from ..schemas import PageList, DataInfo, DataDelete, OpenstackInstanceCreate, OpenstackInstanceUpdate, InstanceOsActive
 from ..openstakapis import get_openstacksdk
 from apps.openstack.tools.libs import check_flavor
@@ -27,6 +27,7 @@ from apps.user.crud import users_db
 from apps.sys.crud import syslog_db
 from apps.openstack.active.instance import instance_active
 from apps.openstack.rsync.image_sync import image_sync
+from apps.openstack.depends import check_resorce
 
 instance_router = APIRouter(tags=['instance'])
 
@@ -71,6 +72,8 @@ async def instance_list(request_data: PageList, db=Depends(get_db), _user=Depend
 async def instance_add(request_data: OpenstackInstanceCreate, request: Request, db=Depends(get_db), _user=Depends(get_active_user)):
     # print(jsonable_encoder(request_data))
     # 类型
+    if not check_resorce(db=db, _user=_user):
+        return respon_2000(data='', code=2019, msg='分配资源不足,请联系管理员')
     opensdk = get_openstacksdk(db=db)
     basicSetting = jsonable_encoder(request_data.basicSetting)
     netSetting = jsonable_encoder(request_data.netSetting)
