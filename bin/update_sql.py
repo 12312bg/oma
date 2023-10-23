@@ -13,10 +13,10 @@ cursor = None
 try:
     cursor = connection.cursor()
     sql_statements = [
-        "ALTER TABLE openstack_host ADD COLUMN ram_allocation_ratio INT;",
-        "ALTER TABLE openstack_host ADD COLUMN cpu_allocation_ratio INT;",
-        "ALTER TABLE openstack_volume ADD COLUMN is_bootable tinyint(1);",
-        "ALTER TABLE sys_logs MODIFY instance VARCHAR(255);",
+        "ALTER TABLE safe_network_nat MODIFY name VARCHAR(255);",
+        "ALTER TABLE safe_network_nat MODIFY oidc_client_id VARCHAR(255);",
+        "ALTER TABLE safe_network_nat MODIFY oidc_client_secret VARCHAR(255);",
+        "ALTER TABLE safe_network_nat MODIFY status VARCHAR(255);",
     ]
     for statement in sql_statements:
         try:
