@@ -13,10 +13,10 @@ cursor = None
 try:
     cursor = connection.cursor()
     sql_statements = [
-        "ALTER TABLE safe_network_nat MODIFY name VARCHAR(255);",
-        "ALTER TABLE safe_network_nat MODIFY oidc_client_id VARCHAR(255);",
-        "ALTER TABLE safe_network_nat MODIFY oidc_client_secret VARCHAR(255);",
-        "ALTER TABLE safe_network_nat MODIFY status VARCHAR(255);",
+        "ALTER TABLE safe_network_nat ADD name VARCHAR(255);",
+        "ALTER TABLE safe_network_nat ADD oidc_client_id VARCHAR(255);",
+        "ALTER TABLE safe_network_nat ADD oidc_client_secret VARCHAR(255);",
+        "ALTER TABLE safe_network_nat ADD status VARCHAR(255);",
     ]
     for statement in sql_statements:
         try:
