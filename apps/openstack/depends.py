@@ -36,24 +36,27 @@ def check_resorce(db, _user):
     volume_count = 0
     volume_size = 0
     ret = resource_db.get_filter(db=db, filters={'user_id': _user.id})
-    if not ret:
+    user_mem = ret.mem
+    user_cpu = ret.cpu
+    user_volume_number = ret.volume_number
+    user_volume = ret.volume
+    if ret.mem is None:
         user_mem = 0
+    if ret.cpu is None:
         user_cpu = 0
+    if ret.volume_number is None:
         user_volume_number = 0
+    if ret.volume is None:
         user_volume = 0
-    else:
-        user_mem = ret.mem
-        user_cpu = ret.cpu
-        user_volume_number = ret.volume_number
-        user_volume = ret.volume
+
     for i in instance_db.get_data(db=db, filters={'user_id': _user.id}):
         for vlo in volume_db.get_data(db=db, filters={'instance_uuid': i.instance_uuid}):
             volume_count = volume_count + 1
             volume_size = volume_size + vlo.size
         cpu = cpu + i.vcpus
         mem = mem + i.ram
+
     if mem > user_mem or cpu > user_cpu or volume_size > user_volume_number or volume_size > user_volume:
         return False
     else:
         return True
-
