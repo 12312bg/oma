@@ -206,17 +206,26 @@ async def subnet_add(request_data: OpenstackSubNetCreate, db=Depends(get_db), _u
 @net_router.post("/subnet/delete", dependencies=[Depends(check_permission(["vms:subnet:delete"]))], summary="子网络删除")
 async def subnet_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk(db)
+    code = 2000
+    msg = ''
     if request_data.ids:
         for i in request_data.ids:
             _net = subnet_db.get(db=db, id=int(i))
-            sub_network_active.openstack_delete_subnet(opensdk, _net.subnet_uuid)
             prot_data = network_port_db.get_list(db=db, page=0, filters={'subnet_uuid': _net.subnet_uuid})
             for p in prot_data['dataList']:
-                netport_active.openstack_delete_netport(opensdk, p.port_uuid)
-                network_port_db.remove(db=db, id=p.id)
-            data = subnet_db.remove(db=db, id=int(i))
+                if p.device_owner == "network:dhcp":
+                    continue
+                if p.status == "ACTIVE":
+                    code = 4109
+                    msg = f'端口{p.ip}正在使用中,无法删除'
+                else:
+                    netport_active.openstack_delete_netport(opensdk, p.port_uuid)
+                    network_port_db.remove(db=db, id=p.id)
+            if code == 2000:
+                data = subnet_db.remove(db=db, id=int(i))
+                sub_network_active.openstack_delete_subnet(opensdk, _net.subnet_uuid)
     opensdk.close()
-    return respon_200(data="")
+    return respon_200(data="", code=code, msg=msg)
 
 
 @net_router.post("/subnet/update", dependencies=[Depends(check_permission(["vms:sunet:update"]))], summary="子网络更新")
