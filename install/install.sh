@@ -89,6 +89,23 @@ function install_frps() {
     systemctl enable frps
     systemctl start frps
 }
+function install_prometheus() {
+    mkdir -p $work_path/data/prometheus/
+    \cp $work_path/oma/install/prometheus/*  $work_path/data/prometheus/
+    mkdir -p /opt/software/data/prometheus/
+    docker run -d -p 9091:9090 --name prometheus \
+    --restart=always \
+    -v /opt/software/data/prometheus/:/data  \
+    -v /opt/software/data/prometheus/prometheus.yml:/data/prometheus.yml \
+    prom/prometheus \
+    --config.file=/data/prometheus.yml \
+    --web.enable-lifecycle \
+    --storage.tsdb.retention=30d
+    docker restart prometheus
+}
+function install_node_exporter() {
+    docker run -ti -d --net=host --name node_exporter  --restart=always prom/node-exporter
+}
 function update_mysql() {
     echo '=======Update MySQL======='
     mysql -h127.0.0.1 -P3307 -pRoot123! oma < $work_path/oma/install/update.sql

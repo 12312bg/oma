@@ -1,0 +1,9 @@
+[
+  {
+    "targets": [ "172.24.1.42:9100" ],
+    "labels": {
+      "env": "pord",
+      "job": "node_exporter"
+    }
+  }
+]
