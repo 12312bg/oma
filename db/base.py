@@ -244,7 +244,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
             distinct(self.model.id))).filter_by(**filters)
         return count_query.scalar()
 
-    def get_filter(self, db: Session, *, filters: dict = None) -> Optional[ModelType]:
+    def get_filter(self, db: Session, *, filters: dict = {}) -> Optional[ModelType]:
         """
         通过 filters 获取对象
         :param db: Session

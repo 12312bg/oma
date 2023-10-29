@@ -2,7 +2,7 @@
   {
     "targets": [ "172.24.1.42:9100" ],
     "labels": {
-      "env": "pord",
+      "ip": "172.24.1.42",
       "job": "node_exporter"
     }
   }

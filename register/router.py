@@ -10,7 +10,7 @@ from apps.zabbix.routers import zabbix_router
 from apps.user.routers import user_routers
 from apps.openstack.routers import openstack_routers
 from apps.routers import sys_routers
-
+from apps.prometheus.views import prometheus_router
 
 def register_router(app: FastAPI):
     """ 注册路由 """
@@ -23,3 +23,4 @@ def register_router(app: FastAPI):
     app.include_router(user_routers, prefix="/api/v1")
     app.include_router(openstack_routers, prefix="/api/v1")
     app.include_router(sys_routers, prefix="/api/v1")
+    app.include_router(prometheus_router, prefix="/api/v1")
