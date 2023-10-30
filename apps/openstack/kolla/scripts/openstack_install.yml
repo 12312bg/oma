@@ -1,0 +1,12 @@
+---
+- name: Execute local script remotely
+  hosts: compute
+  tasks:
+    - name: Copy local script to remote hosts
+      copy:
+        src: ../openstack_one_install.sh
+        dest: /tmp/kollainstall.sh
+        mode: '0755'
+
+    - name: Execute remote script
+      script: /tmp/kollainstall.sh

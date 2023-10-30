@@ -44,39 +44,40 @@ async def prometheus_reload(db=Depends(get_db)):
 @prometheus_router.post("/prometheus/disk", summary="prometheus disk")
 async def prometheus_reload(request_data: DataInfo, db=Depends(get_db)):
     rows = []
+    columns = ['日期']
     cluster = cluster_db.get_filter(db=db)
-    print(cluster)
     if cluster:
         url = f"{cluster.url.split(':')[0]}:{cluster.url.split(':')[1]}:9090"
-        print(cluster.url.split(':'))
-        print(url)
         prometheus = PrometheusApi(url=url)
         if not prometheus.check:
-            return respon_2000(data='',msg='prometheus没有启动',code=5003)
-        print(prometheus.check)
+            return respon_2000(data='', msg='prometheus没有启动', code=5003)
         ips = prometheus.get_up_nodes()
+        print(ips)
         if request_data.ip in ips:
             start_time = parse_datetime("1d")
             end_time = parse_datetime("now")
-
             if request_data.type == "read":
-                query = f"rate(node_disk_read_bytes_total{{ip='{request_data.ip}:9100'}}[5m])"
+                query = f"rate(node_disk_read_bytes_total{{ip='{request_data.ip}'}}[5m])"
             else:
-                query = f"rate(node_disk_written_bytes_total{{ip='{request_data.ip}:9100'}}[5m])"
-
+                query = f"rate(node_disk_written_bytes_total{{ip='{request_data.ip}'}}[5m])"
             ret = prometheus.get_query_range(query, start_time, end_time, step='30')
-            df = MetricRangeDataFrame(ret)
-            df['time'] = df.index
-            df = df[['time', 'device', 'value', ]]
-            df = df.reset_index(drop=True)
-            df['time'] = df['time'].dt.strftime('%Y-%m-%d %H:%M:%S')
-            grouped_data = df.groupby(df['time']).apply(lambda x: x.drop(columns=['time']).to_dict(orient='records')).to_dict()
-            for date in grouped_data:
-                tmp = {'日期': date}
-                for i in grouped_data[date]:
-                    tmp[i['device']] = i['value']
-                rows.append(tmp)
-    data = {'rows': rows}
+            if ret:
+                df = MetricRangeDataFrame(ret)
+                df['time'] = df.index
+                df = df[['time', 'device', 'value', ]]
+                df = df.reset_index(drop=True)
+                df['time'] = df['time'].dt.strftime('%Y-%m-%d %H:%M:%S')
+                grouped_data = df.groupby(df['time']).apply(lambda x: x.drop(columns=['time']).to_dict(orient='records')).to_dict()
+                for date in grouped_data:
+                    tmp = {'日期': date}
+                    for i in grouped_data[date]:
+                        if i['device'] not in ['sda','sdb','sdc']:
+                            continue
+                        if i['device'] not in columns:
+                            columns.append(i['device'])
+                        tmp[i['device']] = i['value']
+                    rows.append(tmp)
+    data = {'rows': rows, "columns": columns, }
     return respon_2000(data=data)
 
 
@@ -98,7 +99,7 @@ async def prometheus_reload(request_data: DataInfo, db=Depends(get_db)):
             total = prometheus.get_query(query_total)
             used = prometheus.get_query_range(query_used, start_time, end_time, step='30')
             for v in used[0]['values']:
-                rows.append({'日期': v[0], "used": v[1],})
+                rows.append({'日期': v[0], "used": v[1], })
     return data
 
 

@@ -172,6 +172,52 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
     return respon_2000(data=data_new)
 
 
+@resource_router.post("/dashboard/info", summary="基础信息")
+async def dashboard_info(db=Depends(get_db), _user=Depends(get_active_user)):
+    instance_number = instance_db.get_count(db=db, filters={'user_id': _user.id})
+    host_number = host_db.get_count(db=db)
+    image_number = image_db.get_count(db=db, filters={'user_id': _user.id})
+    network_number = net_db.get_count(db=db, filters={'user_id': _user.id})
+    volume_number = volume_db.get_count(db=db, filters={'user_id': _user.id})
+    data_info = [
+        {
+            "desc": '云账号',
+            "num": 1
+        },
+        {
+            "desc": '云主机',
+            "num": instance_number
+        },
+        {
+            "desc": '磁盘',
+            "num": volume_number
+        },
+        {
+            "desc": '宿主机',
+            "num": host_number
+        },
+        {
+            "desc": '网络',
+            "num": network_number
+        }, {
+            "desc": '镜像',
+            "num": image_number
+        }
+    ]
+    return respon_2000(data=data_info)
+
+
+@resource_router.post("/dashboard/instance", summary="instance")
+async def dashboard_instance(db=Depends(get_db), _user=Depends(get_active_user)):
+    _instance_run = instance_db.get_count(db=db, filters={'user_id': _user.id, 'status': 'ACTIVE'})
+    _instance_shutdown = instance_db.get_count(db=db, filters={'user_id': _user.id, 'status': 'SHUTOFF'})
+    _instance = instance_db.get_count(db=db, filters={'user_id': _user.id})
+    data = {'columns': ['name', 'value'], 'rows': [{'name': '运行', "value": _instance_run},
+                                                   {'name': '关机', 'value': _instance_shutdown},
+                                                   {'name': '其他', 'value': _instance - _instance_shutdown - _instance_run}]}
+    return respon_2000(data=data)
+
+
 @resource_router.post("/rsync/update", summary="资源详情")
 async def resource_info(db=Depends(get_db)):
     cloud_obj = cluster_db.get_filter(db=db, filters={})

@@ -33,6 +33,8 @@ class PrometheusApi:
         label_config = {}
         metric_data = self.prom.get_current_metric_value(query, label_config=label_config)
         for i in metric_data:
+            # print(i)
+            # if i['value'][1] == '1':
             data.append(i['metric']['ip'])
         return data
 

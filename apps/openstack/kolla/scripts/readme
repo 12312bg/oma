@@ -1,0 +1,36 @@
+##获取epel的yum文件，否则ansible可能找不到包
+#yum install epel-release -y  
+##安装ansible
+#yum install ansible  -y
+
+## 推荐使用pip安装ansible 主要版本
+pip install 'ansible<2.10'
+
+#试过很多次都要先安装这个报告
+pip install pbr 
+#开始安装kolla-ansible,要带上--ignore-installed ，否则可能会报错
+pip install kolla-ansible==9.3.2 --ignore-installed PyYAML
+echo "8192" > /sys/block/sdb/queue/read_ahead_kb
+echo 1024 > /sys/block/sdb/queue/nr_requests
+echo "deadline" > /sys/block/sdb/queue/scheduler
+
+
+#创建kolla的文件夹，后续部署的时候很多openstack的配置文件都会在这
+mkdir -p /etc/kolla
+chown $USER:$USER /etc/kolla
+#复制ansible的部署配置文件
+cp -v /usr/share/kolla-ansible/ansible/inventory/* /etc/kolla/.
+#负责gloable.yml和password.yml到目录
+cp -rv /usr/share/kolla-ansible/etc_examples/kolla/* /etc/kolla/.
+#检查`etc/kolla`文件夹下的文件
+pip install python-openstackclient --ignore-installed pyOpenSSl
+
+docker run -d --name client \
+  --restart always \
+  -v /etc/kolla/admin-openrc.sh:/admin-openrc.sh:ro \
+  -v /usr/share/kolla-ansible/init-runonce:/init-runonce:rw \
+  kolla/centos-binary-openstack-base:train sleep infinity
+ 
+docker exec -it client bash
+source /admin-openrc.sh
+openstack service list
