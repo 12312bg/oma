@@ -71,7 +71,7 @@ async def prometheus_reload(request_data: DataInfo, db=Depends(get_db)):
                 for date in grouped_data:
                     tmp = {'日期': date}
                     for i in grouped_data[date]:
-                        if i['device'] not in ['sda','sdb','sdc']:
+                        if i['device'] not in ['sda','sdb','sdc','nvme0n1','nvme0n1p4','nvme0n1p3']:
                             continue
                         if i['device'] not in columns:
                             columns.append(i['device'])
