@@ -17,6 +17,7 @@ try:
         "ALTER TABLE safe_network_nat ADD oidc_client_id VARCHAR(255);",
         "ALTER TABLE safe_network_nat ADD oidc_client_secret VARCHAR(255);",
         "ALTER TABLE safe_network_nat ADD token VARCHAR(255);",
+        "ALTER TABLE openstack_host ADD ipmi_ip VARCHAR(255);",
     ]
     for statement in sql_statements:
         try:

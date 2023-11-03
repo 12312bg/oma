@@ -11,4 +11,5 @@ class PageList(BaseModel):
 class DataInfo(BaseModel):
     id: Optional[int] = None
     ip: Optional[str] = None
+    job: Optional[str] = None
     type: Optional[str] = None

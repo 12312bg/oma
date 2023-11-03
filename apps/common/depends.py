@@ -13,14 +13,13 @@ from fastapi.encoders import jsonable_encoder
 from starlette.requests import Request
 from apps.user.crud import users_db
 from apps.user.models import User
-from apps.user.schemas import UserInfo
 from apps.common.schemas import TokenPayload
 from apps.common.security import ALGORITHM
-from db.database import get_db, get_dbs
-from core import settings
-from . import resource_db
+from apps.openstack.crud import resource_db
 from apps.sys.crud import syslog_db
 from utils.exception import ExceptionStatus
+from db.database import get_db, get_dbs
+from core import settings
 
 reusable_oauth2 = OAuth2PasswordBearer(tokenUrl=f"{settings.API_STR}/login/access-token")
 db = Annotated[Session, Depends(get_db)]
@@ -81,13 +80,6 @@ def check_cookie(request: Request, db: db):
     print('session', request.cookies)
     try:
         _user = ''
-        # _user = User.get(session)
-        # user_obj = user_crud.get(db, _user.id)  # noqa
-        # assert user_obj, "用户不存在"  # 判断 user_obj 是否存在
-        # old_user = UserInfo(**_user.dict())  # 旧用户信息
-        # new_user = UserInfo.from_orm(user_obj)  # 新用户信息
-        # assert old_user.version == new_user.version, "用户权限变更"  # 判断用户权限是否变更
-        # assert old_user.dict() == new_user.dict(), "用户信息变更"  # 判断用户信息是否变更
         return _user
     except NotFoundError:
         raise ''
@@ -102,20 +94,12 @@ def check_permission(permission: list[str] | None = None):
     """ 校验权限code -- 鉴权"""
 
     def wrapper(request: Request, db: db, current_user: UserActive):
-        # print(jsonable_encoder(current_user))
         if current_user.id == 1:
-            # pass
             return current_user
 
         if not permission:
-            # pass
-            # resource = resource_crud.get_resource_by_url(db, request.get("path").replace(settings.API_PREFIX, ""))
-            # if resource and resource.permission_code not in _user.permission_codes:  # 查不到资源, 表示不需要权限
             raise HTTPException(status_code=ExceptionStatus.CODE_4007_USER['code'], detail=ExceptionStatus.CODE_4007_USER['msg'])
         else:
-            print(request._body)
-            print(request.client)
-            print(permission)
             if not set(permission).issubset(set(current_user.permissions)):
                 raise HTTPException(status_code=ExceptionStatus.CODE_4007_USER['code'], detail=ExceptionStatus.CODE_4007_USER['msg'])
         return current_user
@@ -169,3 +153,6 @@ def insert_log(request: Request, user, data):
         return log
     except Exception as e:
         print(e)
+
+
+

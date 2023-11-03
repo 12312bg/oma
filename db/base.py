@@ -264,7 +264,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         db_obj = db.query(self.model).filter_by(**filters).all()
         return db_obj
 
-    def get_data(self, db: Session, *, filters: dict = None) -> Optional[ModelType]:
+    def get_data(self, db: Session, *, filters: dict = {}) -> Optional[ModelType]:
         """
         通过 filters 获取对象
         :param db: Session

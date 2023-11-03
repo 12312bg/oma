@@ -37,10 +37,12 @@ def image_sync(i, db, opensdk=None, update=False):
     _image = image_db.get_filter(db=db, filters={'image_uuid': i.id})
     if _image:
         image = image_db.update_one(db=db, db_obj=_image, obj_in=new_data)
+        logger.info("镜像更新成功")
     else:
         if not update:
+            new_data['user_id'] = 1
             image = image_db.create_one(db=db, obj_in=new_data)
-    logger.info("镜像更新成功")
+            logger.info("镜像创建成功")
 
 
 @exception_pass
@@ -56,10 +58,13 @@ def flavor_sync(i, db, opensdk=None, update=False):
             else:
                 new_data[k] = eval(f'i.{v}')
     _flavor = flavor_db.get_filter(db=db, filters={'flavor_uuid': i.id})
+
     if _flavor:
         del new_data['name']
         flavor_db.update_one(db=db, db_obj=_flavor, obj_in=new_data)
+        logger.info("flavor更新成功!!")
     else:
         if not update:
+            new_data['user_id'] = 1
             flavor_db.create_one(db=db, obj_in=new_data)
-    logger.info("配置更新成功!!")
+            logger.info("flavor创建成功!!")

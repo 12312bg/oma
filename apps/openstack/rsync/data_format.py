@@ -27,8 +27,7 @@ class OpenstackFormats:
         "vcpus_used": "vcpus_used",
         "vcpus": "vcpus",
         "host_uuid": "name",
-        "user_id": "user_id"
-    }, 'default': {'user_id': 1, 'create_time': int(time.time())}}
+    }, 'default': {'create_time': int(time.time())}}
     network = {
         'fileds': {
             "name": 'name',
@@ -40,17 +39,15 @@ class OpenstackFormats:
             "provider_segmentation_id": "provider_segmentation_id",
             "status": "status",
             "net_uuid": "id",
-            'user_id': 'user_id',
             "create_time": "created_at"
         },
         'default': {
-            'user_id': 1
+
         }
     }
     net_port = {
         "fileds": {
             "name": "name",
-            "user_id": "user_id",
             "allowed_address_pairs": "allowed_address_pairs",
             "binding_host_id": "binding_host_id",
             "device_id": "device_id",
@@ -63,7 +60,7 @@ class OpenstackFormats:
             "status": "status",
             "create_time": "created_at",
         },
-        "default": {"user_id": 1}
+        "default": {}
     }
     sub_net = {
         "fileds": {
@@ -78,16 +75,14 @@ class OpenstackFormats:
             "is_gateway_enabled": "is_gateway_enabled",
             "status": "status",
             "subnet_uuid": "id",
-            "user_id": "user_id",
             "create_time": "created_at"
         },
-        "default": {"user_id": 1}
+        "default": {}
     }
     net_group = {'fileds': {
         'name': 'name',
         'group_uuid': 'id',
-        'user_id': 'user_id'
-    }, 'default': {'user_id': 1}}
+    }, 'default': {}}
     net_group_rule = {'fileds': {
         'direction': 'direction',
         'protocol': 'protocol',
@@ -99,14 +94,13 @@ class OpenstackFormats:
         'status': 'status',
         'security_group_id': 'security_group_id',
         'rule_uuid': 'id'
-    }, 'default': {'user_id': 1, 'status': 1}}
+    }, 'default': {'status': 1}}
     instance_data = {
         'add': {
             'status': 'status',
             'instance_uuid': 'id',
             'name': 'name',
             'hostname': 'hostname',
-            'user_id': 'user_id',
             'image_id': 'image.id',
             'flavor_name': 'flavor.id',
             'flavor_id': 'flavor.id',
@@ -124,10 +118,9 @@ class OpenstackFormats:
             'instance_ip': 'addresses',
             'disk': 'flavor.disk',
             'vcpus': 'flavor.vcpus',
-            "create_time": 'created_at'
         },
         'default': {
-            'user_id': 1
+
         }
     }
     images = {
@@ -145,7 +138,6 @@ class OpenstackFormats:
             "hw_scsi_model": "hw_scsi_model",
             "hw_qemu_guest_agent": "hw_qemu_guest_agent",
             "image_uuid": "id",
-            "user_id": "user_id",
             "create_time": "created_at",
             "hw_vif_model": "hw_vif_model",
             "hw_video_model": "hw_video_model",
@@ -153,12 +145,11 @@ class OpenstackFormats:
             "hw_cdrom_bus": "properties.hw_cdrom_bus",
             "os_type": "os_type"
         },
-        "default": {"user_id": 1, 'disk_format': 'raw'}
+        "default": {'disk_format': 'raw'}
     }
     volume = {
         "fileds": {
             "volume_name": "name",
-            "user_id": "user_id",
             "volume_type": "volume_type",
             "snapshot_id": "snapshot_id",
             "volume_uuid": "id",
@@ -171,11 +162,10 @@ class OpenstackFormats:
             "status": "status",
             "create_time": "created_at",
         },
-        "default": {"user_id": 1}
+        "default": {}
     }
     flavor = {
         "fileds": {
-            "user_id": "user_id",
             "name": "name",
             "flavor_uuid": "id",
             "ram": "ram",
@@ -186,5 +176,5 @@ class OpenstackFormats:
             "status": "status",
             "create_time": "create_time"
         },
-        "default": {"user_id": 1, "is_shared": False, "status": "ACTIVE", "create_time": int(time.time())}
+        "default": {"is_shared": False, "status": "ACTIVE", "create_time": int(time.time())}
     }

@@ -39,8 +39,6 @@ def instance_sync(i, db, opensdk=None, update=False):
             new_data['ipv4_mac'] = json.dumps([ip.get('mac') for ip in comm.get('ipv4')])
         elif k == 'ipv6_mac':
             new_data['ipv6_mac'] = json.dumps([ip.get('mac') for ip in comm.get('ipv6')])
-        elif k == 'user_id':
-            new_data[k] = OpenstackFormats.instance_data['default'][k]
         elif k == "flavor_id":
             _flavor = flavor_actives.flavor_find(opensdk, flavor_uuid=i.flavor.id)
             if _flavor:
@@ -49,7 +47,7 @@ def instance_sync(i, db, opensdk=None, update=False):
                 new_data[k] = ''
         elif k == 'create_time':
             dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
-            new_data[k] = int(dt_obj.timestamp())
+            new_data[k] = int(dt_obj.timestamp()) + 8 * 60 * 60
         elif k == 'instance_ip':
             new_data[k] = json.dumps(comm.get('ips'))
         elif k == 'ram':
@@ -59,7 +57,8 @@ def instance_sync(i, db, opensdk=None, update=False):
     _instance = instance_db.get_filter(db=db, filters={'instance_uuid': i.id})
     if _instance:
         instance_db.update_one(db=db, db_obj=_instance, obj_in=new_data)
+        logger.info('实例更新同步完成!!!')
     else:
         if not update:
             instance_db.create_one(db=db, obj_in=new_data)
-    logger.info('实例更新同步完成!!!')
+            logger.info('实例创建同步完成!!!')

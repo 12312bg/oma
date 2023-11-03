@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from db.database import get_db
 from utils.response import respon_200, respon_2000
 from apps.common.schemas import ResultModel
+from apps.common.depends_user import user_init
 from .crud import users_db, menu_db, permission_db, role_db
 from apps.openstack.crud import resource_db
 from .models import Role, Menu, Permission
@@ -54,11 +55,12 @@ async def user_list(request_data: UserList, db=Depends(get_db)):
 
 @user_router.post("/user/add", summary="用户添加==sys:user:add")
 async def user_add(request_data: UserCreate, db=Depends(get_db)):
-    data = users_db.create(db=db, user_data=request_data)
+    user = users_db.create(db=db, user_data=request_data)
     for i in request_data.user_roles:
         _role = role_db.get_one(db=db, id=int(i))
-        data.user_roles.append(_role)
+        user.user_roles.append(_role)
     db.commit()
+    user_init(db=db, user=user)
     return respon_200(data='')
 
 

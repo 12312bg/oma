@@ -71,6 +71,12 @@ class InstanceActives:
         instance = opensdk.conn.compute.create_console(server=instance_uuid, console_type=console_type)
         return instance
 
+    @exception_handler
+    def instance_delete(self, opensdk, **kwargs):
+        instance_uuid = kwargs.get('instance_uuid')
+        opensdk.conn.compute.delete_server(server=instance_uuid)
+        return ''
+
 
 class HostActives:
     @exception_pass

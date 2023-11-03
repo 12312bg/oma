@@ -34,6 +34,7 @@ def delete_instance_clear(db, instance, opensdk):
         network_port_db.remove(db=db, id=net.id)
 
 
+
 def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE", active=''):
     try:
         if isinstance(instance, str):
@@ -78,7 +79,7 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None, user_id=
         for i in ports:
             data_add = {'network_id': i.network_id, 'port_uuid': i.id, 'device_owner': i.device_owner,
                         'status': 'ACTIVE', 'mac_address': i.mac_address, 'create_time': int(time.time()), 'device_id': i.device_id,
-                        "fixed_ips": json.dumps(i.fixed_ips), "user_id": user_id}
+                        "fixed_ips": json.dumps(i.fixed_ips), "user_id": user_id, 'port_type': 'no'}
             network_port_db.create_one(db=db, obj_in=data_add)
         if vms.attached_volumes:
             volume_db.create_one(db=db, obj_in={'volume_name': 'os_disk', 'user_id': user_id, 'create_time': int(time.time()),

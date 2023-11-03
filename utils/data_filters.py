@@ -121,4 +121,5 @@ def mysql_filtes(query, model, filtes, search=None):
             query = query.filter(or_(getattr(model, i['name'][0]) == ("%s" % i['value'][0]), getattr(model, i['name'][1]) == ("%s" % i['value'][1])))
         else:
             query = query
+        print(query)
     return query

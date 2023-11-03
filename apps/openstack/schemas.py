@@ -31,6 +31,7 @@ class DataDelete(BaseModel):
 
 class DataInfo(BaseModel):
     id: Optional[int] = None
+    user_id:Optional[int] = 1
 
 
 class NetDict(BaseModel):
@@ -302,6 +303,7 @@ class OpenstackHostCreate(BaseModel):
     vcpus: Optional[int] = Field(default=0, description="cpu")
     local_disk_size: Optional[int] = Field(default=0, description="存储")
     host_uuid: Optional[str] = Field(None, description="卷uuid")
+    ipmi_ip: Optional[str] = None
     create_time: Optional[int] = Field(int(time.time()), description="创建时间")
     update_time: Optional[int] = Field(int(time.time()), description="更新时间")
     remark: Optional[str] = Field(None, description="备注")
@@ -317,6 +319,7 @@ class OpenstackHostUpdate(BaseModel):
     host_uuid: Optional[str] = Field(None, description="卷uuid")
     ram_allocation_ratio: Optional[int] = Field(1, description="ram")
     cpu_allocation_ratio: Optional[int] = Field(1, description="cpu")
+    ipmi_ip:Optional[str] = None
     update_time: Optional[int] = Field(int(time.time()), description="更新时间")
     remark: Optional[str] = Field(None, description="备注")
 

@@ -119,6 +119,25 @@ def read_pem_private_key(pem_file_path, password=None):
     return
 
 
+def sign_license(license_info, private_key):
+    # 签名
+    signature = private_key.sign(license_info.encode(), padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.MAX_LENGTH), hashes.SHA256())
+    signature_str = base64.b64encode(signature).decode()
+    return signature_str
+
+def verify_license(license_info, signature_str, public_key):
+    # 签名认证
+    signature = base64.b64decode(signature_str.encode())
+    try:
+        public_key.verify(signature,
+                          license_info.encode(),
+                          padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.MAX_LENGTH),
+                          hashes.SHA256())
+        return True
+    except Exception as e:
+        return False
+
+
 # 生成License
 def generate_license(data, public_key):
     encrypted_data = encrypt(data, public_key)
@@ -132,16 +151,4 @@ def decrypt_license(plaintext, private_key):
     data = decrypt(ciphertext, private_key)
     return data
 
-# 示例用法
-# private_key, public_key = generate_key_pair()
-# data = {'exp': 'aa', 'SN': 'aaaaeee', "com": '中文'}
-# data = json.dumps(data)
-# encrypted_data = encrypt(data, public_key)
-# print('aaa')
-# decrypted_data = decrypt(encrypted_data, private_key)
-# license = generate_license(data, private_key)
 
-# print("Original Data:", json.loads(data))
-# print("Encrypted Data:", encrypted_data)
-# print("Decrypted Data:", decrypted_data)
-# print("License:", license)

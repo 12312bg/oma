@@ -30,9 +30,12 @@ image_router = APIRouter(tags=['images'])
 @image_router.post("/image/list", dependencies=[Depends(check_permission(["vms:image:list"]))], summary="镜像列表")
 async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     filters = {}
+    filters_exp = []
+    if not _user.is_superman:
+        filters['user_id'] = _user.id
     if request_data.name:
         filters['name'] = request_data.name
-    data = image_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters, sort='-id')
+    data = image_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters, filters_exp=filters_exp, sort='-id')
     for i in data['dataList']:
         user_obj = users_db.get_one(db=db, id=i.user_id)
         i.username = user_obj.user_name
@@ -43,11 +46,12 @@ async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(g
 async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     new_data = {}
     filters = {}
+    filters_exp = []
     if not _user.is_superman:
-        filters['user_id'] = _user.id
+        filters_exp.append({'name': ['user_id','visibility'], 'exp': 'or_equal', 'value': [int(_user.id),'public']})
     if request_data.name:
         filters['name'] = request_data.name
-    data = image_db.get_list(db=db, page=0, size=request_data.size, filters=filters, sort='-id')
+    data = image_db.get_list(db=db, page=0, size=request_data.size, filters=filters, sort='-id', filters_exp=filters_exp)
     for i in data['dataList']:
         if not i.os_type:
             i.os_type = 'other'

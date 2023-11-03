@@ -243,6 +243,12 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
     total_ram = 0
     total_cpu = 0
     total_disk = 0
+    new_ram = 0
+    new_cpu = 0
+    new_disk = 0
+    user_ram = 0
+    user_cpu = 0
+    user_disk = 0
     try:
         _host = host_db.get_list(db=db, page=0)
         for i in _host['dataList']:
@@ -257,7 +263,16 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
             total_ram = total_ram + i.memory_size * ram_allocation_ratio
             total_cpu = total_cpu + i.vcpus * cpu_allocation_ratio
             total_disk = total_disk + i.local_disk_size
+        _res = resource_db.get_data(db=db)
+        for i in _res:
+            if i.user_id == request_data.user_id:
+                print(i.user_id)
+            else:
+                new_ram = new_ram + i.mem
+                new_cpu = new_cpu + i.cpu
+                new_disk += i.volume
+
     except Exception as e:
         print(e)
-    total_data = {'total_ram': int(total_ram / 1024), 'total_cpu': total_cpu, "total_disk": total_disk}
+    total_data = {'total_ram': int(total_ram / 1024) - new_ram , 'total_cpu': total_cpu-new_cpu, "total_disk": total_disk-new_disk}
     return respon_2000(data=total_data)

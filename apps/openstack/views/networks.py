@@ -42,6 +42,21 @@ async def net_list(request_data: PageList, db=Depends(get_db), _user=Depends(get
     return respon_200(data=data)
 
 
+@net_router.post("/net/option/list", dependencies=[Depends(check_permission(["vms:net:list"]))], summary="网络列表")
+async def net_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
+    filters = {}
+    filters_exp = []
+    if not _user.is_superman:
+        filters_exp.append({'name': ['user_id', 'is_shared'], 'exp': 'or_equal', 'value': [int(_user.id), 1]})
+    data = net_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters)
+    for i in data['dataList']:
+        _user = users_db.get_one(db=db, id=i.user_id)
+        i.username = ''
+        if _user:
+            i.username = _user.user_name
+    return respon_200(data=data)
+
+
 @net_router.post("/net/add", dependencies=[Depends(check_permission(["vms:net:add"]))], summary="网络添加")
 async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     # print(jsonable_encoder(request_data))
@@ -57,6 +72,7 @@ async def net_add(request_data: OpenstackNetCreate, db=Depends(get_db), _user=De
         del net_data['provider_segmentation_id']
     network = network_active.openstack_add_net(opensdk=opensdk, **net_data)
     request_data.net_uuid = network.id
+    request_data.user_id = _user.id
     _net = net_db.create_one(db=db, obj_in=request_data)
 
     if request_data.is_subnet and request_data.subnet_name and request_data.subnet_ipversion and request_data.subnet_mask:

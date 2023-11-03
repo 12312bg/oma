@@ -27,8 +27,6 @@ def volume_sync(i, db, opensdk=None, update=False):
                 new_data[k] = eval(f'i.{v}')[0]['device']
             else:
                 new_data[k] = ""
-        elif k == "user_id":
-            new_data[k] = OpenstackFormats.volume['default'][k]
         else:
             new_data[k] = eval(f'i.{v}')
     _volume = volume_db.get_filter(db=db, filters={'volume_uuid': i.id})
