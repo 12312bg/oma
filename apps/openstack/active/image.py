@@ -22,5 +22,7 @@ class ImageActives:
         image = opensdk.conn.image.update_image(image=image_id, **kwargs)
         return image
 
-
+    @exception_handler
+    def delete(self,opensdk,image_uuid):
+        opensdk.conn.image.delete_image(image_uuid)
 image_actives = ImageActives()

@@ -17,6 +17,11 @@ from apps.openstack.rsync.image_sync import image_sync
 from apps.openstack.rsync.volume_sync import volume_sync
 from apps.openstack.active.volume import volume_actives
 from db.database import get_dbs
+from ..active.instance import instance_active
+from ..active.image import image_actives
+from ..active.flavor import flavor_actives
+from ..active.network import network_active
+from ..active.volume import volume_actives
 
 
 def delete_instance_clear(db, instance, opensdk):
@@ -33,6 +38,53 @@ def delete_instance_clear(db, instance, opensdk):
     for net in netprot_data:
         network_port_db.remove(db=db, id=net.id)
 
+
+def wait_delete_all_openstack(db, opensdk, user_id):
+    db = get_dbs()
+    filters = {'user_id': user_id}
+    user_instance = instance_db.get_data(db=db, filters=filters)
+    user_flavor = flavor_db.get_data(db=db, filters=filters)
+    user_image = image_db.get_data(db=db, filters=filters)
+    user_volumes = volume_db.get_data(db=db, filters=filters)
+    for instance in user_instance:
+        print('cccccccc', instance.instance_uuid)
+        instance_active.instance_delete(opensdk=opensdk, instance_uuid=instance.instance_uuid)
+        print('cccccccc11', instance.instance_uuid)
+        instance_del = opensdk.conn.compute.find_server(instance.instance_uuid)
+        opensdk.conn.compute.wait_for_delete(instance_del, interval=2, wait=300)
+
+        instance_db.remove(db=db, id=instance.id)
+        netprot_ = network_port_db.get_list(db=db, page=0, filters={'device_id': instance.instance_uuid})
+        netprot_data = netprot_['dataList']
+        for net in netprot_data:
+            network_port_db.remove(db=db, id=net.id)
+
+        volume_ = volume_db.get_list(db=db, page=0, filters={'instance_uuid': instance.instance_uuid})
+        volume_data = volume_['dataList']
+        print('22222222', volume_data)
+        for i in volume_data:
+            print('22222222', i)
+            if i.is_bootable:
+                volume_db.remove(db=db, id=i.id)
+            else:
+                _volume = volume_actives.get_one(opensdk, i.volume_uuid)
+                volume_sync(_volume, db=db, update=True)
+
+    for i in user_flavor:
+        flavor_actives.openstack_delete_flavor(opensdk, i.flavor_uuid)
+        flavor_db.remove(db=db, id=i.id)
+    for v in user_volumes:
+        if v.status == "available":
+            volume_actives.delete(opensdk=opensdk, uuid=v.volume_uuid)
+            volume_db.remove(db=db, id=v.id)
+        else:
+            pass
+    for image in user_image:
+        image_actives.delete(opensdk, image.image_uuid)
+        image_db.remove(db=db, id=image.id)
+    db.close()
+    opensdk.close()
+    return ''
 
 
 def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE", active=''):

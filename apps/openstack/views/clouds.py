@@ -17,7 +17,7 @@ from ..schemas import PageList, DataInfo, DataDelete, ClusterUpdate, ClusterCrea
 from ..openstakapis import get_openstacksdk
 from apps.common.depends import check_permission, get_active_user, insert_log
 from apps.openstack.rsync.all_sync import allsync, allupdate
-
+from apps.user.crud import users_db
 resource_router = APIRouter(tags=['resource'])
 
 
@@ -263,14 +263,15 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
             total_ram = total_ram + i.memory_size * ram_allocation_ratio
             total_cpu = total_cpu + i.vcpus * cpu_allocation_ratio
             total_disk = total_disk + i.local_disk_size
-        _res = resource_db.get_data(db=db)
-        for i in _res:
-            if i.user_id == request_data.user_id:
+        _users = users_db.get_data(db=db)
+        for i in _users:
+            if i.id == request_data.user_id:
                 print(i.user_id)
             else:
-                new_ram = new_ram + i.mem
-                new_cpu = new_cpu + i.cpu
-                new_disk += i.volume
+                _res = resource_db.get_filter(db=db,filters={'user_id':i.id})
+                new_ram = new_ram + _res.mem
+                new_cpu = new_cpu + _res.cpu
+                new_disk += _res.volume
 
     except Exception as e:
         print(e)

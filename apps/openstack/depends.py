@@ -1,7 +1,8 @@
 import uuid
 from apps.openstack.crud import flavor_db, resource_db, instance_db, volume_db
 from utils.response import respon_200, respon_2000
-
+from fastapi import HTTPException
+from utils.exception import ExceptionStatus
 
 def check_flavor(opensdk, flavor_data, db, user=1):
     _flavor = {"ram": flavor_data['ram'] * 1024, 'vcpus': flavor_data['vcpus'], 'disk': flavor_data['disk']}
@@ -36,6 +37,8 @@ def check_resorce(db, _user):
     volume_count = 0
     volume_size = 0
     ret = resource_db.get_filter(db=db, filters={'user_id': _user.id})
+    if not ret:
+        raise HTTPException(status_code=4112, detail='资源不足,请联系管理员')
     user_mem = ret.mem
     user_cpu = ret.cpu
     user_volume_number = ret.volume_number
@@ -55,8 +58,8 @@ def check_resorce(db, _user):
             volume_size = volume_size + vlo.size
         cpu = cpu + i.vcpus
         mem = mem + i.ram
-
-    if mem > user_mem or cpu > user_cpu or volume_size > user_volume_number or volume_size > user_volume:
+    print(cpu, user_cpu)
+    if mem >= user_mem or cpu >= user_cpu or volume_size >= user_volume_number or volume_size >= user_volume:
         return False
     else:
         return True

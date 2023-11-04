@@ -8,13 +8,15 @@ from typing import Generator
 from contextlib import contextmanager
 from sqlalchemy.pool import NullPool
 
-from core import settings
 import pymysql
 
 # pymysql.install_as_MySQLdb()
+
+from core import settings
+
 # 创建数据库引擎
-# engine = create_engine(settings.DATABASE_URI, poolclass=NullPool, echo=False)
-engine = create_engine(settings.DATABASE_URI, pool_size=50, echo=False)
+# engine = create_engine(settings.DATABASE_URI, poolclass=NullPool, pool_size=500, pool_timeout=60,echo=False)
+engine = create_engine(settings.DATABASE_URI, poolclass=NullPool, echo=False)
 
 # 创建数据库会话
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)

@@ -32,7 +32,9 @@ def get_auth_user(db: Session = Depends(get_db), token: str = Depends(reusable_o
         token_data = TokenPayload(**payload)
     except (jwt.JWTError, ValidationError):
         raise HTTPException(status_code=4030, detail="Could not validate credentials")
-    user = users_db.get(db, id=token_data.user_id)
+    user = users_db.get_one(db, id=token_data.user_id)
+    if not user:
+        raise HTTPException(status_code=4040, detail="User not found")
     permissions = []
     for role in user.user_roles:
         for menu in role.role_menus:
@@ -40,9 +42,6 @@ def get_auth_user(db: Session = Depends(get_db), token: str = Depends(reusable_o
             for permission in menu_permissions:
                 permissions.append(permission.identification)
     user.permissions = list(set(permissions))
-    if not user:
-        raise HTTPException(status_code=4040, detail="User not found")
-
     return user
 
 

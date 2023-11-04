@@ -46,13 +46,14 @@ async def instance_list(request_data: PageList, db=Depends(get_db), _user=Depend
         filters_exp.append({'name': 'instance_ip', 'exp': 'like', 'value': request_data.ip})
     data = instance_db.get_list(db=db, page=request_data.page, size=request_data.size, sort='-id', filters=filters, filters_exp=filters_exp)
     for i in data['dataList']:
-        user_obj = users_db.get(db=db, id=i.user_id)
+        user_obj = users_db.get_one(db=db, id=i.user_id)
         _image = image_db.get_filter(db=db, filters={'image_uuid': i.image_id})
         _host = host_db.get_filter(db=db, filters={'host_uuid': i.compute_host})
         _prot = network_port_db.get_filter_all(db=db, filters={'device_id': i.instance_uuid})
         if _host:
             i.compute_host = _host.name
-        i.user_name = user_obj.user_name
+        if user_obj:
+            i.user_name = user_obj.user_name
         i.ip = []
         try:
             for pp in _prot:
@@ -73,7 +74,7 @@ async def instance_add(request_data: OpenstackInstanceCreate, request: Request, 
     # print(jsonable_encoder(request_data))
     # 类型
     if not check_resorce(db=db, _user=_user):
-        return respon_2000(data='', code=2019, msg='分配资源不足,请联系管理员')
+        return respon_2000(data='', code=4119, msg='分配资源不足,请联系管理员')
     opensdk = get_openstacksdk(db=db)
     basicSetting = jsonable_encoder(request_data.basicSetting)
     netSetting = jsonable_encoder(request_data.netSetting)

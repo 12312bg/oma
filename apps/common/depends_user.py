@@ -1,11 +1,17 @@
 from apps.openstack.crud import resource_db
 from apps.openstack.active.active import delete_all_openstack
 from utils.tools import random_str, run_in_background
+from apps.openstack.openstakapis import get_openstacksdk
+from apps.openstack.active.active_wait import wait_delete_all_openstack
 
-def user_openstack(db, opensdk, user_id):
+
+def user_openstack_delete(db, user_id):
     """删除用户删除openstack资源"""
-    # delete_all_openstack(db, opensdk, user_id)
-    run_in_background(delete_all_openstack, args=(db, opensdk, user_id))
+    opensdk = get_openstacksdk(db=db)
+    run_in_background(wait_delete_all_openstack, args=(db, opensdk, user_id))
+    # res = resource_db.get_filter(db=db,filters={'user_id':user_id})
+    # if res:
+    #     resource_db.remove(db=db,id=res.id)
     return ''
 
 
