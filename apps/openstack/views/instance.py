@@ -50,6 +50,9 @@ async def instance_list(request_data: PageList, db=Depends(get_db), _user=Depend
         _image = image_db.get_filter(db=db, filters={'image_uuid': i.image_id})
         _host = host_db.get_filter(db=db, filters={'host_uuid': i.compute_host})
         _prot = network_port_db.get_filter_all(db=db, filters={'device_id': i.instance_uuid})
+        i.compute_host = '-'
+        i.image_name = '-'
+        i.user_name = '-'
         if _host:
             i.compute_host = _host.name
         if user_obj:
@@ -64,8 +67,7 @@ async def instance_list(request_data: PageList, db=Depends(get_db), _user=Depend
             pass
         if _image:
             i.image_name = _image.name
-        else:
-            i.image_name = ''
+
     return respon_200(data=data)
 
 

@@ -36,8 +36,9 @@ async def cluster_add(request_data: ClusterCreate, db=Depends(get_db), _user=Dep
 
 @resource_router.post("/cloud/delete", dependencies=[Depends(check_permission(["vms:cloud:delete"]))], summary="云账号删除")
 async def cluster_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
-    data = cluster_db.remove(db=db, id=request_data.id)
-    return respon_200(data=data)
+    for id in request_data.ids:
+        data = cluster_db.remove(db=db, id=int(id))
+    return respon_200(data='')
 
 
 @resource_router.post("/cloud/info", dependencies=[Depends(check_permission(["vms:cloud:info"]))], summary="云账号详情")

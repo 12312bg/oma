@@ -69,8 +69,8 @@ async def user_add(request_data: UserCreate, db=Depends(get_db)):
 @user_router.post("/user/delete", summary="用户删除==sys:user:del")
 async def user_delete(request_data: UserDelete, db=Depends(get_db)):
     for i in request_data.ids:
-        user_openstack_delete(db=db,user_id=int(i))
-        # data = users_db.remove(db=db, id=int(i))
+        user_openstack_delete(db=db, user_id=int(i))
+        data = users_db.remove(db=db, id=int(i))
     return respon_2000(data='')
 
 
