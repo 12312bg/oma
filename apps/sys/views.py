@@ -61,6 +61,15 @@ async def file_upload_info(title: str = Form(None), file: UploadFile = Form(...)
     return respon_200(data='')
 
 
+@sys_router.post('/sys/license/upload', summary="logo文件上传")
+async def license_upload(title: str = Form(None), file: UploadFile = Form(...), db=Depends(get_db)):
+    cont = await file.read()
+    print(settings.BASE_PATH)
+    with open(os.path.join(settings.BASE_PATH, 'license', 'license'), 'wb') as f:
+        f.write(cont)
+    return respon_200(data='')
+
+
 @sys_router.post("/sys/version/update", summary="系统设置==sys:global:update")
 async def sys_version_update(request_data: SysGlobalCreate, db=Depends(get_db)):
     try:
