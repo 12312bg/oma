@@ -141,10 +141,14 @@ async def volume_delete(request_data: DataDelete, db=Depends(get_db), _user=Depe
                 return respon_2000(data='', code=4044, msg='卷正在使用中无法删除')
             volume_db.update_one(db=db, db_obj=_vol, obj_in={'status': 'deleting'})
             if _vol.volume_uuid:
-                volume_actives.delete(opensdk, _vol.volume_uuid)
-                run_in_background(wait_volume_status, args=(opensdk, _vol.volume_uuid, db, jsonable_encoder(_vol), 'deleted', 'delete'))
+                o_vol = volume_actives.get_one(opensdk, _vol.volume_uuid)
+                if o_vol:
+                    volume_actives.delete(opensdk, _vol.volume_uuid)
+                    run_in_background(wait_volume_status, args=(opensdk, _vol.volume_uuid, db, jsonable_encoder(_vol), 'deleted', 'delete'))
+                else:
+                    volume_db.remove(db=db, id=int(i))
             else:
-                data = volume_db.remove(db=db, id=int(i))
+                volume_db.remove(db=db, id=int(i))
     opensdk.close()
     return respon_200(data='')
 

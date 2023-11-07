@@ -62,7 +62,6 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
 async def host_test(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     host_obj = host_db.get_info(db=db, id=request_data.id)
     out, msg = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='ls', port=3222)
-    print(type(out))
     if isinstance(out, str):
         if host_obj.status not in ['enabled', 'disabled']:
             host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'ready'})

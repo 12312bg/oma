@@ -20,11 +20,12 @@ from db.database import get_dbs
 from ..active.instance import instance_active
 from ..active.image import image_actives
 from ..active.flavor import flavor_actives
-from ..active.network import network_active,netport_active
+from ..active.network import network_active, netport_active
 from ..active.volume import volume_actives
 
 
 def delete_instance_clear(db, instance, opensdk):
+    print(instance)
     volume_ = volume_db.get_list(db=db, page=0, filters={'instance_uuid': instance.id})
     volume_data = volume_['dataList']
     for i in volume_data:
@@ -33,10 +34,10 @@ def delete_instance_clear(db, instance, opensdk):
         else:
             _volume = volume_actives.get_one(opensdk, i.volume_uuid)
             volume_sync(_volume, db=db, update=True)
-    netprot_ = network_port_db.get_list(db=db, page=0, filters={'instance_uuid': instance.id})
+    netprot_ = network_port_db.get_list(db=db, page=0, filters={'device_id': instance.id})
     netprot_data = netprot_['dataList']
     for net in netprot_data:
-        netport_active.openstack_delete_netport(opensdk,net.port_uuid)
+        netport_active.openstack_delete_netport(opensdk, net.port_uuid, is_except=False)
         network_port_db.remove(db=db, id=net.id)
 
 
@@ -132,7 +133,8 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None, user_id=
         for i in ports:
             data_add = {'network_id': i.network_id, 'port_uuid': i.id, 'device_owner': i.device_owner,
                         'status': 'ACTIVE', 'mac_address': i.mac_address, 'create_time': int(time.time()), 'device_id': i.device_id,
-                        "fixed_ips": json.dumps(i.fixed_ips), "user_id": user_id, 'port_type': 'no'}
+                        "instance_uuid": i.device_id, "fixed_ips": json.dumps(i.fixed_ips), "user_id": user_id, 'port_type': 'no'}
+            print(data_add)
             network_port_db.create_one(db=db, obj_in=data_add)
         if vms.attached_volumes:
             volume_db.create_one(db=db, obj_in={'volume_name': 'os_disk', 'user_id': user_id, 'create_time': int(time.time()),

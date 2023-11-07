@@ -76,7 +76,7 @@ class VolumeActive:
         volume = opensdk.conn.block_store.create_snapshot(volume_id=volume_uuid, name=snapshot_name)
         return volume
 
-    @exception_handler
+    @exception_pass
     def delete(self, opensdk, uuid):
         _v = self.get_one(opensdk, uuid)
         if not _v is None:
