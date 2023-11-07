@@ -116,6 +116,19 @@ function mysql_init() {
   mysql -h127.0.0.1 -P3307 -pRoot123! oma <$work_path/oma/install/update.sql
 }
 
+function check_server() {
+    docker ps |grep prometheus
+    if [ $? -eq 0 ]
+    then
+      echo ''
+    else
+      install_prometheus
+      install_node_exporter
+    fi
+    install_frps
+}
+
+
 case "$1" in
 base_install_repo)
   base_install_repo
@@ -137,9 +150,11 @@ install_frps)
   ;;
 update_mysql)
   update_mysql
+  check_server
   ;;
-cehck_update)
-  mysql_update
+check_update)
+  update_mysql
+  check_server
   ;;
 all)
   base_install_repo
@@ -151,7 +166,7 @@ all)
   ;;
 *)
   echo ''
-  echo $"Usage: $0 {base_install_repo|base_install|data_init|app_install|run_init|install_frps|update_mysql|all}"
+  echo $"Usage: $0 {base_install_repo|base_install|data_init|app_install|run_init|install_frps|check_update|update_mysql|all}"
   exit 2
   ;;
 esac
