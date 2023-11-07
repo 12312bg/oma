@@ -120,13 +120,14 @@ def import_sql():
             for filed in desc:
                 query = create_alter_query(filed, table)
                 connection.execute_query(query)
-                print(f"add filed {filed.get('Field')}")
+                print(f"add filed ==> {filed.get('Field')}")
             connection.commit()
         else:
             for filed in desc:
-                if filed != sql_dict[table][filed]['Field']:
+                if filed != sql_dict[table][filed['Field']]:
                     query = create_alter_query(filed, table, type='update')
                     connection.execute_query(query)
+                    print(f"update filed ==>{filed.get('Field')}")
                 connection.commit()
     connection.close()
 
