@@ -111,24 +111,31 @@ def import_sql():
     sql_dict = json.loads(file)
     # print(sql_dict)
     connection = MyMysql(host='127.0.0.1', user='root', password='Root123!', database='oma', port=3307)
+    local_sql = {}
     for i in connection.execute_query('show tables'):
-        table = i['Tables_in_oma']
-        desc = connection.execute_query(f'desc  {table}')
-        if sql_dict.get(table) is None:
+        table_name = i['Tables_in_oma']
+        desc = connection.execute_query(f'desc  {table_name}')
+        tmp = {}
+        for f in desc:
+            tmp[f['Field']] = f
+        local_sql[table_name] = tmp
+    for table in sql_dict:
+        if local_sql.get(table) is None:
             connection.execute_query(f"create table {table}")
-            print(f"add table {table}")
-            for filed in desc:
-                query = create_alter_query(filed, table)
+            for filed in sql_dict[table]:
+                query = create_alter_query(sql_dict[table][filed], table)
                 connection.execute_query(query)
-                print(f"add filed ==> {filed.get('Field')}")
-            connection.commit()
         else:
-            for filed in desc:
-                if filed['Field'] != sql_dict[table][filed['Field']]['Field']:
-                    query = create_alter_query(filed, table, type='update')
+            for filed_name in sql_dict[table]:
+                if local_sql[table].get(filed_name) is None:
+                    query = create_alter_query(sql_dict[table][filed_name], table, type='add')
                     connection.execute_query(query)
                     connection.commit()
-                    print(f"update filed ==>{filed.get('Field')}")
+                else:
+                    if sql_dict[table][filed_name] != local_sql[table].get(filed_name):
+                        query = create_alter_query(sql_dict[table][filed_name], table, type='update')
+                        connection.execute_query(query)
+                        connection.commit()
     connection.close()
 
 
