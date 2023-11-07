@@ -118,6 +118,7 @@ def group_sync(i, db, opensdk=None, update=False):
         safe_group_db.update_one(db=db, db_obj=_net, obj_in=new_data)
     else:
         if not update:
+            new_data['user_id'] = 1
             safe_group_db.create_one(db=db, obj_in=new_data)
     logger.info("网络安全组更新成功!!!")
 

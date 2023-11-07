@@ -247,9 +247,6 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
     new_ram = 0
     new_cpu = 0
     new_disk = 0
-    user_ram = 0
-    user_cpu = 0
-    user_disk = 0
     try:
         _host = host_db.get_list(db=db, page=0)
         for i in _host['dataList']:

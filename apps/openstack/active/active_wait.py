@@ -20,7 +20,7 @@ from db.database import get_dbs
 from ..active.instance import instance_active
 from ..active.image import image_actives
 from ..active.flavor import flavor_actives
-from ..active.network import network_active
+from ..active.network import network_active,netport_active
 from ..active.volume import volume_actives
 
 
@@ -36,6 +36,7 @@ def delete_instance_clear(db, instance, opensdk):
     netprot_ = network_port_db.get_list(db=db, page=0, filters={'instance_uuid': instance.id})
     netprot_data = netprot_['dataList']
     for net in netprot_data:
+        netport_active.openstack_delete_netport(opensdk,net.port_uuid)
         network_port_db.remove(db=db, id=net.id)
 
 
@@ -94,14 +95,15 @@ def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE", active=
             instance = opensdk.conn.compute.find_server(db_obj['instance_uuid'])
         if active == "DELETED":
             opensdk.conn.compute.wait_for_delete(instance, interval=2, wait=300)
-            instance_db.remove(db=db, id=db_obj['id'])
-            netprot_ = network_port_db.get_list(db=db, page=0, filters={'device_id': instance.id})
-            netprot_data = netprot_['dataList']
-            for net in netprot_data:
-                db = get_dbs()
-                network_port_db.remove(db=db, id=net.id)
-                db.close()
             delete_instance_clear(db, instance, opensdk)
+            instance_db.remove(db=db, id=db_obj['id'])
+            # netprot_ = network_port_db.get_list(db=db, page=0, filters={'device_id': instance.id})
+            # netprot_data = netprot_['dataList']
+            # for net in netprot_data:
+            #     db = get_dbs()
+            #     network_port_db.remove(db=db, id=net.id)
+            #     db.close()
+
         elif status == "VERIFY_RESIZE":
             # instance = opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
             opensdk.conn.compute.confirm_server_resize(instance)

@@ -25,6 +25,7 @@ class NetworkActives:
     @exception_pass
     def group_list(self, opensdk, **kwargs):
         instance = opensdk.conn.network.security_groups()
+
         return instance
 
     @exception_pass

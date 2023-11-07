@@ -7,6 +7,7 @@ from apps.openstack.rsync.host_sync import host_sync
 from apps.openstack.active.network import network_active
 from apps.openstack.active.instance import host_active
 from apps.openstack.active import instance_active, volume_actives, image_actives, flavor_actives, netport_active, sub_network_active
+from apps.openstack.crud import safe_group_db
 from utils.custom_log import my_logger
 
 
@@ -52,10 +53,20 @@ def sync_netport(db, opensdk, update=False):
         netport_sync(i, db=db, opensdk=opensdk, update=update)
 
 
-def sync_net_group(db, opensdk, update=False):
+def sync_net_group(db, opensdk, update=False, two=False):
+
+    admin_project = opensdk.conn.list_projects(name_or_id='admin')
+    admin_project_id = admin_project[0].id
     groups = network_active.group_list(opensdk)
+    groups_list = []
     for i in groups:
-        group_sync(i, db=db, opensdk=opensdk, update=update)
+        if i.project_id == admin_project_id:
+            group_sync(i, db=db, opensdk=opensdk, update=update)
+            groups_list.append(i.id)
+    if two:
+        for group in safe_group_db.get_data(db=db):
+            if group.group_uuid not in groups_list:
+                safe_group_db.remove(db=db, id=group.id)
 
 
 def sync_net_group_rules(db, opensdk, update=False):
@@ -74,7 +85,7 @@ def allsync(db, opensdk):
     print(int(time.time()))
     sync_instances(db=db, opensdk=opensdk)
     sync_volumes(db=db, opensdk=opensdk)
-    sync_net_group(db=db, opensdk=opensdk)
+    sync_net_group(db=db, opensdk=opensdk, two=True)
     sync_net_group_rules(db=db, opensdk=opensdk)
     sync_host(db=db, opensdk=opensdk)
     sync_images(db=db, opensdk=opensdk)
