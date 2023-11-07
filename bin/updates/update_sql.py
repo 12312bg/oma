@@ -124,11 +124,11 @@ def import_sql():
             connection.commit()
         else:
             for filed in desc:
-                if filed != sql_dict[table][filed['Field']]:
+                if filed['Field'] != sql_dict[table][filed['Field']]['Field']:
                     query = create_alter_query(filed, table, type='update')
                     connection.execute_query(query)
+                    connection.commit()
                     print(f"update filed ==>{filed.get('Field')}")
-                connection.commit()
     connection.close()
 
 
