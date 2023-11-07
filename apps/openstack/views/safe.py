@@ -101,8 +101,8 @@ async def safe_group_rule_delete(request_data: DataDelete, db=Depends(get_db), _
     opensdk = get_openstacksdk(db)
     for i in request_data.ids:
         _rule = safe_group_rule_db.get(db=db, id=int(i))
-        network_active.openstack_delete_security_group_rule(opensdk, _rule.rule_uuid)
         safe_group_rule_db.remove(db=db, id=int(i))
+        network_active.openstack_delete_security_group_rule(opensdk, _rule.rule_uuid)
     opensdk.close()
     return respon_200(data='')
 
