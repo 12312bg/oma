@@ -148,13 +148,18 @@ run_init)
 install_frps)
   install_frps
   ;;
-update_mysql)
-  update_mysql
+mysql_init)
+  mysql_init
+  ;;
+mysql_update)
+  mysql_update
   check_server
   ;;
 check_update)
-  update_mysql
+  mysql_update
   check_server
+  app_install
+
   ;;
 all)
   base_install_repo
@@ -163,10 +168,12 @@ all)
   app_install
   run_init
   install_frps
+  install_prometheus
+  install_node_exporter
   ;;
 *)
   echo ''
-  echo $"Usage: $0 {base_install_repo|base_install|data_init|app_install|run_init|install_frps|check_update|update_mysql|all}"
+  echo $"Usage: $0 {base_install_repo|base_install|data_init|app_install|run_init|install_frps|check_update|mysql_update|all}"
   exit 2
   ;;
 esac
