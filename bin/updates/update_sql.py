@@ -129,6 +129,8 @@ def import_sql():
                 connection.commit()
     connection.close()
 
+
+import_sql()
 # try:
 #     sql_statements = [
 #         "ALTER TABLE safe_network_nat ADD name VARCHAR(255);",
