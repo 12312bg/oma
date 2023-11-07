@@ -91,7 +91,7 @@ function install_frps() {
 }
 function install_prometheus() {
   mkdir -p $work_path/data/prometheus/
-  \cp $work_path/oma/install/prometheus/* $work_path/data/prometheus/
+  \cp -r $work_path/oma/install/prometheus/* $work_path/data/prometheus/
   mkdir -p /opt/software/data/prometheus/
   docker run -d -p 9090:9090 --name prometheus \
     --restart=always \
