@@ -67,6 +67,7 @@ python-multipart==0.0.6
 python-ulid==1.1.0
 pytz==2023.3
 PyYAML==6.0
+prometheus-api-client==0.5.4
 redis==4.6.0
 redis-om==0.1.2
 requests==2.31.0
