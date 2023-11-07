@@ -109,6 +109,7 @@ def import_sql():
     file = f.read()
     f.close()
     sql_dict = json.loads(file)
+    # print(sql_dict)
     connection = MyMysql(host='127.0.0.1', user='root', password='Root123!', database='oma', port=3307)
     for i in connection.execute_query('show tables'):
         table = i['Tables_in_oma']
@@ -123,7 +124,7 @@ def import_sql():
             connection.commit()
         else:
             for filed in desc:
-                if filed != sql_dict[table][filed]:
+                if filed != sql_dict[table][filed]['Field']:
                     query = create_alter_query(filed, table, type='update')
                     connection.execute_query(query)
                 connection.commit()
