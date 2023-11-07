@@ -9,7 +9,7 @@
 '''
 
 import random
-import requests
+import requests, subprocess
 import multiprocessing
 import threading
 import secrets, base64
@@ -116,14 +116,16 @@ def read_pem_private_key(pem_file_path, password=None):
     with open(pem_file_path, "rb") as pem_file:
         pem_data = pem_file.read()
         private_key = serialization.load_pem_private_key(pem_data, password)
-    return
+    return private_key
 
 
 def sign_license(license_info, private_key):
     # 签名
-    signature = private_key.sign(license_info.encode(), padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.MAX_LENGTH), hashes.SHA256())
+    signature = private_key.sign(license_info.encode(), padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.MAX_LENGTH),
+                                 hashes.SHA256())
     signature_str = base64.b64encode(signature).decode()
     return signature_str
+
 
 def verify_license(license_info, signature_str, public_key):
     # 签名认证
@@ -152,3 +154,14 @@ def decrypt_license(plaintext, private_key):
     return data
 
 
+def get_serial_number():
+    sn = ''
+    try:
+        output = subprocess.check_output(['dmidecode', '-t', '1'], universal_newlines=True)
+        lines = output.split('\n')
+        for line in lines:
+            if 'Serial Number:' in line:
+                sn = line.split(':')[1].strip()
+    except subprocess.CalledProcessError:
+        print("Failed to retrieve mainboard serial number.")
+    return sn

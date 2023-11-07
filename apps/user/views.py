@@ -25,7 +25,7 @@ from apps.common.depends import get_active_user, insert_logs
 from fastapi.encoders import jsonable_encoder
 from core.config import settings
 from utils.tools import generate_tree_menu, build_tree, find_children, get_all_layer_ids, find_data_above_id
-
+from apps.common.depends import get_verify_license
 from apps.common.depends_user import user_openstack_delete
 
 user_router = APIRouter(tags=['users'])
@@ -245,6 +245,9 @@ async def menu_auth_list(request_data: PageList, db=Depends(get_db), _user=Depen
     menus = []
     roles = []
     permissions = []
+    if not get_verify_license():
+        data = {'menus': menus, "roles": roles, "permissions": permissions}
+        return respon_2000(data=data, msg="无效的许可证,请联系管理员", code=4108)
     all_permission = permission_db.get_list(db=db, page=0)
     if _user.id == 1:
         menus_obj = menu_db.get_list(db=db, page=0)

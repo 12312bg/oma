@@ -20,3 +20,4 @@ def user_init(db, user):
     """用户创建初始化"""
     resource_db.create_one(db=db, obj_in={'user_id': user.id, 'cpu': 0, 'mem': 0, 'volume': 1, 'volume_number': 1, 'create_time': int(time.time())})
     return ''
+

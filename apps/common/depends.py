@@ -2,7 +2,7 @@
 # _*_ coding: utf-8 _*_
 # @desc : 依赖项
 from jose import jwt
-import time
+import time, json, os
 from typing import Annotated
 from redis_om import NotFoundError
 from fastapi import Depends, HTTPException
@@ -19,6 +19,7 @@ from apps.openstack.crud import resource_db
 from apps.sys.crud import syslog_db
 from utils.exception import ExceptionStatus
 from db.database import get_db, get_dbs
+from libs.tools import read_pem_public_key, verify_license, get_serial_number
 from core import settings
 
 reusable_oauth2 = OAuth2PasswordBearer(tokenUrl=f"{settings.API_STR}/login/access-token")
@@ -154,4 +155,23 @@ def insert_log(request: Request, user, data):
         print(e)
 
 
-
+def get_verify_license():
+    license_dict = {}
+    signature_str = ''
+    file = open(os.path.join(settings.BASE_PATH, 'license', 'license'), 'r')
+    lines = file.readlines()
+    file.close()
+    for line in lines:
+        line = line.strip()
+        key, value = line.split(":")
+        if key == 'sign':
+            signature_str = value
+        else:
+            license_dict[key] = value
+    public_key = read_pem_public_key(os.path.join(settings.BASE_PATH, 'license', 'public_key.pem'))
+    ret = verify_license(json.dumps(license_dict), signature_str, public_key)
+    tag = False
+    if ret:
+        if license_dict['SN'] == get_serial_number():
+            tag = True
+    return tag
