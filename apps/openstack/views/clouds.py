@@ -18,6 +18,7 @@ from ..openstakapis import get_openstacksdk
 from apps.common.depends import check_permission, get_active_user, insert_log
 from apps.openstack.rsync.all_sync import allsync, allupdate
 from apps.user.crud import users_db
+
 resource_router = APIRouter(tags=['resource'])
 
 
@@ -266,12 +267,18 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
             if i.id == request_data.user_id:
                 print(i.user_id)
             else:
-                _res = resource_db.get_filter(db=db,filters={'user_id':i.id})
+                _res = resource_db.get_filter(db=db, filters={'user_id': i.id})
                 new_ram = new_ram + _res.mem
                 new_cpu = new_cpu + _res.cpu
                 new_disk += _res.volume
 
     except Exception as e:
         print(e)
-    total_data = {'total_ram': int(total_ram / 1024) - new_ram , 'total_cpu': total_cpu-new_cpu, "total_disk": total_disk-new_disk}
+    total_data = {'total_ram': int(total_ram / 1024) - new_ram, 'total_cpu': total_cpu - new_cpu, "total_disk": total_disk - new_disk}
+    if int(total_ram / 1024) - new_ram < 0:
+        total_data['total_ram'] = 0
+    if total_cpu - new_cpu < 0:
+        total_data['total_cpu'] = 0
+    if total_disk - new_disk < 0:
+        total_data['total_disk'] = 0
     return respon_2000(data=total_data)
