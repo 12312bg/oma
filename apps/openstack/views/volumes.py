@@ -37,7 +37,7 @@ async def volume_list(request_data: PageList, db=Depends(get_db), _user=Depends(
         filters['volume_name'] = request_data.volume_name
     data = volume_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters, sort='-id')
     for i in data['dataList']:
-        i.username = ''
+        i.username = '-'
         i.instance_ip = []
         i.instance = {}
         _user = users_db.get_one(db=db, id=i.user_id)
@@ -143,6 +143,7 @@ async def volume_delete(request_data: DataDelete, db=Depends(get_db), _user=Depe
             if _vol.volume_uuid:
                 o_vol = volume_actives.get_one(opensdk, _vol.volume_uuid)
                 if o_vol:
+                    volume_db.remove(db=db, id=int(i))
                     volume_actives.delete(opensdk, _vol.volume_uuid)
                     run_in_background(wait_volume_status, args=(opensdk, _vol.volume_uuid, db, jsonable_encoder(_vol), 'deleted', 'delete'))
                 else:
