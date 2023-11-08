@@ -20,7 +20,7 @@ def sync_instances(db, opensdk, update=False):
 def sync_volumes(db, opensdk, update=False):
     volumes = volume_actives.openstack_list_volume(opensdk)
     for i in volumes:
-        print(i.name)
+        print(i.id)
         volume_sync(i, db=db, opensdk=opensdk, update=update)
 
 
