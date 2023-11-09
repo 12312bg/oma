@@ -77,23 +77,29 @@ async def safe_group_rule_list(request_data: PageList, db=Depends(get_db), _user
 async def safe_group_rule_add(request_data: OpenstackGroupRuleCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk(db)
     group = safe_group_db.get_filter(db=db, filters={'name': 'default'})
+    request_data.user_id = _user.id
     if not request_data.port_range_max:
         request_data.port_range_max = request_data.port_range_min
     if request_data.remote_group_id == "default":
         request_data.remote_group_id = group.group_uuid
-    else:
-        if not request_data.remote_ip_prefix:
-            if request_data.ethertype == "ipv4":
-                request_data.remote_ip_prefix = '0.0.0.0/0'
-            if request_data.ethertype == "ipv6":
-                request_data.remote_ip_prefix = '::/0'
-
+    if not request_data.remote_ip_prefix:
+        if request_data.ethertype == "ipv4":
+            request_data.remote_ip_prefix = '0.0.0.0/0'
+        if request_data.ethertype == "ipv6":
+            request_data.remote_ip_prefix = '::/0'
+    if request_data.protocol == '-1':
+        request_data.protocol = None
     request_data.security_group_id = group.group_uuid
-    _rule = network_active.openstack_create_security_group_rule(opensdk, request_data)
-    request_data.rule_uuid = _rule.id
-    data = safe_group_rule_db.create_one(db=db, obj_in=request_data)
-    opensdk.close()
-    return respon_200(data=data)
+    _rule, state = network_active.openstack_create_security_group_rule(opensdk, request_data, is_except=False)
+    if state == 1:
+        request_data.rule_uuid = _rule.id
+        data = safe_group_rule_db.create_one(db=db, obj_in=request_data)
+        opensdk.close()
+        return respon_200(data=data)
+    else:
+        if _rule.status_code == 409:
+            return respon_2000(data='', code=4109, msg='规则已存在')
+        return respon_2000(data='', code=4109, msg='创建失败')
 
 
 @safe_router.post("/safe/rule/delete", dependencies=[Depends(check_permission(["network:rule:delete"]))], summary="安全组规则删除")

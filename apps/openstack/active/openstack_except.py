@@ -29,26 +29,32 @@ def exception_handler(func):
         if not kwargs.get('is_except') is None:
             is_except = kwargs.pop('is_except')
         try:
-            return func(*args, **kwargs)
-        except exceptions.ResourceNotFound:
+            return func(*args, **kwargs), 1
+        except exceptions.ResourceNotFound as e:
             if is_except:
                 raise HTTPException(status_code=ExceptionStatus.CODE_4104_EXCE['code'], detail="资源不存在")
+            return e, 0
         except exceptions.BadRequestException as e:
             logger.error(e)
             if is_except:
                 excep_code(e)
+            return e, 0
         except exceptions.ConflictException as e:
             logger.error(e)
             if is_except:
                 excep_code(e)
+            return e, 0
         except exceptions.SDKException as e:
             logger.error(e)
             if is_except:
                 raise HTTPException(status_code=ExceptionStatus.CODE_4111_EXCE['code'], detail=ExceptionStatus.CODE_4111_EXCE['msg'])
+            return e, 0
         except Exception as e:
             logger.error(e)
             if is_except:
                 raise HTTPException(status_code=ExceptionStatus.CODE_4110_EXCE['code'], detail=ExceptionStatus.CODE_4110_EXCE['msg'])
+            return e, 0
+
     return wrapper
 
 
@@ -58,12 +64,18 @@ def exception_pass(func):
             return func(*args, **kwargs)
         except exceptions.ResourceNotFound as e:
             logger.error(e)
+            return e
         except exceptions.BadRequestException as e:
             logger.error(e)
+            return e
         except exceptions.ConflictException as e:
             logger.error(e)
+            return e
         except exceptions.SDKException as e:
             logger.error(e)
+            return e
         except Exception as e:
             logger.error(e)
+            return e
+
     return wrapper

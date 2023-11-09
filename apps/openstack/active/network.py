@@ -54,7 +54,7 @@ class NetworkActives:
         security_group_rule = opensdk.conn.network.create_security_group_rule(**rule_data)
         return security_group_rule
 
-    @exception_pass
+    @exception_handler
     def openstack_create_security_group_rule(self, opensdk, request_data):
         rule_data = {
             "security_group_id": request_data.security_group_id,
