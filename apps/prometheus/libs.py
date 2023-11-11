@@ -10,7 +10,7 @@ class PrometheusApi:
         self.url = url
         self.disable_ssl = disable_ssl
         self.prom = PrometheusConnect(url=url, headers=None, disable_ssl=True)
-        self.check = self.prom.check_prometheus_connection()
+        self.check = False
 
     def get_version(self):
         ret = requests.get(url=f'{self.url}/api/v1/status/buildinfo')
@@ -33,8 +33,6 @@ class PrometheusApi:
         label_config = {}
         metric_data = self.prom.get_current_metric_value(query, label_config=label_config)
         for i in metric_data:
-            # print(i)
-            # if i['value'][1] == '1':
             data.append(i['metric']['ip'])
         return data
 
@@ -49,6 +47,7 @@ class PrometheusApi:
     def get_query(self, query: str, params: dict = None):
         """/api/v1/query"""
         ret = self.prom.custom_query(query, params)
+        return ret
 
     def get_range_query(self, metric_name: str,
                         label_config: dict = None,
@@ -75,3 +74,6 @@ class PrometheusApi:
         """/api/v1/query_range"""
         ret = self.prom.get_metric_aggregation(query, operations, start_time, end_time, step=step, params=params)
         return ret
+
+    def is_active(self):
+        return self.prom.check_prometheus_connection()

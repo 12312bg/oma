@@ -13,3 +13,4 @@ class DataInfo(BaseModel):
     ip: Optional[str] = None
     job: Optional[str] = None
     type: Optional[str] = None
+    instance_uuid: Optional[str] = None

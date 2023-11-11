@@ -103,9 +103,16 @@ function install_prometheus() {
     --storage.tsdb.retention=30d
   docker restart prometheus
 }
+
 function install_node_exporter() {
   docker run -ti -d --net=host --name node_exporter --restart=always prom/node-exporter
 }
+function install_kvm_exporter() {
+  docker load -i $work_path/oma/install/prometheus/kvm_exporter_image.tar
+  docker run -ti -d --net=host --name kvm_exporter --restart=always kvm_exporter:v1
+}
+
+
 function mysql_update() {
   echo '=======Update MySQL======='
   cd $work_path/oma/bin/updates
@@ -117,17 +124,15 @@ function mysql_init() {
 }
 
 function check_server() {
-    docker ps |grep prometheus
-    if [ $? -eq 0 ]
-    then
-      echo ''
-    else
-      install_prometheus
-      install_node_exporter
-    fi
-    install_frps
+  docker ps | grep prometheus
+  if [ $? -eq 0 ]; then
+    echo ''
+  else
+    install_prometheus
+    install_node_exporter
+  fi
+  install_frps
 }
-
 
 case "$1" in
 base_install_repo)
@@ -159,6 +164,7 @@ check_update)
   mysql_update
   check_server
   app_install
+  install_kvm_exporter
 
   ;;
 all)
@@ -170,6 +176,7 @@ all)
   install_frps
   install_prometheus
   install_node_exporter
+  install_kvm_exporter
   ;;
 *)
   echo ''
