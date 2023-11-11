@@ -7,8 +7,8 @@ Type=simple
 User=nobody
 Restart=on-failure
 RestartSec=5s
-ExecStart=/usr/bin/frps -c /opt/software/frp/frps.ini
-ExecReload=/usr/bin/frps reload -c /opt/software/frp/frps.ini
+ExecStart=/usr/bin/frpserver -c /opt/software/frp/frps.ini
+ExecReload=/usr/bin/frpserver reload -c /opt/software/frp/frps.ini
 LimitNOFILE=1048576
 
 [Install]
