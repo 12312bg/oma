@@ -306,3 +306,4 @@ async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
             rows.append({'dev': dev, 'rows': de_rows})
     data['rows'] = rows
     return respon_2000(data=data)
+
