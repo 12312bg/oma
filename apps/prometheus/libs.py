@@ -2,15 +2,24 @@ from datetime import datetime, timedelta
 from prometheus_api_client import PrometheusConnect, MetricSnapshotDataFrame, MetricRangeDataFrame, Metric, MetricsList
 from prometheus_api_client.utils import parse_datetime
 from datetime import timedelta
+from utils.loggers import logger
 import requests
 
 
 class PrometheusApi:
-    def __init__(self, url, disable_ssl=True):
+    def __init__(self, url, disable_ssl=True, headers=None):
         self.url = url
+        self.headers = headers
         self.disable_ssl = disable_ssl
-        self.prom = PrometheusConnect(url=url, headers=None, disable_ssl=True)
-        self.check = False
+        self.prom = PrometheusConnect(url=self.url, headers=self.headers, disable_ssl=self.disable_ssl)
+
+    def is_active(self):
+        try:
+            self.prom.check_prometheus_connection(params={'timeout': 5})
+            return True
+        except Exception as e:
+            logger.error(e)
+            return False
 
     def get_version(self):
         ret = requests.get(url=f'{self.url}/api/v1/status/buildinfo')
@@ -28,12 +37,15 @@ class PrometheusApi:
         return all_metrics
 
     def get_up_nodes(self):
-        data = []
-        query = "up"
+        data = {'ip': [], 'instance': [], 'job': []}
+        query = "node_exporter_build_info"
         label_config = {}
         metric_data = self.prom.get_current_metric_value(query, label_config=label_config)
         for i in metric_data:
-            data.append(i['metric']['ip'])
+            data['ip'].append(i['metric']['ip'])
+            data['instance'].append(i['metric']['instance'])
+            data['job'].append(i['metric']['job'])
+        print(data)
         return data
 
     def get_label_names(self):
@@ -42,7 +54,7 @@ class PrometheusApi:
 
     def get_metric_value(self, label_name, params):
         ret = self.prom.get_label_values(label_name, params)
-        print(ret)
+        return ret
 
     def get_query(self, query: str, params: dict = None):
         """/api/v1/query"""
@@ -74,6 +86,3 @@ class PrometheusApi:
         """/api/v1/query_range"""
         ret = self.prom.get_metric_aggregation(query, operations, start_time, end_time, step=step, params=params)
         return ret
-
-    def is_active(self):
-        return self.prom.check_prometheus_connection()
