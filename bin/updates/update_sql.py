@@ -61,6 +61,9 @@ class MyMysql:
     def commit(self):
         self.connection.commit()
 
+    def update_admin(self):
+        self.update(table='rbac_users', id=1, values={'is_superman': 1})
+
     def close(self):
         self.connection.close()
 
@@ -111,6 +114,7 @@ def import_sql():
     sql_dict = json.loads(file)
     # print(sql_dict)
     connection = MyMysql(host='127.0.0.1', user='root', password='Root123!', database='oma', port=3307)
+    connection.update_admin()
     local_sql = {}
     for i in connection.execute_query('show tables'):
         table_name = i['Tables_in_oma']
