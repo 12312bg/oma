@@ -342,19 +342,30 @@ async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db
     return respon_200(data=data)
 
 
+@net_router.post("/netport/allowip", dependencies=[Depends(check_permission(["vms:netport:update"]))], summary="网络端口更新")
+async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
+    # print(jsonable_encoder(request_data))
+    opensdk = get_openstacksdk(db)
+    port = netport_active.openstack_netport_get(opensdk, request_data.port_uuid)
+    allowed_ips = port.allowed_address_pairs or []
+    allowed_ips.append({'ip_address': request_data.ip, 'mac_address': request_data.mac_address})
+    port.allowed_address_pairs = allowed_ips
+    netport_active.openstack_update_netport(opensdk, port)
+    opensdk.close()
+    return respon_200(data="data")
+
+
 @net_router.post("/netport/attach", dependencies=[Depends(check_permission(["vms:netport:attach"]))], summary="网络端口挂载")
 async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk(db)
     _port = network_port_db.get(db=db, id=request_data.id)
     ret = opensdk.interfaceattach(server_id=request_data.instance_uuid, port_id=request_data.port_uuid)
-    print(ret.status_code, ret.text)
     if ret.status_code != 200:
         raise HTTPException(status_code=ExceptionStatus.CODE_4104_EXCE['code'], detail="关联失败")
-    network_port = netport_active.openstack_netport_list(opensdk, request_data.port_uuid)
     update_data = {'device_id': request_data.instance_uuid, 'instance_uuid': request_data.instance_uuid,
-                   'status': 'ACTIVE',
-                   'device_owner': network_port.device_owner, 'binding_host_id': network_port.binding_host_id}
+                   'status': 'ACTIVE'}
     data = network_port_db.update_one(db=db, db_obj=_port, obj_in=update_data)
+
     opensdk.close()
     return respon_200(data=data)
 
@@ -365,6 +376,8 @@ async def interface_attach(request_data: OpnestackNetportAttach, db=Depends(get_
     _port = network_port_db.get(db=db, id=request_data.id)
     ret = opensdk.interfacedetach(request_data.instance_uuid, _port.port_uuid)
     update_data = {'device_id': '', 'status': 'DOWN', 'device_owner': '', 'binding_host_id': '', "instance_uuid": ''}
+    if _port.name:
+        pass
     data = network_port_db.update_one(db=db, db_obj=_port, obj_in=update_data)
     opensdk.close()
     return respon_200(data=data)

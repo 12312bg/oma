@@ -1,4 +1,4 @@
-from . import exception_pass, exception_handler
+from . import exception_pass, exception_handler,exception_handler2
 
 
 class NetworkActives:
@@ -54,7 +54,7 @@ class NetworkActives:
         security_group_rule = opensdk.conn.network.create_security_group_rule(**rule_data)
         return security_group_rule
 
-    @exception_handler
+    @exception_handler2
     def openstack_create_security_group_rule(self, opensdk, request_data):
         rule_data = {
             "security_group_id": request_data.security_group_id,
@@ -120,6 +120,12 @@ class NetportAction:
     @exception_handler
     def openstack_netport_list(self, opensdk, port_uuid):
         """实例网络端口卸载"""
+        port = opensdk.conn.network.get_port(port_uuid)
+        return port
+
+    @exception_handler
+    def openstack_netport_get(self, opensdk, port_uuid):
+        """"""
         port = opensdk.conn.network.get_port(port_uuid)
         return port
 
