@@ -160,6 +160,9 @@ mysql_update)
   mysql_update
   check_server
   ;;
+install_prometheus)
+  install_prometheus
+  ;;
 install_kvm_exporter)
   install_kvm_exporter
   ;;
@@ -168,7 +171,6 @@ check_update)
   check_server
   app_install
   install_kvm_exporter
-
   ;;
 all)
   base_install_repo
