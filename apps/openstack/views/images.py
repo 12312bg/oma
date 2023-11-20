@@ -37,8 +37,10 @@ async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(g
         filters['name'] = request_data.name
     data = image_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters, filters_exp=filters_exp, sort='-id')
     for i in data['dataList']:
+        i.username = '-'
         user_obj = users_db.get_one(db=db, id=i.user_id)
-        i.username = user_obj.user_name
+        if user_obj:
+            i.username = user_obj.user_name
     return respon_200(data=data)
 
 
@@ -65,6 +67,7 @@ async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(g
 @image_router.post("/image/add", dependencies=[Depends(check_permission(["vms:image:add"]))], summary="镜像添加")
 async def image_add(request_data: OpenstackImageCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk(db)
+    request_data.image_type = "Image"
     if request_data.hw_boot_menu:
         hw_boot_menu = 'true'
     else:

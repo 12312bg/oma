@@ -11,17 +11,13 @@ def image_sync(i, db, opensdk=None, update=False):
     if i.properties is None:
         i.properties = {}
     ii = i.to_dict()
+    if ii['size'] == 0 and i['status'] == 'active':
+        ii['size'] = int(ii.get('min_disk')) * 1024 * 1024 * 1024
+    else:
+        ii['size'] = int(ii.get('size'))
     new_data = {}
     for k, v in _add.items():
-        if k == "size":
-            if eval(f'i.{v}'):
-                new_data[k] = int(eval(f'i.{v}'))
-        elif k in ["image_type"]:
-            if i.properties.get(k):
-                new_data[k] = i.properties.get(k)
-            else:
-                new_data[k] = "Image"
-        elif k in ['hw_firmware_type', 'hw_cdrom_bus']:
+        if k in ['hw_firmware_type', 'hw_cdrom_bus']:
             if i.properties.get(k):
                 new_data[k] = i.properties.get(k)
             else:

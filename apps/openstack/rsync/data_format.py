@@ -129,7 +129,7 @@ class OpenstackFormats:
             "container_format": 'container_format',
             "disk_format": 'disk_format',
             "size": "size",
-            "image_type": 'properties.image_type',
+            'url': 'url',
             "status": "status",
             "visibility": "visibility",
             "os_distro": "os_distro",

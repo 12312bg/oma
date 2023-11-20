@@ -265,10 +265,14 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
     _instance = instance_db.get(db=db, id=request_data.id)
     insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '云主机创建快照'})
     instance_db.update_one(db=db, db_obj=_instance, obj_in={'task_state': "image_uploading"})
-    image = opensdk.conn.compute.create_server_image(server=_instance.instance_uuid, name=request_data.snapshot_name, wait=False)
-    db_obj = image_sync(image, db)
-    run_in_background(wait_image_status, args=(opensdk, image, db, db_obj, "active"))
+    image = opensdk.conn.compute.create_server_image(server=_instance.instance_uuid, name=request_data.snapshot_name, wait=True)
     opensdk.close()
+    if image:
+        c_data = {'name': request_data.snapshot_name, 'image_uuid': image.id, 'image_type': 'snapshot', 'user_id': _user.id,
+                  'size': int(image.min_disk) * 1024 * 1024 * 1024, 'status': image.status, 'hw_boot_menu': 1,
+                  'image_soure': 'snapshot', 'visibility': 'private', 'disk_format': image.disk_format, 'os_type': image.os_type,
+                  'os_distro': image.os_distro, 'os_version': image.os_version}
+        image_db.create_one(db=db, obj_in=c_data)
     return respon_2000(data='')
 
 
