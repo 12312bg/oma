@@ -109,7 +109,7 @@ function install_node_exporter() {
 }
 function install_kvm_exporter() {
   docker load -i $work_path/oma/install/prometheus/kvm_exporter_image.tar
-  docker run -ti -d --net=host --name kvm_exporter --restart=always kvm_exporter:v1
+  docker run -ti -d --net=host --name kvm_exporter --restart=always kvm_exporter:v2
 }
 
 
