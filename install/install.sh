@@ -160,6 +160,9 @@ mysql_update)
   mysql_update
   check_server
   ;;
+install_kvm_exporter)
+  install_kvm_exporter
+  ;;
 check_update)
   mysql_update
   check_server
