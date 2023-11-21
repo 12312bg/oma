@@ -51,6 +51,7 @@ class InstanceOsActive(BaseModel):
     snapshot_name: Optional[str]
     flavor_uuid: Optional[str]
     image_uuid: Optional[str]
+    image_id: Optional[str]
 
 
 class InstanceUUID(BaseModel):

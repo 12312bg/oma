@@ -342,13 +342,18 @@ async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db
     return respon_200(data=data)
 
 
-@net_router.post("/netport/allowip", dependencies=[Depends(check_permission(["vms:netport:update"]))], summary="网络端口更新")
+@net_router.post("/netport/allowip", dependencies=[Depends(check_permission(["vms:netport:update"]))], summary="网络端口白名单")
 async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     # print(jsonable_encoder(request_data))
     opensdk = get_openstacksdk(db)
     port = netport_active.openstack_netport_get(opensdk, request_data.port_uuid)
+    # print(port.allowed_address_pairs)
     allowed_ips = port.allowed_address_pairs or []
-    allowed_ips.append({'ip_address': request_data.ip, 'mac_address': request_data.mac_address})
+    print(allowed_ips)
+    allowed_ips.append({'ip_address': request_data.ip,'mac_address':request_data.mac_address})
+    print(allowed_ips)
+    port.allowed_address_pairs = []
+    netport_active.openstack_update_netport(opensdk, port)
     port.allowed_address_pairs = allowed_ips
     netport_active.openstack_update_netport(opensdk, port)
     opensdk.close()

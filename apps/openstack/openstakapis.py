@@ -5,6 +5,7 @@ import traceback
 from apps.openstack.crud import cluster_db
 from utils.loggers import logger
 from openstack import connection
+from requests import exceptions
 
 openstack.enable_logging(debug=False, path='openstack.log', stream=sys.stdout)
 
@@ -37,6 +38,47 @@ class OpenstackApis(object):
 
     def close(self):
         self.conn.close()
+
+    def openstack_post(self, url=None, header=None, data=None, timeout=None):
+        """定义post请求"""
+        result = {}
+        try:
+            ret = requests.post(url=url, headers=header, data=data, timeout=timeout)
+            result['code'] = 201
+            result['post_code'] = ret.status_code
+            result['data'] = ret
+            result['msg'] = "post请求成功"
+        except Exception as e:
+            result['code'] = 500
+            result['data'] = ''
+            result['post_code'] = 500
+            result['msg'] = "post请求失败"
+        return result
+
+    def openstack_get(self, url=None, header=None, data=None, timeout=None):
+        """定义get请求"""
+        result = {}
+        try:
+            ret = requests.get(url=url, headers=header, data=data, timeout=timeout)
+            result['code'] = ret.status_code
+            result['data'] = ret
+            result['msg'] = "get请求成功"
+        except exceptions.Timeout as e:
+            result['code'] = 500
+            result['data'] = None
+            result['msg'] = "get请求超时"
+        except exceptions.HTTPError as e:
+            result['code'] = 500
+            result['msg'] = "http请求错误"
+            logger.error('HTTP GET {} {}'.format(result['code'], result['msg']))
+        except exceptions.ConnectionError as e:
+            result['code'] = 500
+            result['msg'] = "连接失败"
+            logger.error('HTTP GET {} {} {}'.format(result['code'], url, result['msg']))
+        return result
+
+    def get_endpoint(self):
+        pass
 
     def create_image(self, **query):
         new_image = self.conn.image.create_image(**query)
@@ -77,6 +119,23 @@ class OpenstackApis(object):
         nova_endpoint = self.conn.compute.get_endpoint()
         url = f"{nova_endpoint}/servers/{server_id}/os-interface"
         ret = requests.post(url=url, headers=self.headers, data=json.dumps(data), timeout=60)
+        return ret
+
+    def rebulid_instance(self, instance_uuid, image_uuid):
+        nova_endpoint = self.conn.compute.get_endpoint()
+        data = {
+            "rebuild": {
+                "OS-DCF:diskConfig": "AUTO",
+                "imageRef": image_uuid,
+                "name": 'aaaa',
+                "adminPass": 'bfd1234',
+                "metadata": {
+                    "admin_pass": "bfd123"
+                },
+            }}
+        url = f"{nova_endpoint}/servers/{instance_uuid}/action"
+        ret = requests.post(url=url, headers=self.headers, data=json.dumps(data), timeout=60)
+        print(ret.text)
         return ret
 
     def interfacedetach(self, server_id, port_id):

@@ -50,9 +50,11 @@ async def instance_list(request_data: PageList, db=Depends(get_db), _user=Depend
         _image = image_db.get_filter(db=db, filters={'image_uuid': i.image_id})
         _host = host_db.get_filter(db=db, filters={'host_uuid': i.compute_host})
         _prot = network_port_db.get_filter_all(db=db, filters={'device_id': i.instance_uuid})
+        # _flavor_uuid=''
         i.compute_host = '-'
         i.image_name = '-'
         i.user_name = '-'
+
         if _host:
             i.compute_host = _host.name
         if user_obj:
@@ -156,13 +158,18 @@ async def instance_delete(request_data: DataDelete, request: Request, db=Depends
         opensdk.conn.compute.delete_server(server=_instance.instance_uuid)
         instance_db.update_one(db=db, db_obj=_instance, obj_in={"status": 'DELETING'})
         run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "DELETED", 'DELETED'))
-    opensdk.close()
+        volume_ = volume_db.get_list(db=db, page=0, filters={'instance_uuid': int(i)})
+        volume_data = volume_['dataList']
+        for v in volume_data:
+            if v.is_bootable:
+                volume_db.remove(db=db, id=v.id)
     return respon_200(data='')
 
 
 @instance_router.post("/instance/info", dependencies=[Depends(check_permission(["vms:instance:info"]))], summary="云主机详情")
 async def instance_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     # data = instance_db.get_one(db=db, id=request_data.id)
+    print(jsonable_encoder(request_data))
     if not request_data.id:
         return respon_2000(data='')
     _instance = instance_db.get(db=db, id=request_data.id)
@@ -179,12 +186,20 @@ async def instance_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends
         networks_ids = []
     _network = net_db.get_list(db=db, filters_exp=[{'name': 'net_uuid', 'exp': 'contain', 'value': networks_ids}])
     _image = image_db.get_filter(db=db, filters={'image_uuid': _instance.image_id})
+    if _image:
+        image_data = jsonable_encoder(_image)
+    else:
+        image_data = {}
     _volume = volume_db.get_list(db=db, filters={'instance_uuid': _instance.instance_uuid})
     _netport = network_port_db.get_list(db=db, filters={'instance_uuid': _instance.instance_uuid})
     _flavor = flavor_db.get_filter(db=db, filters={'flavor_uuid': _instance.flavor_id})
+    if _flavor:
+        flavor_data = jsonable_encoder(_flavor)
+    else:
+        flavor_data = {}
     new_data = {'base_info': jsonable_encoder(_instance),
                 'network': jsonable_encoder(_network['dataList']),
-                'image': jsonable_encoder(_image), 'flavor': jsonable_encoder(_flavor),
+                'image': image_data, 'flavor': flavor_data,
                 "volume": jsonable_encoder(_volume['dataList']),
                 'netport': jsonable_encoder(_netport['dataList']),
                 'logs': log_list}
@@ -280,23 +295,23 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
 async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk(db)
     _instance = instance_db.get(db=db, id=request_data.id)
-    insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '云主机创建快照'})
+    if _instance.flavor_id == request_data.flavor_uuid:
+        return respon_2000(data='',code=4112,msg='不能选择相同的配置')
+    insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '实例变更'})
     instance = instance_active.instance_resize(opensdk, flavor_uuid=request_data.flavor_uuid, instance_uuid=_instance.instance_uuid)
-    instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': 'RESIZE'})
+    instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': 'RESIZE', 'flavor_id': request_data.flavor_uuid})
     run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "VERIFY_RESIZE"))
-    opensdk.close()
     return respon_2000(data='')
 
 
-@instance_router.post("/instance/rebuild", dependencies=[Depends(check_permission(["vms:instance:rebuild"]))], summary="实例变更")
+@instance_router.post("/instance/rebuild", dependencies=[Depends(check_permission(["vms:instance:rebuild"]))], summary="实例重置")
 async def instance_rebuild(request_data: InstanceOsActive, request: Request, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk(db)
     _instance = instance_db.get(db=db, id=request_data.id)
-    insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '实例变更'})
-    instance = instance_active.instance_rebuild(opensdk, instance_uuid=_instance.instance_uuid, image_uuid=request_data.image_uuid)
+    insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '实例重置'})
+    instance = instance_active.instance_rebuild(opensdk, instance_uuid=_instance.instance_uuid, image_uuid=request_data.image_id)
     instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': 'REBUILD'})
     run_in_background(wait_instance_status, args=(opensdk, _instance.instance_uuid, db, jsonable_encoder(_instance), "ACTIVE"))
-    opensdk.close()
     return respon_2000(data='')
 
 

@@ -25,7 +25,6 @@ from ..active.volume import volume_actives
 
 
 def delete_instance_clear(db, instance, opensdk):
-    print(instance)
     volume_ = volume_db.get_list(db=db, page=0, filters={'instance_uuid': instance.id})
     volume_data = volume_['dataList']
     for i in volume_data:
@@ -98,18 +97,11 @@ def wait_instance_status(opensdk, instance, db, db_obj, status="ACTIVE", active=
             opensdk.conn.compute.wait_for_delete(instance, interval=2, wait=300)
             delete_instance_clear(db, instance, opensdk)
             instance_db.remove(db=db, id=db_obj['id'])
-            # netprot_ = network_port_db.get_list(db=db, page=0, filters={'device_id': instance.id})
-            # netprot_data = netprot_['dataList']
-            # for net in netprot_data:
-            #     db = get_dbs()
-            #     network_port_db.remove(db=db, id=net.id)
-            #     db.close()
-
         elif status == "VERIFY_RESIZE":
-            # instance = opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
+            instance = opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
             opensdk.conn.compute.confirm_server_resize(instance)
             instance = opensdk.conn.compute.wait_for_server(instance, status='ACTIVE', failures=['ERROR'], interval=2)
-            instance_sync(instance, db=db, update=True)
+            instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': status})
         else:
             opensdk.conn.compute.wait_for_server(instance, status=status, failures=['ERROR'], interval=2)
             instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': status})

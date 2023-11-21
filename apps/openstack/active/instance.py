@@ -52,7 +52,10 @@ class InstanceActives:
         """修改实例名称"""
         instance_uuid = kwargs.get('instance_uuid')
         image_uuid = kwargs.get('image_uuid')
-        instance = opensdk.conn.compute.rebuild_server(server=instance_uuid, image=image_uuid)
+        ret = opensdk.rebulid_instance(instance_uuid,image_uuid)
+        print(ret)
+        instance = self.get_one(opensdk, instance_uuid)
+        # instance = opensdk.conn.compute.rebuild_server(server=instance_uuid, image=image_uuid)
         return instance
 
     @exception_handler
