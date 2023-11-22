@@ -79,9 +79,9 @@ def wait_delete_all_openstack(opensdk, user_id):
         image_actives.delete(opensdk, image.image_uuid)
         image_db.remove(db=db, id=image.id)
     _net = net_db.get_data(db=db, filters=filters)
-    # for net in _net:
-    #     network_active.openstack_delete_net(opensdk=opensdk, net_uuid=net.net_uuid)
-    #     net_db.remove(db=db, id=net.id)
+    for net in _net:
+        network_active.openstack_delete_net(opensdk=opensdk, net_uuid=net.net_uuid)
+        net_db.remove(db=db, id=net.id)
     db.close()
     opensdk.close()
     return ''
