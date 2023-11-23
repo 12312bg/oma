@@ -94,14 +94,13 @@ function openstack_install() {
   kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml deploy
   kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml post-deploy
 }
-function openstack_reconfigure() {
-  if [ -z "$2" ]; then
-    echo $2
-    kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml upgrade
-  else
-    kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml reconfigure -t $2
-  fi
+function openstack_update() {
+  kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml upgrade
 }
+function nova_install() {
+  kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml deploy -t nova
+}
+
 function openstack_client() {
   if [ -f "$koll_path/admin-openrc.sh" ]; then
     docker run -d --name client \
@@ -150,7 +149,10 @@ openstack_client)
   echo -e "\033[34m openstack客户端安装成功 \033[0m"
   ;;
 openstack_reconfigure)
-  openstack_reconfigure
+  openstack_update
+  ;;
+nova_install)
+  nova_install
   ;;
 all)
   check
@@ -197,7 +199,7 @@ all)
   ;;
 *)
   echo ''
-  echo $"Usage: $0 {base_os_one|check|base_install|koll_install|docker_install|openstack_install|openstack_client|all|openstack_reconfigure}"
+  echo $"Usage: $0 {base_os_one|check|base_install|koll_install|docker_install|openstack_install|openstack_client|all|openstack_reconfigure|nova_install}"
   exit 2
   ;;
 esac

@@ -2,7 +2,6 @@
 # additional groups are for more control of the environment.
 [control]
 openstack01 ansible_port=22 ansible_ssh_pass=Abc123,./
-#control[01:03]     ansible_user=kolla ansible_ssh_pass
 
 [network]
 openstack01 ansible_port=22 ansible_ssh_pass=Abc123,./

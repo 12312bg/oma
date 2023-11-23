@@ -6,6 +6,7 @@
 @version:  1.0
 @Desc   :  None
 """
+import os
 from fastapi import APIRouter, Depends, HTTPException
 from db.database import get_db
 from utils.response import respon_200, respon_2000
@@ -13,6 +14,7 @@ from ..crud import host_db
 from ..schemas import PageList, DataInfo, DataDelete, OpenstackHostCreate, OpenstackHostUpdate
 from apps.common.depends import check_permission, get_active_user, insert_log
 from libs.sshclient import ssh_execute_command
+from libs.ansible import ansible_host
 
 host_router = APIRouter(tags=['host'])
 
@@ -84,4 +86,25 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
     host_obj = host_db.get(db=db, id=request_data.id)
     ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='shutdown -h now',
                         port=22)
+    return respon_200(data='data')
+
+
+@host_router.post("/host/install", dependencies=[Depends(check_permission(["vms:host:install"]))], summary="主机安装")
+async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
+    host_obj = host_db.get(db=db, id=request_data.id)
+    host = {
+        "ip": host_obj.host_ip,
+        "ansible_ssh_user": host_obj.os_user,
+        "ansible_ssh_pass": host_obj.os_password,
+        "ansible_ssh_port": 22
+    }
+    ansible_host(host=host, group='compute', sources='/opt/software/oma/install/kolla/multinode')
+    os.system('cd /opt/software/oma/install/kolla && bash /opt/software/oma/install/kolla/openstack_one_install.sh nova_install 2> /opt/software/oma/install/kolla/install.log')
+    host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'installing'})
+    return respon_200(data='data')
+
+
+@host_router.post("/host/activate", dependencies=[Depends(check_permission(["vms:host:active"]))], summary="主机激活")
+async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
+    host_obj = host_db.get(db=db, id=request_data.id)
     return respon_200(data='data')

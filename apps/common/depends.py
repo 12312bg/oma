@@ -158,20 +158,21 @@ def insert_log(request: Request, user, data):
 def get_verify_license():
     license_dict = {}
     signature_str = ''
-    file = open(os.path.join(settings.BASE_PATH, 'license', 'license'), 'r')
-    lines = file.readlines()
-    file.close()
-    for line in lines:
-        line = line.strip()
-        key, value = line.split(":")
-        if key == 'sign':
-            signature_str = value
-        else:
-            license_dict[key] = value
-    public_key = read_pem_public_key(os.path.join(settings.BASE_PATH, 'license', 'public_key.pem'))
-    ret = verify_license(json.dumps(license_dict), signature_str, public_key)
     tag = False
-    if ret:
-        if license_dict['SN'] == get_serial_number():
-            tag = True
+    if os.path.isfile(os.path.join(settings.BASE_PATH, 'license', 'license')):
+        file = open(os.path.join(settings.BASE_PATH, 'license', 'license'), 'r')
+        lines = file.readlines()
+        file.close()
+        for line in lines:
+            line = line.strip()
+            key, value = line.split(":")
+            if key == 'sign':
+                signature_str = value
+            else:
+                license_dict[key] = value
+        public_key = read_pem_public_key(os.path.join(settings.BASE_PATH, 'license', 'public_key.pem'))
+        ret = verify_license(json.dumps(license_dict), signature_str, public_key)
+        if ret:
+            if license_dict['SN'] == get_serial_number():
+                tag = True
     return tag

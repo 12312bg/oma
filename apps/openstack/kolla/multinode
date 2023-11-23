@@ -1,5 +1,6 @@
 # These initial groups are the only groups required to be modified. The
 # additional groups are for more control of the environment.
+%include node.ini
 [control]
 openstack01 ansible_port=22
 #control[01:03]     ansible_user=kolla
