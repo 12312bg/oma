@@ -92,6 +92,10 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
 @host_router.post("/host/install", dependencies=[Depends(check_permission(["vms:host:install"]))], summary="主机安装")
 async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     host_obj = host_db.get(db=db, id=request_data.id)
+    out, msg = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='ls', port=22)
+    if not isinstance(out, str):
+        host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'error'})
+        return respon_200(data=host_obj, code=5001, msg=msg)
     host = {
         "ip": host_obj.host_ip,
         "ansible_ssh_user": host_obj.os_user,
@@ -99,7 +103,9 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
         "ansible_ssh_port": 22
     }
     ansible_host(host=host, group='compute', sources='/opt/software/oma/install/kolla/multinode')
-    os.system('cd /opt/software/oma/install/kolla && bash /opt/software/oma/install/kolla/openstack_one_install.sh nova_install 2> /opt/software/oma/install/kolla/install.log')
+    vg_cmd = f'cd /opt/software/oma/install/kolla && ansible-playbook -i /opt/software/oma/install/kolla/multinode scripts/vg_create.yml 2>> /opt/software/oma/install/kolla/install.log &'
+    os.system(vg_cmd)
+    os.system('cd /opt/software/oma/install/kolla && bash /opt/software/oma/install/kolla/openstack_one_install.sh nova_install 2>> /opt/software/oma/install/kolla/install.log &')
     host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'installing'})
     return respon_200(data='data')
 
