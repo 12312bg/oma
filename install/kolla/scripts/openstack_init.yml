@@ -1,0 +1,21 @@
+---
+- hosts: all
+  gather_facts: no
+  tasks:
+    - name: yum install
+      shell: |
+        yum install epel-release -y
+        yum install -y python-devel libffi-devel gcc openssl-devel libselinux-python git wget vim yum-utils python-pip ansible
+    - name: pip install
+      shell: |
+        pip install -U pip==19.3.1  -i https://mirrors.aliyun.com/pypi/simple/
+        pip install -U setuptools -i https://mirrors.aliyun.com/pypi/simple/
+        pip install --ignore-installed requests -i https://mirrors.aliyun.com/pypi/simple/
+        pip install pbr -i https://mirrors.aliyun.com/pypi/simple/
+        pip install 'ansible==2.9.18' -i https://mirrors.aliyun.com/pypi/simple/
+        pip install kolla-ansible==9.3.2 --ignore-installed PyYAML -i https://mirrors.aliyun.com/pypi/simple/
+    - name: docker install
+      shell: |
+        yum-config-manager --add-repo http://mirrors.aliyun.com/docker-ce/linux/centos/docker-ce.repo
+        yum install -y docker-ce-20.10.14-3.el7 docker-ce-cli-20.10.14.el7 containerd.io
+        systemctl enable docker && systemctl start docker

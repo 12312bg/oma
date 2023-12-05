@@ -2,74 +2,84 @@
 work_path=/opt/software
 mkdir -p /opt/software
 python_bin=/opt/software/anaconda3/bin/python
-
-function base_install_repo() {
-  echo '=======Yum repo install======='
-  #    curl -fsSL https://rpm.nodesource.com/setup_16.x | sudo bash -
-  cat >/etc/yum.repos.d/nodejs16.repo <<EOF
-[nodesource]
-name=Node.js Packages for Enterprise Linux 7 - \$basearch
-baseurl=https://rpm.nodesource.com/pub_16.x/el/7/\$basearch
-failovermethod=priority
-enabled=1
-gpgcheck=0
-gpgkey=file:///etc/pki/rpm-gpg/NODESOURCE-GPG-SIGNING-KEY-EL
-EOF
-  if [ -d "/opt/software/anaconda3" ]; then
-    echo ''
-  else
-    wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
-    bash Miniconda3-latest-Linux-x86_64.sh -b -p /opt/software/anaconda3
-    /opt/software/anaconda3/bin/conda install python=3.10.11
-  fi
-  cat >/etc/yum.repos.d/mysql-community.repo <<EOF
-[mysql57-community]
-name=MySQL 5.7 Community Server
-baseurl=http://repo.mysql.com/yum/mysql-5.7-community/el/7/\$basearch/
-enabled=1
-gpgcheck=0
-gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-mysql
-EOF
+function success() {
+    echo -e "\033[34m $1 \033[0m"
 }
-function base_install() {
-  echo '=======Base install======='
-  yum install nodejs-16.19.1 mysql-community-server -y
+function error() {
+    echo -e "\033[35m $1 \033[0m"
+}
+function warning() {
+    echo -e "\033[33m $1 \033[0m"
+}
+function base_install_os() {
+  success '0.===============Yum os install==============='
+  yum install epel-release -y >/dev/null
+  yum install -y python-devel libffi-devel gcc openssl-devel lvm2 libselinux-python git wget vim yum-utils python-pip ansible  >/dev/null
+  success '0.===============Yum os install==============='
+}
+function base_install_repo() {
+  success '1.===============Yum repo install==============='
+  \cp -r $work_path/oma/install/repos/nodejs16.repo  /etc/yum.repos.d/
+  \cp -r $work_path/oma/install/repos/mysql-community.repo  /etc/yum.repos.d/
+  yum clean all
+  success '1.===============Yum repo install==============='
+}
+function base_install_docker() {
+  success '2.===============docker_install start ==============='
+  yum-config-manager --add-repo http://mirrors.aliyun.com/docker-ce/linux/centos/docker-ce.repo
+  yum install -y docker-ce-20.10.14-3.el7 docker-ce-cli-20.10.14.el7 containerd.io
+  systemctl enable docker && systemctl start docker
+  systemctl daemon-reload
+  systemctl restart docker
+  systemctl enable docker
+  success '2.===============docker_install end==============='
+}
+
+function app_install_base() {
+  success '3.===============App install Base start==============='
+  yum install nodejs-16.19.1 -y
+  npm config set registry  https://registry.npm.taobao.org/
   npm install pnpm -g
   npm install pm2 -g
-  bash Miniconda3-latest-Linux-x86_64.sh -b -p /opt/software/anaconda3
-  /opt/software/anaconda3/bin/conda install python=3.10.11 -y
+  pnpm config set registry  https://registry.npm.taobao.org/
+  if [ -d "/opt/software/anaconda3" ]; then
+    success '1.===============anaconda3 已部署==============='
+  else
+    success '1.===============anaconda3 install start================='
+    wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+    bash Miniconda3-latest-Linux-x86_64.sh -b -p /opt/software/anaconda3
+    /opt/software/anaconda3/bin/conda install python=3.10.11 -y
+    success '1.===============anaconda3 install end==================='
+  fi
+  success '3.===============App install Base end==============='
 }
-function data_init() {
-  echo '=======Data init======='
-  echo 'Root123!'
-  cat >/etc/my.cnf <<EOF
-[mysqld]
-datadir=/var/lib/mysql
-socket=/var/lib/mysql/mysql.sock
-port=3307
-symbolic-links=0
-log-error=/var/log/mysqld.log
-pid-file=/var/run/mysqld/mysqld.pid
-!includedir /etc/my.cnf.d
-EOF
-  systemctl enable mysqld
-  systemctl start mysqld
-  password_str=$(grep 'temporary password' /var/log/mysqld.log | awk '{print $11}')
-  mysqladmin -uroot -P3307 -p$password_str password "Root123!"
-  mysql -h127.0.0.1 -P3307 -pRoot123! -e "CREATE DATABASE oma CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-  mysql -h127.0.0.1 -P3307 -pRoot123! oma <$work_path/oma/install/oma.sql
-  echo -e '数据库初始化完成'
+function app_mysql_init() {
+  success '4.===============Data init start==============='
+  yum install mysql-community-server -y
+  mysql -h127.0.0.1 -P3307 -pRoot123! -e 'use oma;show tables;' >/dev/null
+  if [ $? -eq 0 ];then
+    success '4.===============Data init 已初始化==============='
+  else
+    \cp -r $work_path/oma/install/config/my.cnf  /etc/
+    systemctl enable mysqld
+    systemctl start mysqld
+    password_str=$(grep 'temporary password' /var/log/mysqld.log | awk '{print $11}'| tail -1)
+    mysqladmin -uroot -P3307 -p$password_str password "Root123!"
+    mysql -h127.0.0.1 -P3307 -pRoot123! -e "CREATE DATABASE oma CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+    mysql -h127.0.0.1 -P3307 -pRoot123! oma <$work_path/oma/install/oma.sql
+    success '4.===============Data init end==============='
+  fi
 }
 
-function app_install() {
-  echo '=======App install======='
-  cd $work_path/oma && /opt/software/anaconda3/bin/pip3 install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
-  npm config set registry https://registry.npm.taobao.org/
+function app_install_source() {
+  success '5.===============App install start==============='
+  cd $work_path/oma && /opt/software/anaconda3/bin/pip3 install -r requirements.txt -i https://mirrors.aliyun.com/pypi/simple/
   cd $work_path/cloud-management && rm -rf node_modules && pnpm install
+  success '5,===============App install end================='
 }
 
-function run_init() {
-  echo '=======init install======='
+function app_run_init() {
+  success '6.=============== init app start ==============='
   \cp $work_path/oma/install/hytcloud.service /etc/systemd/system
   \cp $work_path/oma/install/hytcloud.sh /etc/init.d/hytcloud
   chmod +x /etc/init.d/hytcloud
@@ -78,49 +88,81 @@ function run_init() {
   systemctl start hytcloud
   systemctl restart hytcloud
   echo "*/20 * * * * curl -X POST -d '' http://127.0.0.1:8866/api/v1/rsync/update" | crontab -
+  success '6.=============== init app  end ==============='
 }
-function install_frps() {
-  echo '=======Frps install======='
+function app_install_frps() {
+  success '7.=============== Frps install start ==============='
   source_dir=/opt/software/oma/install/frps/frp
+  systemctl stop frps
   \cp -r $source_dir $work_path
   \cp -r $source_dir/frpserver /usr/bin/frps
   \cp -r $source_dir/systemd/frps.service /etc/systemd/system
-  chmod +x /usr/bin/frpserver
+  chmod +x /usr/bin/frps
   systemctl enable frps
   systemctl start frps
+  success '7.=============== Frps install end =================='
 }
-function install_prometheus() {
-  mkdir -p $work_path/data/prometheus/
-  \cp -r $work_path/oma/install/prometheus/* $work_path/data/prometheus/
-  mkdir -p /opt/software/data/prometheus/
-  docker run -d --net=host --name prometheus \
-    --restart=always \
-    -v /opt/software/data/prometheus/:/data \
-    -v /opt/software/data/prometheus/prometheus.yml:/data/prometheus.yml \
-    prom/prometheus \
-    --config.file=/data/prometheus.yml \
-    --web.enable-lifecycle \
-    --storage.tsdb.retention=30d
-  docker restart prometheus
+function app_install_prometheus() {
+  success '8.===============install_prometheus start ==============='
+  docker ps --all |grep hyt_prometheus >/dev/null
+  if [ $? -eq 0 ];then
+    success '8.===============install_prometheus start ==============='
+  else
+    mkdir -p $work_path/data/prometheus/
+    \cp -r $work_path/oma/install/prometheus/* $work_path/data/prometheus/
+    mkdir -p /opt/software/data/prometheus/
+    docker run -d --net=host --name hyt_prometheus \
+      --restart=always \
+      -v /opt/software/data/prometheus/:/data \
+      -v /opt/software/data/prometheus/prometheus.yml:/data/prometheus.yml \
+      prom/prometheus \
+      --config.file=/data/prometheus.yml \
+      --web.enable-lifecycle \
+      --storage.tsdb.retention=30d
+    docker restart hyt_prometheus
+    success '8.===============install_prometheus end ==============='
+  fi
 }
 
-function install_node_exporter() {
-  docker run -ti -d --net=host --name node_exporter --restart=always prom/node-exporter
+function app_install_node_exporter() {
+  success '9.===============install_node_exporter==============='
+  docker ps --all |grep hyt_node_exporter >/dev/null
+  if [ $? -eq 0 ];then
+    docker start hyt_node_exporter
+    success '9.===============install_node_exporter 已部署==============='
+  else
+    docker run -ti -d --net=host --name hyt_node_exporter --restart=always prom/node-exporter
+    success '9.===============install_node_exporter==============='
+  fi
 }
-function install_kvm_exporter() {
-  docker load -i $work_path/oma/install/prometheus/kvm_exporter_image.tar
-  docker run -ti -d --net=host --name kvm_exporter --restart=always kvm_exporter:v2
+function app_install_kvm_exporter() {
+  success '10.===============install_kvm_exporter start==============='
+  docker ps --all |grep hyt_kvm_exporter >/dev/null
+  if [ $? -eq 0 ];then
+    docker start hyt_kvm_exporter
+    success '10.===============install_kvm_exporter 已部署==============='
+  else
+    if [ -f "$work_path/oma/install/prometheus/kvm_exporter_image.tar" ];then
+      docker load -i $work_path/oma/install/prometheus/kvm_exporter_image.tar
+      docker run -ti -d --net=host --name hyt_kvm_exporter --restart=always kvm_exporter:v2
+      success '10.===============install_kvm_exporter end================='
+    else
+      error '10.===============kvm_exporter_image.tar 不存在================='
+    fi
+  fi
 }
 
 
-function mysql_update() {
-  echo '=======Update MySQL======='
-  cd $work_path/oma/install/updates/
-  $python_bin $work_path/oma/install/updates/update_sql.py
+function app_mysql_update() {
+  success '11.===============mysql_update start================='
+  cd $work_path/oma/bin/updates
+  $python_bin $work_path/oma/bin/updates/update_sql.py
+  success '11.===============mysql_update end================='
 }
-function mysql_init() {
-  echo '=======Update MySQL======='
+function reset_mysql_table() {
+  success '12.===============mysql_init start================='
   mysql -h127.0.0.1 -P3307 -pRoot123! oma <$work_path/oma/install/update.sql
+  success '12.===============mysql_init end================='
 }
 
 function check_server() {
@@ -139,60 +181,66 @@ base_install_repo)
   base_install_repo
   ;;
 base_install)
-  base_install
+  base_install_os
+  base_install_repo
+  base_install_docker
+  app_install_base
   ;;
-data_init)
-  data_init
+app_run_init)
+  base_install_repo
+  app_run_init
   ;;
 app_install)
-  app_install
+  base_install_repo
+  app_install_base
   ;;
 run_init)
-  run_init
+  app_run_init
   ;;
 install_frps)
-  install_frps
+  app_install_frps
   ;;
 mysql_init)
-  mysql_init
+  app_mysql_init
   ;;
 mysql_update)
-  mysql_update
+  app_mysql_update
   check_server
   ;;
 install_prometheus)
-  install_prometheus
-  ;;
-install_node_exporter)
-  install_node_exporter
+  app_install_prometheus
   ;;
 install_kvm_exporter)
-  install_kvm_exporter
+  app_install_kvm_exporter
   ;;
 check_update)
-  mysql_update
+  app_mysql_update
   check_server
-  app_install
-  install_kvm_exporter
-  ;;
-node_install)
-  install_node_exporter
-  install_kvm_exporter
+  app_install_source
+  app_install_kvm_exporter
   ;;
 all)
+  base_install_os
   base_install_repo
-  base_install
-  data_init
-  app_install
-  run_init
-  install_frps
-  install_prometheus
-  install_node_exporter
-  install_kvm_exporter
+  base_install_docker
+  app_install_base
+  app_mysql_init
+  app_install_source
+  app_run_init
+  app_install_frps
+  app_install_prometheus
+  app_install_node_exporter
+  app_install_kvm_exporter
+  ;;
+reset_mysql_table)
+  reset_mysql_table
+  ;;
+reinstall_app_prometheus)
+  echo ''
   ;;
 *)
   echo ''
-  echo $"Usage: $0 {base_install_repo|base_install|data_init|app_install|run_init|install_frps|check_update|mysql_update|install_kvm_exporter|install_prometheus|install_node_exporter|all}"
+  success $"Usage: $0 {base_install_repo|base_install|data_init|app_install|app_run_init|install_frps|check_update|mysql_update|all|reset_mysql_table}"
   exit 2
   ;;
 esac

@@ -103,9 +103,11 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
         "ansible_ssh_port": 22
     }
     ansible_host(host=host, group='compute', sources='/opt/software/oma/install/kolla/multinode')
-    vg_cmd = f'cd /opt/software/oma/install/kolla && ansible-playbook -i /opt/software/oma/install/kolla/multinode scripts/vg_create.yml 2>> /opt/software/oma/install/kolla/install.log &'
-    os.system(vg_cmd)
-    os.system('cd /opt/software/oma/install/kolla && bash /opt/software/oma/install/kolla/openstack_one_install.sh nova_install 2>> /opt/software/oma/install/kolla/install.log &')
+    install_cmd = 'cd /opt/software/oma/install/kolla && bash /opt/software/oma/install/kolla/openstack_one_install.sh nova_install >> /opt/software/oma/install/kolla/install.log 2>&1 &'
+    vg_cmd = 'cd /opt/software/oma/install/kolla && ansible-playbook -i /opt/software/oma/install/kolla/multinode /opt/software/oma/install/kolla/scripts/vg_create.yml >> /opt/software/oma/install/kolla/install.log 2>&1 &'
+    ini_cmd = 'ansible-playbook -i /opt/software/oma/install/kolla/multinode /opt/software/oma/install/kolla/scripts/openstack_init.yml  --limit !localhost >> /opt/software/oma/install/kolla/install.log 2>&1 &'
+    os.system(ini_cmd)
+    os.system(install_cmd)
     host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'installing'})
     return respon_200(data='data')
 

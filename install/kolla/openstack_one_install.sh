@@ -6,18 +6,17 @@
 str01="\033[34m 外网正常 \033[0m"
 str01_1="\033[35m 外网外网异常 \033[0m"
 str10="\033[34m==========完成部署==========\033[0m"
-koll_path='/opt/software/oma/install/kolla'
-#read -p $'\033[0;36mEnter the name: \033[0m' name
+kolla_path='/opt/software/oma/install/kolla'
 
 function check() {
-  ping -W 5 -c 3 www.baidu.com >/dev/null
+  ping -W 5 -c 3 www.baidu.com >/dev/null 2>&1
   if [ $? -eq 0 ]; then
     echo -e $str01
   else
     echo -e $str01_1
     exit 1
   fi
-  vgscan | grep cinder-volumes
+  vgscan | grep cinder-volumes >/dev/null 2>&1
   if [ $? -eq 0 ]; then
     echo 'vg cinder-volumes'
   else
@@ -68,7 +67,6 @@ EOF
 }
 function base_os_one() {
   interface=$(ip -o -4 route show | grep eno1 | awk '{print $5}')
-  #     ip_address=$(ip -o -4 addr show dev "$interface" | awk '{split($4,a,"/"); print a[1]}')
   ip_address=$(ip -4 addr show eno1 | grep -oP '(?<=inet\s)\d+(\.\d+){3}')
   cat /etc/hosts | grep $ip_address
   if [ $? -eq 0 ]; then
@@ -87,36 +85,41 @@ function base_os_one() {
   fi
 
 }
+function openstack_base_init() {
+  ansible-playbook -i /opt/software/oma/install/kolla/multinode /opt/software/oma/install/kolla/scripts/openstack_init.yml  --limit '!localhost'
+}
 function openstack_install() {
-  kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml bootstrap-servers
-  kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml prechecks
-  kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml pull
-  kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml deploy
-  kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml post-deploy
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml bootstrap-servers
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml prechecks
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml pull
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml deploy
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml post-deploy
 }
 function openstack_update() {
-  kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml upgrade
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml upgrade
 }
 function nova_install() {
-  kolla-ansible -i $koll_path/multinode --configdir $koll_path --passwords $koll_path/passwords.yml deploy -t nova
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml bootstrap-servers
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml prechecks
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml pull
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml deploy -t neutron
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml deploy -t cinder
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml deploy -t nova
 }
 
 function openstack_client() {
-  if [ -f "$koll_path/admin-openrc.sh" ]; then
+  if [ -f "$kolla_path/admin-openrc.sh" ]; then
     docker run -d --name client \
       --restart always \
       -v /etc/kolla/:/etc/kolla/ \
-      -v $koll_path/admin-openrc.sh:/admin-openrc.sh:ro \
-      -v $koll_path/scripts/init-runonce.sh:/init-runonce.sh:rw \
+      -v $kolla_path/admin-openrc.sh:/admin-openrc.sh:ro \
+      -v $kolla_path/scripts/init-runonce.sh:/init-runonce.sh:rw \
       kolla/centos-binary-openstack-base:train sleep infinity
     docker exec -it client bash /init-runonce.sh
   else
     echo -e ''
   fi
   docker restart cinder_volume
-  #  source /admin-openrc.sh
-  #  openstack service list
-
 }
 case "$1" in
 check)
@@ -129,7 +132,7 @@ base_install)
   echo -e "\033[34m 基础包安装成功 \033[0m"
   ;;
 koll_install)
-  echo '----koll_install----'
+  echo '----kolla_install----'
   koll_install
   echo -e "\033[34m kolla装成功 \033[0m"
   ;;
@@ -179,7 +182,7 @@ all)
     echo -e "\033[35m docker安装失败 \033[0m"
     exit 111
   fi
-
+  openstack_base_init
   openstack_install
   if [ $? -eq 0 ]; then
     echo -e "\033[34m openstack安装成功 \033[0m"
