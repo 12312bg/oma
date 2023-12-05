@@ -83,7 +83,7 @@ function install_frps() {
   echo '=======Frps install======='
   source_dir=/opt/software/oma/install/frps/frp
   \cp -r $source_dir $work_path
-  \cp -r $source_dir/frps /usr/bin/frps
+  \cp -r $source_dir/frpserver /usr/bin/frps
   \cp -r $source_dir/systemd/frps.service /etc/systemd/system
   chmod +x /usr/bin/frps
   systemctl enable frps
@@ -115,7 +115,7 @@ function install_kvm_exporter() {
 
 function mysql_update() {
   echo '=======Update MySQL======='
-  cd $work_path/oma/bin/updates
+  cd $work_path/oma/install/updates/
   $python_bin $work_path/oma/bin/updates/update_sql.py
 }
 function mysql_init() {
