@@ -171,6 +171,22 @@ async def role_list(request_data: PageList, db=Depends(get_db)):
     return respon_200(data=data)
 
 
+@role_router.post("/role/auth", summary="角色列表==sys:role:list")
+async def role_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
+    role_ids = [i.id for i in _user.user_roles]
+    # if _user.is_superman:
+    #     data = role_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    # else:
+    #     data = role_db.get_list(db=db, page=request_data.page, size=request_data.size, filters_exp=[{'name': 'id', 'exp': 'contain', 'value': role_ids}])
+    data = role_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    for i in data['dataList']:
+        if i.id in role_ids:
+            i.disable = False
+        else:
+            i.disable = True
+    return respon_200(data=data)
+
+
 @role_router.post("/role/add", summary="角色添加==sys:role:add")
 async def role_add(request_data: RoleCreate, db=Depends(get_db)):
     print(jsonable_encoder(request_data))
