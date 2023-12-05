@@ -2,25 +2,30 @@
 # echo -e "\033[33m 黄字体 \033[0m"
 # echo -e "\033[34m 蓝字体 \033[0m"
 # echo -e "\033[35m 红字体 \033[0m"
-
-str01="\033[34m 外网正常 \033[0m"
-str01_1="\033[35m 外网外网异常 \033[0m"
-str10="\033[34m==========完成部署==========\033[0m"
+function success() {
+    echo -e "\033[34m $1 \033[0m"
+}
+function error() {
+    echo -e "\033[35m $1 \033[0m"
+}
+function warning() {
+    echo -e "\033[33m $1 \033[0m"
+}
 kolla_path='/opt/software/oma/install/kolla'
 
 function check() {
   ping -W 5 -c 3 www.baidu.com >/dev/null 2>&1
   if [ $? -eq 0 ]; then
-    echo -e $str01
+    success "外网 === OK^OK ==="
   else
-    echo -e $str01_1
+    error  "外网异常=== ERR^ERR ==="
     exit 1
   fi
   vgscan | grep cinder-volumes >/dev/null 2>&1
   if [ $? -eq 0 ]; then
-    echo 'vg cinder-volumes'
+    success 'lvm存储 cinder-volumes === OK^OK ==='
   else
-    echo -e "缺少cinder-volumes vg"
+    echo -e "缺少cinder-volumes vg === ERR^ERR ==="
     exit 1
   fi
 }
@@ -37,19 +42,14 @@ function base_install() {
 
 }
 
-function koll_install() {
-  mkdir ~/.pip
-  cat >~/.pip/pip.conf <<EOF
-[global]
-trusted-host=mirrors.aliyun.com
-index-url=https://mirrors.aliyun.com/pypi/simple/
-EOF
-  pip install -U pip==19.3.1
-  pip install -U setuptools
-  pip install --ignore-installed requests
-  pip install pbr
-  pip install 'ansible==2.9.18'
-  pip install kolla-ansible==9.3.2 --ignore-installed PyYAML
+function kolla_install() {
+  source_url=https://mirrors.aliyun.com/pypi/simple/
+  pip install -U pip==19.3.1 -i $source_url
+  pip install -U setuptools -i $source_url
+  pip install --ignore-installed requests -i $source_url
+  pip install pbr -i $source_url
+  pip install 'ansible==2.9.18' -i $source_url
+  pip install kolla-ansible==9.3.2 --ignore-installed PyYAML -i $source_url
 }
 
 function docker_install() {
@@ -117,39 +117,39 @@ function openstack_client() {
       kolla/centos-binary-openstack-base:train sleep infinity
     docker exec -it client bash /init-runonce.sh
   else
-    echo -e ''
+    success '_-_'
   fi
   docker restart cinder_volume
 }
 case "$1" in
 check)
-  echo '----check----'
+  success '----check----'
   check
   ;;
 base_install)
-  echo '----base_install----'
+  success '----base_install----'
   base_install
-  echo -e "\033[34m 基础包安装成功 \033[0m"
+  success  "基础包安装成功"
   ;;
-koll_install)
-  echo '----kolla_install----'
-  koll_install
-  echo -e "\033[34m kolla装成功 \033[0m"
+kolla_install)
+  success '----kolla_install----'
+  kolla_install
+  success " kolla工具装成功"
   ;;
 docker_install)
   docker_install
-  echo -e "\033[34m docker安装成功 \033[0m"
+  success "docker安装成功"
   ;;
 base_os_one)
   base_os_one
   ;;
 openstack_install)
   openstack_install
-  echo -e "\033[34m openstack安装成功 \033[0m"
+  success "openstack安装成功"
   ;;
 openstack_client)
   openstack_client
-  echo -e "\033[34m openstack客户端安装成功 \033[0m"
+  success "openstack客户端安装成功"
   ;;
 openstack_reconfigure)
   openstack_update
@@ -161,48 +161,58 @@ all)
   check
   base_install
   if [ $? -eq 0 ]; then
-    echo -e "\033[34m 基础包安装成功 \033[0m"
+    success "基础包安装成功"
   else
-    echo -e "\033[35m 基础包安装失败 \033[0m"
+    warning "基础包安装失败"
     exit 111
   fi
 
-  koll_install
+  kolla_install
   if [ $? -eq 0 ]; then
-    echo -e "\033[34m kolla装成功 \033[0m"
+    success  "kolla工具装成功"
   else
-    echo -e "\033[35m kolla装失败 \033[0m"
+    warning "kolla工具装失败"
     exit 111
   fi
 
   docker_install
   if [ $? -eq 0 ]; then
-    echo -e "\033[34m docker安装成功 \033[0m"
+    success "docker安装成功"
   else
-    echo -e "\033[35m docker安装失败 \033[0m"
+    warning "docker安装失败"
     exit 111
   fi
   openstack_base_init
   openstack_install
   if [ $? -eq 0 ]; then
-    echo -e "\033[34m openstack安装成功 \033[0m"
+    success "openstack安装成功"
   else
-    echo -e "\033[35m openstack安装失败 \033[0m"
+    warning "openstack安装失败"
     exit 111
   fi
 
   openstack_client
   if [ $? -eq 0 ]; then
-    echo -e "\033[34m openstack客户端安装成功 \033[0m"
+    success "openstack客户端安装成功"
   else
-    echo -e "\033[34m openstack客户端安装失败 \033[0m"
+    warning  "openstack客户端安装失败"
     exit 111
   fi
-  echo -e $str10
+  success "完成部署 ===OK^^OK==="
   ;;
 *)
   echo ''
-  echo $"Usage: $0 {base_os_one|check|base_install|koll_install|docker_install|openstack_install|openstack_client|all|openstack_reconfigure|nova_install}"
+  success $"Usage: $0
+  1.base_os_one
+  2.check
+  3.base_install
+  4.kolla_install
+  5.docker_install
+  6.openstack_install
+  7.openstack_client
+  8.all
+  9.openstack_reconfigure
+  10.nova_install"
   exit 2
   ;;
 esac

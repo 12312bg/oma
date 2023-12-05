@@ -166,27 +166,47 @@ function reset_mysql_table() {
 }
 
 function check_server() {
-  docker ps | grep prometheus
+  docker ps | grep hyt_prometheus >/dev/null 2>&1
   if [ $? -eq 0 ]; then
-    echo ''
+    success 'prometheus 服务 === OK^OK === install_prometheus'
   else
-    install_prometheus
-    install_node_exporter
+    warning 'prometheus 服务 === ERROR === install_prometheus'
+    docker start hyt_prometheus > /dev/null 2>&1
   fi
-  install_frps
+  docker ps  |grep hyt_node_exporter >/dev/null 2>&1
+  if [ $? -eq 0 ]; then
+    success 'prometheus node exporter 服务 === OK^OK === install_node_exporter'
+  else
+    warning 'prometheus node exporter 服务 === ERROR === install_node_exporter'
+    docker start hyt_node_exporter > /dev/null 2>&1
+  fi
+  docker ps  |grep hyt_kvm_exporter > /dev/null 2>&1
+  if [ $? -eq 0 ]; then
+    success 'prometheus kvm exporter 服务 === OK^OK === install_kvm_exporter'
+  else
+    warning 'prometheus kvm exporter 服务 === ERROR === install_kvm_exporter'
+    docker start hyt_kvm_exporter > /dev/null 2>&1
+  fi
+  netstat -antulp|grep 7000|grep frps > /dev/null 2>&1
+  if [ $? -eq 0 ]; then
+    success 'frpserver 服务 === OK^OK === install_frps'
+  else
+    warning 'frpserver 服务 === ERROR === install_frps'
+    app_install_frps
+  fi
 }
 
 case "$1" in
-base_install_repo)
+base_install_repo|1)
   base_install_repo
   ;;
-base_install)
+base_install|2)
   base_install_os
   base_install_repo
   base_install_docker
   app_install_base
   ;;
-app_run_init)
+app_run_init|5)
   base_install_repo
   app_run_init
   ;;
@@ -197,29 +217,32 @@ app_install)
 run_init)
   app_run_init
   ;;
-install_frps)
+install_frps|6)
   app_install_frps
   ;;
-mysql_init)
+mysql_init|3)
   app_mysql_init
   ;;
-mysql_update)
+mysql_update|12)
   app_mysql_update
   check_server
   ;;
-install_prometheus)
+install_prometheus|7)
   app_install_prometheus
   ;;
-install_kvm_exporter)
+install_node_exporter|8)
+  app_install_node_exporter
+  ;;
+install_kvm_exporter|9)
   app_install_kvm_exporter
   ;;
-check_update)
+check_update|11)
   app_mysql_update
   check_server
   app_install_source
   app_install_kvm_exporter
   ;;
-all)
+all|10)
   base_install_os
   base_install_repo
   base_install_docker
@@ -232,15 +255,28 @@ all)
   app_install_node_exporter
   app_install_kvm_exporter
   ;;
-reset_mysql_table)
+reset_mysql_table|13)
   reset_mysql_table
   ;;
-reinstall_app_prometheus)
-  echo ''
+check_server|14)
+  check_server
   ;;
 *)
-  echo ''
-  success $"Usage: $0 {base_install_repo|base_install|data_init|app_install|app_run_init|install_frps|check_update|mysql_update|all|reset_mysql_table}"
+  success $"Usage: $0
+  1.base_install_repo
+  2.base_install
+  3.mysql_init
+  4.app_install
+  5.app_run_init
+  6.install_frps
+  7.install_node_exporter
+  8.install_prometheus
+  9.install_kvm_exporter
+  10.all
+  11.check_update
+  12.mysql_update
+  13.reset_mysql_table
+  14.check_server"
   exit 2
   ;;
 esac
