@@ -85,7 +85,7 @@ function install_frps() {
   \cp -r $source_dir $work_path
   \cp -r $source_dir/frpserver /usr/bin/frps
   \cp -r $source_dir/systemd/frps.service /etc/systemd/system
-  chmod +x /usr/bin/frps
+  chmod +x /usr/bin/frpserver
   systemctl enable frps
   systemctl start frps
 }
