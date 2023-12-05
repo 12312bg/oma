@@ -163,6 +163,9 @@ mysql_update)
 install_prometheus)
   install_prometheus
   ;;
+install_node_exporter)
+  install_node_exporter
+  ;;
 install_kvm_exporter)
   install_kvm_exporter
   ;;
@@ -170,6 +173,10 @@ check_update)
   mysql_update
   check_server
   app_install
+  install_kvm_exporter
+  ;;
+node_install)
+  install_node_exporter
   install_kvm_exporter
   ;;
 all)
@@ -185,7 +192,7 @@ all)
   ;;
 *)
   echo ''
-  echo $"Usage: $0 {base_install_repo|base_install|data_init|app_install|run_init|install_frps|check_update|mysql_update|all}"
+  echo $"Usage: $0 {base_install_repo|base_install|data_init|app_install|run_init|install_frps|check_update|mysql_update|install_kvm_exporter|install_prometheus|install_node_exporter|all}"
   exit 2
   ;;
 esac
