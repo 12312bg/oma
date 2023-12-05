@@ -78,7 +78,7 @@ def export_sql():
         for f in desc:
             tmp[f['Field']] = f
         data_dict[table] = tmp
-    f = open('./sql.json', 'w')
+    f = open('sql.json', 'w')
     f.write(json.dumps(data_dict))
     f.close()
     connection.close()
@@ -108,7 +108,7 @@ def create_alter_query(field_data, table_name, type='add'):
 
 
 def import_sql():
-    f = open('./sql.json', 'r')
+    f = open('sql.json', 'r')
     file = f.read()
     f.close()
     sql_dict = json.loads(file)
