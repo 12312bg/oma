@@ -116,7 +116,7 @@ function install_kvm_exporter() {
 function mysql_update() {
   echo '=======Update MySQL======='
   cd $work_path/oma/install/updates/
-  $python_bin $work_path/oma/bin/updates/update_sql.py
+  $python_bin $work_path/oma/install/updates/update_sql.py
 }
 function mysql_init() {
   echo '=======Update MySQL======='
