@@ -44,8 +44,19 @@ function app_install_base() {
     yum install nodejs-16.19.1 -y
   fi
   npm config set registry  https://registry.npm.taobao.org/
-  npm install pnpm -g
-  npm install pm2 -g
+
+  which /usr/bin/pnpm >/dev/null 2>&1
+  if [ $? -eq 0 ];then
+    software 'pnpm ===OK^^OK==='
+  else
+    npm install pnpm -g
+  fi
+  which /usr/bin/pm2 >/dev/null 2>&1
+  if [ $? -eq 0 ];then
+    software 'pm2 ===OK^^OK==='
+  else
+    npm install pm2 -g
+  fi
   pnpm config set registry  https://registry.npm.taobao.org/
   if [ -d "/opt/software/anaconda3" ]; then
     success '1.===============anaconda3 已部署==============='
