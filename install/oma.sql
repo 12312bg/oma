@@ -1,17 +1,17 @@
 /*
  Navicat Premium Data Transfer
 
- Source Server         : oma
+ Source Server         : 172.16.12.20
  Source Server Type    : MySQL
- Source Server Version : 50740
- Source Host           : 172.24.20.6:3306
- Source Schema         : oma_pro
+ Source Server Version : 50744
+ Source Host           : 172.16.12.20:3306
+ Source Schema         : cloud
 
  Target Server Type    : MySQL
- Target Server Version : 50740
+ Target Server Version : 50744
  File Encoding         : 65001
 
- Date: 30/08/2023 00:47:29
+ Date: 06/12/2023 13:29:41
 */
 
 SET NAMES utf8mb4;
@@ -25,11 +25,6 @@ CREATE TABLE `alembic_version`  (
   `version_num` varchar(32) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
   PRIMARY KEY (`version_num`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
-
--- ----------------------------
--- Records of alembic_version
--- ----------------------------
-INSERT INTO `alembic_version` VALUES ('020b747f2dc0');
 
 -- ----------------------------
 -- Table structure for cloud_clusters
@@ -166,6 +161,7 @@ CREATE TABLE `openstack_host`  (
   `vcpus` int(11) NULL DEFAULT NULL COMMENT 'vcpus',
   `cpu_allocation_ratio` int(11) NULL DEFAULT 1 COMMENT 'cpu_allocation_ratio',
   `ram_allocation_ratio` int(11) NULL DEFAULT 1 COMMENT 'ram_allocation_ratio',
+  `ipmi_ip` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '宿主机UUID',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_openstack_host_id`(`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
@@ -268,6 +264,11 @@ CREATE TABLE `openstack_net`  (
 ) ENGINE = InnoDB AUTO_INCREMENT = 53 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
+-- Records of openstack_net
+-- ----------------------------
+INSERT INTO `openstack_net` VALUES (52, 'test', 1, 1, 1500, 'flat', 'physnet1', 'ACTIVE', 1, '3bbe0749-c579-47d8-a4ad-45aea4c36e98', 1692922959, 1692872872, NULL, NULL);
+
+-- ----------------------------
 -- Table structure for openstack_net_ports
 -- ----------------------------
 DROP TABLE IF EXISTS `openstack_net_ports`;
@@ -313,7 +314,13 @@ CREATE TABLE `openstack_resources`  (
   `volume_number` int(11) NULL DEFAULT NULL COMMENT '卷/个',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_openstack_resources_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of openstack_resources
+-- ----------------------------
+INSERT INTO `openstack_resources` VALUES (1, 1, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `openstack_resources` VALUES (2, 1, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL);
 
 -- ----------------------------
 -- Table structure for openstack_subnet
@@ -395,19 +402,12 @@ CREATE TABLE `rbac_menu`  (
   `redirect` varchar(320) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '路由名称',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_rbac_menu_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 132 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 134 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_menu
 -- ----------------------------
-INSERT INTO `rbac_menu` VALUES (10, 'Example', 'ep:management', NULL, 0, 0, 1, 0, 1, 0, 1, 0, '#', 1689250898, NULL, NULL, '/example', '示例1', 0, '/example/example-dialog');
-INSERT INTO `rbac_menu` VALUES (11, 'ExampleDialog', 'ep:management', NULL, 0, 1, 1, 0, 0, 0, 2, 1, 'views/Example/Dialog/ExampleDialog', 1689250898, NULL, NULL, 'example-dialog', '菜单列表1', 10, '');
 INSERT INTO `rbac_menu` VALUES (14, 'menu', 'ph:users-three', NULL, 0, 0, 1, 0, 0, 0, 2, 0, '#', 1689250898, NULL, NULL, '/user', '用户管理', 0, '/user/menu/list');
-INSERT INTO `rbac_menu` VALUES (20, 'ExamplePaginationTable', 'ep:mostly-cloudy', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'views/Example/Page/PaginationTable', 1689481266, NULL, NULL, 'PaginationTable', '有分页的table', 10, NULL);
-INSERT INTO `rbac_menu` VALUES (21, 'ExampleTreeTable', 'ep:promotion', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'views/Example/Page/TreeTable', 1689481266, NULL, NULL, 'example-tree-table', '详情是新页面table', 10, NULL);
-INSERT INTO `rbac_menu` VALUES (22, 'ExampleAdd', NULL, NULL, 0, 1, 1, 0, 1, 0, 0, 1, 'views/Example/Page/ExampleAdd', 1689481266, NULL, NULL, 'example-add', '新增', 10, NULL);
-INSERT INTO `rbac_menu` VALUES (23, 'ExampleEdit', NULL, NULL, 0, 1, 1, 0, 1, 0, 0, 1, 'views/Example/Page/ExampleEdit', 1689481266, NULL, NULL, 'example-edit', '编辑', 10, NULL);
-INSERT INTO `rbac_menu` VALUES (24, 'ExampleDetail', NULL, NULL, 0, 1, 1, 0, 1, 0, 0, 1, 'views/Example/Page/ExampleDetail', 1689481266, NULL, NULL, 'example-detail', '详情', 10, NULL);
 INSERT INTO `rbac_menu` VALUES (25, 'sys', 'ep:setting', NULL, 0, 1, 1, 0, 0, 0, 6, 0, '#', 1689532424, NULL, NULL, '/sys', '系统管理', 0, '/sys/setting');
 INSERT INTO `rbac_menu` VALUES (26, 'setting.list', 'ep:setting', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'views/sys/setting/index', 1689532424, NULL, NULL, 'setting/list', '系统配置', 25, NULL);
 INSERT INTO `rbac_menu` VALUES (27, 'vms', 'tabler:cloud', NULL, 0, 1, 1, 0, 0, 0, 3, 0, '#', 1689532424, NULL, NULL, '/vms', '云主机管理', 0, '/vms/instance/list');
@@ -503,7 +503,7 @@ INSERT INTO `rbac_menu` VALUES (127, NULL, 'ep:plus', NULL, 0, 1, 1, 0, 0, 0, 2,
 INSERT INTO `rbac_menu` VALUES (128, NULL, 'ep:minus', NULL, 0, 1, 1, 0, 0, 0, 3, 2, '', 1691730632, NULL, NULL, NULL, '删除', 39, NULL);
 INSERT INTO `rbac_menu` VALUES (129, NULL, 'ep:minus', NULL, 0, 1, 1, 0, 0, 0, 4, 2, '', 1691730632, NULL, NULL, NULL, '修改', 39, NULL);
 INSERT INTO `rbac_menu` VALUES (130, NULL, 'ep:menu', NULL, 0, 1, 1, 0, 0, 0, 5, 2, '', 1691730632, NULL, NULL, NULL, '详情', 39, NULL);
-INSERT INTO `rbac_menu` VALUES (131, 'consol', 'ep:upload-filled', NULL, 0, 1, 1, 0, 1, 0, 0, 1, 'views/openstack/instances/consol.vue', 1691914871, NULL, NULL, 'consol', '控制台', 27, NULL);
+INSERT INTO `rbac_menu` VALUES (133, NULL, 'ep:plus', NULL, 0, 1, 1, 0, 0, 0, 4, 2, '', 1699076514, NULL, NULL, NULL, '分配权限', 43, NULL);
 
 -- ----------------------------
 -- Table structure for rbac_menus_permissions
@@ -519,7 +519,7 @@ CREATE TABLE `rbac_menus_permissions`  (
   INDEX `ix_rbac_menus_permissions_id`(`id`) USING BTREE,
   CONSTRAINT `rbac_menus_permissions_ibfk_1` FOREIGN KEY (`menus_id`) REFERENCES `rbac_menu` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `rbac_menus_permissions_ibfk_2` FOREIGN KEY (`permission_id`) REFERENCES `rbac_permission` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 94 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 98 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_menus_permissions
@@ -609,7 +609,9 @@ INSERT INTO `rbac_menus_permissions` VALUES (89, 52, 92);
 INSERT INTO `rbac_menus_permissions` VALUES (90, 52, 122);
 INSERT INTO `rbac_menus_permissions` VALUES (91, 52, 130);
 INSERT INTO `rbac_menus_permissions` VALUES (92, 52, 137);
-INSERT INTO `rbac_menus_permissions` VALUES (93, 131, 22);
+INSERT INTO `rbac_menus_permissions` VALUES (95, 133, 123);
+INSERT INTO `rbac_menus_permissions` VALUES (96, 133, 122);
+INSERT INTO `rbac_menus_permissions` VALUES (97, 133, 125);
 
 -- ----------------------------
 -- Table structure for rbac_permission
@@ -633,7 +635,7 @@ CREATE TABLE `rbac_permission`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `identification`(`identification`) USING BTREE,
   INDEX `ix_rbac_permission_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 143 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 144 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_permission
@@ -778,10 +780,7 @@ CREATE TABLE `rbac_roles`  (
 -- ----------------------------
 -- Records of rbac_roles
 -- ----------------------------
-INSERT INTO `rbac_roles` VALUES (1, '超级管理员', 'string', 0, 0, 0, 'string');
-INSERT INTO `rbac_roles` VALUES (2, '老师', 'string', 0, 0, 0, 'string');
-INSERT INTO `rbac_roles` VALUES (3, '学生', 'string', 0, 0, 0, 'string');
-INSERT INTO `rbac_roles` VALUES (4, '管理员', 'admin', 0, 0, 10002122, NULL);
+INSERT INTO `rbac_roles` VALUES (1, '管理员', 'string', 0, 0, 0, 'string');
 
 -- ----------------------------
 -- Table structure for rbac_roles_menus
@@ -797,163 +796,107 @@ CREATE TABLE `rbac_roles_menus`  (
   INDEX `role_id`(`role_id`) USING BTREE,
   CONSTRAINT `rbac_roles_menus_ibfk_1` FOREIGN KEY (`menu_id`) REFERENCES `rbac_menu` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `rbac_roles_menus_ibfk_2` FOREIGN KEY (`role_id`) REFERENCES `rbac_roles` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 168 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 97 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_roles_menus
 -- ----------------------------
-INSERT INTO `rbac_roles_menus` VALUES (1, 11, 1);
-INSERT INTO `rbac_roles_menus` VALUES (2, 20, 1);
-INSERT INTO `rbac_roles_menus` VALUES (3, 21, 1);
-INSERT INTO `rbac_roles_menus` VALUES (4, 22, 1);
-INSERT INTO `rbac_roles_menus` VALUES (5, 23, 1);
-INSERT INTO `rbac_roles_menus` VALUES (6, 24, 1);
-INSERT INTO `rbac_roles_menus` VALUES (7, 26, 1);
-INSERT INTO `rbac_roles_menus` VALUES (8, 30, 1);
-INSERT INTO `rbac_roles_menus` VALUES (9, 32, 1);
-INSERT INTO `rbac_roles_menus` VALUES (10, 37, 1);
-INSERT INTO `rbac_roles_menus` VALUES (11, 38, 1);
-INSERT INTO `rbac_roles_menus` VALUES (12, 39, 1);
-INSERT INTO `rbac_roles_menus` VALUES (13, 41, 1);
-INSERT INTO `rbac_roles_menus` VALUES (14, 42, 1);
-INSERT INTO `rbac_roles_menus` VALUES (15, 43, 1);
-INSERT INTO `rbac_roles_menus` VALUES (16, 45, 1);
-INSERT INTO `rbac_roles_menus` VALUES (17, 46, 1);
-INSERT INTO `rbac_roles_menus` VALUES (18, 47, 1);
-INSERT INTO `rbac_roles_menus` VALUES (19, 48, 1);
-INSERT INTO `rbac_roles_menus` VALUES (20, 49, 1);
-INSERT INTO `rbac_roles_menus` VALUES (21, 50, 1);
-INSERT INTO `rbac_roles_menus` VALUES (22, 52, 1);
-INSERT INTO `rbac_roles_menus` VALUES (25, 55, 1);
-INSERT INTO `rbac_roles_menus` VALUES (26, 56, 1);
-INSERT INTO `rbac_roles_menus` VALUES (27, 57, 1);
-INSERT INTO `rbac_roles_menus` VALUES (38, 30, 4);
-INSERT INTO `rbac_roles_menus` VALUES (39, 39, 4);
-INSERT INTO `rbac_roles_menus` VALUES (40, 11, 4);
-INSERT INTO `rbac_roles_menus` VALUES (41, 20, 4);
-INSERT INTO `rbac_roles_menus` VALUES (42, 21, 4);
-INSERT INTO `rbac_roles_menus` VALUES (43, 22, 4);
-INSERT INTO `rbac_roles_menus` VALUES (44, 23, 4);
-INSERT INTO `rbac_roles_menus` VALUES (45, 24, 4);
-INSERT INTO `rbac_roles_menus` VALUES (46, 26, 4);
-INSERT INTO `rbac_roles_menus` VALUES (47, 32, 4);
-INSERT INTO `rbac_roles_menus` VALUES (48, 37, 4);
-INSERT INTO `rbac_roles_menus` VALUES (49, 38, 4);
-INSERT INTO `rbac_roles_menus` VALUES (50, 41, 4);
-INSERT INTO `rbac_roles_menus` VALUES (51, 42, 4);
-INSERT INTO `rbac_roles_menus` VALUES (52, 43, 4);
-INSERT INTO `rbac_roles_menus` VALUES (53, 45, 4);
-INSERT INTO `rbac_roles_menus` VALUES (54, 46, 4);
-INSERT INTO `rbac_roles_menus` VALUES (55, 47, 4);
-INSERT INTO `rbac_roles_menus` VALUES (56, 48, 4);
-INSERT INTO `rbac_roles_menus` VALUES (57, 49, 4);
-INSERT INTO `rbac_roles_menus` VALUES (58, 50, 4);
-INSERT INTO `rbac_roles_menus` VALUES (59, 52, 4);
-INSERT INTO `rbac_roles_menus` VALUES (62, 55, 4);
-INSERT INTO `rbac_roles_menus` VALUES (63, 56, 4);
-INSERT INTO `rbac_roles_menus` VALUES (64, 57, 4);
-INSERT INTO `rbac_roles_menus` VALUES (65, 14, 2);
-INSERT INTO `rbac_roles_menus` VALUES (66, 44, 2);
-INSERT INTO `rbac_roles_menus` VALUES (67, 55, 2);
-INSERT INTO `rbac_roles_menus` VALUES (68, 56, 2);
-INSERT INTO `rbac_roles_menus` VALUES (69, 57, 2);
-INSERT INTO `rbac_roles_menus` VALUES (71, 45, 2);
-INSERT INTO `rbac_roles_menus` VALUES (72, 43, 2);
-INSERT INTO `rbac_roles_menus` VALUES (73, 46, 2);
-INSERT INTO `rbac_roles_menus` VALUES (74, 58, 2);
-INSERT INTO `rbac_roles_menus` VALUES (75, 59, 2);
-INSERT INTO `rbac_roles_menus` VALUES (76, 60, 2);
-INSERT INTO `rbac_roles_menus` VALUES (77, 61, 2);
-INSERT INTO `rbac_roles_menus` VALUES (78, 62, 2);
-INSERT INTO `rbac_roles_menus` VALUES (79, 63, 2);
-INSERT INTO `rbac_roles_menus` VALUES (80, 64, 2);
-INSERT INTO `rbac_roles_menus` VALUES (81, 65, 2);
-INSERT INTO `rbac_roles_menus` VALUES (82, 66, 2);
-INSERT INTO `rbac_roles_menus` VALUES (83, 67, 2);
-INSERT INTO `rbac_roles_menus` VALUES (84, 68, 2);
-INSERT INTO `rbac_roles_menus` VALUES (85, 69, 2);
-INSERT INTO `rbac_roles_menus` VALUES (86, 70, 2);
-INSERT INTO `rbac_roles_menus` VALUES (87, 27, 3);
-INSERT INTO `rbac_roles_menus` VALUES (88, 52, 3);
-INSERT INTO `rbac_roles_menus` VALUES (89, 10, 1);
-INSERT INTO `rbac_roles_menus` VALUES (90, 14, 1);
-INSERT INTO `rbac_roles_menus` VALUES (91, 25, 1);
-INSERT INTO `rbac_roles_menus` VALUES (92, 27, 1);
-INSERT INTO `rbac_roles_menus` VALUES (93, 29, 1);
-INSERT INTO `rbac_roles_menus` VALUES (94, 36, 1);
-INSERT INTO `rbac_roles_menus` VALUES (95, 44, 1);
-INSERT INTO `rbac_roles_menus` VALUES (96, 58, 1);
-INSERT INTO `rbac_roles_menus` VALUES (97, 59, 1);
-INSERT INTO `rbac_roles_menus` VALUES (98, 60, 1);
-INSERT INTO `rbac_roles_menus` VALUES (99, 61, 1);
-INSERT INTO `rbac_roles_menus` VALUES (100, 62, 1);
-INSERT INTO `rbac_roles_menus` VALUES (101, 63, 1);
-INSERT INTO `rbac_roles_menus` VALUES (102, 64, 1);
-INSERT INTO `rbac_roles_menus` VALUES (103, 65, 1);
-INSERT INTO `rbac_roles_menus` VALUES (104, 66, 1);
-INSERT INTO `rbac_roles_menus` VALUES (105, 67, 1);
-INSERT INTO `rbac_roles_menus` VALUES (106, 68, 1);
-INSERT INTO `rbac_roles_menus` VALUES (107, 69, 1);
-INSERT INTO `rbac_roles_menus` VALUES (108, 70, 1);
-INSERT INTO `rbac_roles_menus` VALUES (109, 71, 1);
-INSERT INTO `rbac_roles_menus` VALUES (110, 72, 1);
-INSERT INTO `rbac_roles_menus` VALUES (111, 73, 1);
-INSERT INTO `rbac_roles_menus` VALUES (112, 74, 1);
-INSERT INTO `rbac_roles_menus` VALUES (113, 75, 1);
-INSERT INTO `rbac_roles_menus` VALUES (114, 76, 1);
-INSERT INTO `rbac_roles_menus` VALUES (115, 77, 1);
-INSERT INTO `rbac_roles_menus` VALUES (116, 78, 1);
-INSERT INTO `rbac_roles_menus` VALUES (117, 79, 1);
-INSERT INTO `rbac_roles_menus` VALUES (118, 80, 1);
-INSERT INTO `rbac_roles_menus` VALUES (119, 81, 1);
-INSERT INTO `rbac_roles_menus` VALUES (120, 82, 1);
-INSERT INTO `rbac_roles_menus` VALUES (121, 83, 1);
-INSERT INTO `rbac_roles_menus` VALUES (122, 84, 1);
-INSERT INTO `rbac_roles_menus` VALUES (123, 85, 1);
-INSERT INTO `rbac_roles_menus` VALUES (124, 86, 1);
-INSERT INTO `rbac_roles_menus` VALUES (125, 87, 1);
-INSERT INTO `rbac_roles_menus` VALUES (126, 88, 1);
-INSERT INTO `rbac_roles_menus` VALUES (127, 89, 1);
-INSERT INTO `rbac_roles_menus` VALUES (128, 90, 1);
-INSERT INTO `rbac_roles_menus` VALUES (129, 91, 1);
-INSERT INTO `rbac_roles_menus` VALUES (130, 92, 1);
-INSERT INTO `rbac_roles_menus` VALUES (131, 93, 1);
-INSERT INTO `rbac_roles_menus` VALUES (132, 94, 1);
-INSERT INTO `rbac_roles_menus` VALUES (133, 95, 1);
-INSERT INTO `rbac_roles_menus` VALUES (134, 96, 1);
-INSERT INTO `rbac_roles_menus` VALUES (135, 97, 1);
-INSERT INTO `rbac_roles_menus` VALUES (136, 98, 1);
-INSERT INTO `rbac_roles_menus` VALUES (137, 99, 1);
-INSERT INTO `rbac_roles_menus` VALUES (138, 100, 1);
-INSERT INTO `rbac_roles_menus` VALUES (139, 101, 1);
-INSERT INTO `rbac_roles_menus` VALUES (140, 104, 1);
-INSERT INTO `rbac_roles_menus` VALUES (141, 105, 1);
-INSERT INTO `rbac_roles_menus` VALUES (142, 106, 1);
-INSERT INTO `rbac_roles_menus` VALUES (143, 107, 1);
-INSERT INTO `rbac_roles_menus` VALUES (144, 108, 1);
-INSERT INTO `rbac_roles_menus` VALUES (145, 109, 1);
-INSERT INTO `rbac_roles_menus` VALUES (146, 110, 1);
-INSERT INTO `rbac_roles_menus` VALUES (147, 111, 1);
-INSERT INTO `rbac_roles_menus` VALUES (148, 112, 1);
-INSERT INTO `rbac_roles_menus` VALUES (149, 113, 1);
-INSERT INTO `rbac_roles_menus` VALUES (150, 114, 1);
-INSERT INTO `rbac_roles_menus` VALUES (151, 115, 1);
-INSERT INTO `rbac_roles_menus` VALUES (152, 116, 1);
-INSERT INTO `rbac_roles_menus` VALUES (153, 117, 1);
-INSERT INTO `rbac_roles_menus` VALUES (154, 118, 1);
-INSERT INTO `rbac_roles_menus` VALUES (155, 119, 1);
-INSERT INTO `rbac_roles_menus` VALUES (156, 120, 1);
-INSERT INTO `rbac_roles_menus` VALUES (157, 121, 1);
-INSERT INTO `rbac_roles_menus` VALUES (158, 122, 1);
-INSERT INTO `rbac_roles_menus` VALUES (159, 123, 1);
-INSERT INTO `rbac_roles_menus` VALUES (160, 124, 1);
-INSERT INTO `rbac_roles_menus` VALUES (161, 125, 1);
-INSERT INTO `rbac_roles_menus` VALUES (162, 126, 1);
-INSERT INTO `rbac_roles_menus` VALUES (163, 127, 1);
-INSERT INTO `rbac_roles_menus` VALUES (164, 128, 1);
-INSERT INTO `rbac_roles_menus` VALUES (165, 129, 1);
-INSERT INTO `rbac_roles_menus` VALUES (166, 130, 1);
-INSERT INTO `rbac_roles_menus` VALUES (167, 131, 1);
+INSERT INTO `rbac_roles_menus` VALUES (1, 14, 1);
+INSERT INTO `rbac_roles_menus` VALUES (2, 25, 1);
+INSERT INTO `rbac_roles_menus` VALUES (3, 26, 1);
+INSERT INTO `rbac_roles_menus` VALUES (4, 27, 1);
+INSERT INTO `rbac_roles_menus` VALUES (5, 29, 1);
+INSERT INTO `rbac_roles_menus` VALUES (6, 30, 1);
+INSERT INTO `rbac_roles_menus` VALUES (7, 32, 1);
+INSERT INTO `rbac_roles_menus` VALUES (8, 36, 1);
+INSERT INTO `rbac_roles_menus` VALUES (9, 37, 1);
+INSERT INTO `rbac_roles_menus` VALUES (10, 38, 1);
+INSERT INTO `rbac_roles_menus` VALUES (11, 39, 1);
+INSERT INTO `rbac_roles_menus` VALUES (12, 42, 1);
+INSERT INTO `rbac_roles_menus` VALUES (13, 43, 1);
+INSERT INTO `rbac_roles_menus` VALUES (14, 44, 1);
+INSERT INTO `rbac_roles_menus` VALUES (15, 45, 1);
+INSERT INTO `rbac_roles_menus` VALUES (16, 46, 1);
+INSERT INTO `rbac_roles_menus` VALUES (17, 47, 1);
+INSERT INTO `rbac_roles_menus` VALUES (18, 48, 1);
+INSERT INTO `rbac_roles_menus` VALUES (19, 49, 1);
+INSERT INTO `rbac_roles_menus` VALUES (20, 50, 1);
+INSERT INTO `rbac_roles_menus` VALUES (21, 52, 1);
+INSERT INTO `rbac_roles_menus` VALUES (22, 55, 1);
+INSERT INTO `rbac_roles_menus` VALUES (23, 56, 1);
+INSERT INTO `rbac_roles_menus` VALUES (24, 57, 1);
+INSERT INTO `rbac_roles_menus` VALUES (25, 58, 1);
+INSERT INTO `rbac_roles_menus` VALUES (26, 59, 1);
+INSERT INTO `rbac_roles_menus` VALUES (27, 60, 1);
+INSERT INTO `rbac_roles_menus` VALUES (28, 61, 1);
+INSERT INTO `rbac_roles_menus` VALUES (29, 62, 1);
+INSERT INTO `rbac_roles_menus` VALUES (30, 63, 1);
+INSERT INTO `rbac_roles_menus` VALUES (31, 64, 1);
+INSERT INTO `rbac_roles_menus` VALUES (32, 65, 1);
+INSERT INTO `rbac_roles_menus` VALUES (33, 66, 1);
+INSERT INTO `rbac_roles_menus` VALUES (34, 67, 1);
+INSERT INTO `rbac_roles_menus` VALUES (35, 68, 1);
+INSERT INTO `rbac_roles_menus` VALUES (36, 69, 1);
+INSERT INTO `rbac_roles_menus` VALUES (37, 70, 1);
+INSERT INTO `rbac_roles_menus` VALUES (38, 71, 1);
+INSERT INTO `rbac_roles_menus` VALUES (39, 72, 1);
+INSERT INTO `rbac_roles_menus` VALUES (40, 73, 1);
+INSERT INTO `rbac_roles_menus` VALUES (41, 74, 1);
+INSERT INTO `rbac_roles_menus` VALUES (42, 75, 1);
+INSERT INTO `rbac_roles_menus` VALUES (43, 76, 1);
+INSERT INTO `rbac_roles_menus` VALUES (44, 77, 1);
+INSERT INTO `rbac_roles_menus` VALUES (45, 78, 1);
+INSERT INTO `rbac_roles_menus` VALUES (46, 79, 1);
+INSERT INTO `rbac_roles_menus` VALUES (47, 80, 1);
+INSERT INTO `rbac_roles_menus` VALUES (48, 81, 1);
+INSERT INTO `rbac_roles_menus` VALUES (49, 82, 1);
+INSERT INTO `rbac_roles_menus` VALUES (50, 83, 1);
+INSERT INTO `rbac_roles_menus` VALUES (51, 84, 1);
+INSERT INTO `rbac_roles_menus` VALUES (52, 85, 1);
+INSERT INTO `rbac_roles_menus` VALUES (53, 86, 1);
+INSERT INTO `rbac_roles_menus` VALUES (54, 87, 1);
+INSERT INTO `rbac_roles_menus` VALUES (55, 88, 1);
+INSERT INTO `rbac_roles_menus` VALUES (56, 89, 1);
+INSERT INTO `rbac_roles_menus` VALUES (57, 90, 1);
+INSERT INTO `rbac_roles_menus` VALUES (58, 91, 1);
+INSERT INTO `rbac_roles_menus` VALUES (59, 92, 1);
+INSERT INTO `rbac_roles_menus` VALUES (60, 93, 1);
+INSERT INTO `rbac_roles_menus` VALUES (61, 94, 1);
+INSERT INTO `rbac_roles_menus` VALUES (62, 95, 1);
+INSERT INTO `rbac_roles_menus` VALUES (63, 96, 1);
+INSERT INTO `rbac_roles_menus` VALUES (64, 97, 1);
+INSERT INTO `rbac_roles_menus` VALUES (65, 98, 1);
+INSERT INTO `rbac_roles_menus` VALUES (66, 99, 1);
+INSERT INTO `rbac_roles_menus` VALUES (67, 100, 1);
+INSERT INTO `rbac_roles_menus` VALUES (68, 101, 1);
+INSERT INTO `rbac_roles_menus` VALUES (69, 104, 1);
+INSERT INTO `rbac_roles_menus` VALUES (70, 105, 1);
+INSERT INTO `rbac_roles_menus` VALUES (71, 106, 1);
+INSERT INTO `rbac_roles_menus` VALUES (72, 107, 1);
+INSERT INTO `rbac_roles_menus` VALUES (73, 108, 1);
+INSERT INTO `rbac_roles_menus` VALUES (74, 109, 1);
+INSERT INTO `rbac_roles_menus` VALUES (75, 110, 1);
+INSERT INTO `rbac_roles_menus` VALUES (76, 111, 1);
+INSERT INTO `rbac_roles_menus` VALUES (77, 112, 1);
+INSERT INTO `rbac_roles_menus` VALUES (78, 113, 1);
+INSERT INTO `rbac_roles_menus` VALUES (79, 114, 1);
+INSERT INTO `rbac_roles_menus` VALUES (80, 115, 1);
+INSERT INTO `rbac_roles_menus` VALUES (81, 116, 1);
+INSERT INTO `rbac_roles_menus` VALUES (82, 117, 1);
+INSERT INTO `rbac_roles_menus` VALUES (83, 118, 1);
+INSERT INTO `rbac_roles_menus` VALUES (84, 119, 1);
+INSERT INTO `rbac_roles_menus` VALUES (85, 120, 1);
+INSERT INTO `rbac_roles_menus` VALUES (86, 121, 1);
+INSERT INTO `rbac_roles_menus` VALUES (87, 122, 1);
+INSERT INTO `rbac_roles_menus` VALUES (88, 123, 1);
+INSERT INTO `rbac_roles_menus` VALUES (89, 124, 1);
+INSERT INTO `rbac_roles_menus` VALUES (90, 125, 1);
+INSERT INTO `rbac_roles_menus` VALUES (91, 126, 1);
+INSERT INTO `rbac_roles_menus` VALUES (92, 127, 1);
+INSERT INTO `rbac_roles_menus` VALUES (93, 128, 1);
+INSERT INTO `rbac_roles_menus` VALUES (94, 129, 1);
+INSERT INTO `rbac_roles_menus` VALUES (95, 130, 1);
+INSERT INTO `rbac_roles_menus` VALUES (96, 133, 1);
 
 -- ----------------------------
 -- Table structure for rbac_users
@@ -978,12 +921,12 @@ CREATE TABLE `rbac_users`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `user_name`(`user_name`) USING BTREE,
   INDEX `ix_rbac_users_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 32 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 40 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_users
 -- ----------------------------
-INSERT INTO `rbac_users` VALUES (1, 'admin', 'admin@admin.com', '$2b$12$QMRyISgsT6SKeqT2mMsOKu8PdPfT4NgVApODu5oCvYo2SKAPSBiCG', 'O14noUxQ1PiJ', 0, 1, 'default.jpg', 1, 1688625788, 1688625753, '', 0, 'admin11', 18301201102);
+INSERT INTO `rbac_users` VALUES (1, 'admin', 'admin@admin.com', '$2b$12$QMRyISgsT6SKeqT2mMsOKu8PdPfT4NgVApODu5oCvYo2SKAPSBiCG', 'O14noUxQ1PiJ', 0, 1, 'default.jpg', 1, 1688625788, 1688625753, '', 1, 'admin11', 18301201102);
 
 -- ----------------------------
 -- Table structure for rbac_users_roles
@@ -999,12 +942,7 @@ CREATE TABLE `rbac_users_roles`  (
   INDEX `ix_rbac_users_roles_id`(`id`) USING BTREE,
   CONSTRAINT `rbac_users_roles_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `rbac_users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `rbac_users_roles_ibfk_2` FOREIGN KEY (`role_id`) REFERENCES `rbac_roles` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
-
--- ----------------------------
--- Records of rbac_users_roles
--- ----------------------------
-INSERT INTO `rbac_users_roles` VALUES (1, 1, 1);
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for safe_network_nat
@@ -1021,6 +959,10 @@ CREATE TABLE `safe_network_nat`  (
   `internal_ip` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '内网IP',
   `internal_port` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '内网IP端口',
   `host_ip` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '转发管理IP',
+  `token` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '状态',
+  `oidc_client_id` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'oidc_client_id',
+  `oidc_client_secret` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'oidc_client_secret',
+  `name` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_safe_network_nat_id`(`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
@@ -1057,7 +999,7 @@ CREATE TABLE `sys_global`  (
 -- ----------------------------
 -- Records of sys_global
 -- ----------------------------
-INSERT INTO `sys_global` VALUES (1, 'logo.png', '明点信科', NULL, 'favicon.png', 'logo.png');
+INSERT INTO `sys_global` VALUES (1, 'index', '恒云通', NULL, 'faicon', 'login');
 
 -- ----------------------------
 -- Table structure for sys_logs
@@ -1072,10 +1014,15 @@ CREATE TABLE `sys_logs`  (
   `message` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'message',
   `create_time` int(11) NULL DEFAULT NULL COMMENT '创建时间',
   `code` int(11) NULL DEFAULT NULL COMMENT 'code',
-  `instance` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `instance` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '资源id',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_sys_logs_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of sys_logs
+-- ----------------------------
+INSERT INTO `sys_logs` VALUES (1, 1, '192.168.162.198', 'Success', '用户登录', '登录成功', 1701840394, NULL, '');
 
 -- ----------------------------
 -- Table structure for sys_seting
