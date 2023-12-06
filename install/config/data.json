@@ -1,0 +1,4646 @@
+[
+  {
+    "id": 14,
+    "spread": 0,
+    "component": "#",
+    "icon": "ph:users-three",
+    "hidden": 0,
+    "pid": 0,
+    "view_path": null,
+    "status": 0,
+    "create_time": 1689250898,
+    "title": "用户管理",
+    "sort": 2,
+    "remark": null,
+    "redirect": "/user/menu/list",
+    "type": 0,
+    "is_frame": 0,
+    "api_url": null,
+    "is_cache": 0,
+    "web_url": "/user",
+    "name": "menu",
+    "visible": 1,
+    "menu_permissions": [],
+    "menu_permissions_names": [],
+    "menu_permissions_ids": [],
+    "children": [
+      {
+        "id": 44,
+        "spread": 0,
+        "component": "views/rbac/roles/index",
+        "icon": "icon-park-twotone:permissions",
+        "hidden": 0,
+        "pid": 14,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1690026937,
+        "title": "角色列表",
+        "sort": 0,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "role/list",
+        "name": "rbac.role.list",
+        "visible": 1,
+        "menu_permissions": [
+          {
+            "id": 42,
+            "name": "查看",
+            "api_url": null,
+            "identification": "rbac:user:list",
+            "menu_id": null,
+            "status": 0,
+            "remark": null,
+            "pid": 31,
+            "web_url": null,
+            "method": "POST",
+            "visible": null,
+            "sort": 0,
+            "create_time": 1690010450,
+            "type": 1
+          }
+        ],
+        "menu_permissions_names": [
+          "rbac:user:list"
+        ],
+        "menu_permissions_ids": [
+          [
+            31,
+            42
+          ]
+        ],
+        "children": [
+          {
+            "id": 58,
+            "spread": 0,
+            "component": "",
+            "icon": null,
+            "hidden": 0,
+            "pid": 44,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691726747,
+            "title": "查看",
+            "sort": 0,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 43,
+                "name": "查看",
+                "api_url": null,
+                "identification": "rbac:role:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 32,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690010450,
+                "type": 1
+              }
+            ],
+            "menu_permissions_names": [
+              "rbac:role:list"
+            ],
+            "menu_permissions_ids": [
+              [
+                32,
+                43
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 55,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:list",
+            "hidden": 1,
+            "pid": 44,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1690783260,
+            "title": "添加",
+            "sort": 1,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 57,
+                "name": "添加",
+                "api_url": null,
+                "identification": "rbac:user:add",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 31,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "rbac:user:add"
+            ],
+            "menu_permissions_ids": [
+              [
+                31,
+                57
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 56,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 44,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1690801122,
+            "title": "删除",
+            "sort": 2,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 58,
+                "name": "删除",
+                "api_url": null,
+                "identification": "rbac:user:delete",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 31,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "rbac:user:delete"
+            ],
+            "menu_permissions_ids": [
+              [
+                31,
+                58
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 57,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 44,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1690801122,
+            "title": "修改",
+            "sort": 3,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 59,
+                "name": "修改",
+                "api_url": null,
+                "identification": "rbac:user:update",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 31,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "rbac:user:update"
+            ],
+            "menu_permissions_ids": [
+              [
+                31,
+                59
+              ]
+            ],
+            "children": [],
+            "level": 1
+          }
+        ],
+        "level": 1
+      },
+      {
+        "id": 45,
+        "spread": 0,
+        "component": "views/rbac/menus/index",
+        "icon": "ep:menu",
+        "hidden": 0,
+        "pid": 14,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1690026937,
+        "title": "菜单列表",
+        "sort": 2,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "menu/list",
+        "name": "rbac.menus.list",
+        "visible": 1,
+        "menu_permissions": [],
+        "menu_permissions_names": [],
+        "menu_permissions_ids": [],
+        "children": [
+          {
+            "id": 59,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 45,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691726747,
+            "title": "查看",
+            "sort": 1,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 45,
+                "name": "查看",
+                "api_url": null,
+                "identification": "rbac:menu:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 34,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690010450,
+                "type": 1
+              }
+            ],
+            "menu_permissions_names": [
+              "rbac:menu:list"
+            ],
+            "menu_permissions_ids": [
+              [
+                34,
+                45
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 60,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 45,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691726747,
+            "title": "添加",
+            "sort": 2,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 48,
+                "name": "添加",
+                "api_url": null,
+                "identification": "rbac:menu:add",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 34,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "rbac:menu:add"
+            ],
+            "menu_permissions_ids": [
+              [
+                34,
+                48
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 61,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 45,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691726747,
+            "title": "删除",
+            "sort": 3,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 49,
+                "name": "删除",
+                "api_url": null,
+                "identification": "rbac:menu:delete",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 34,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "rbac:menu:delete"
+            ],
+            "menu_permissions_ids": [
+              [
+                34,
+                49
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 62,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 45,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691726747,
+            "title": "修改",
+            "sort": 4,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 50,
+                "name": "修改",
+                "api_url": null,
+                "identification": "rbac:menu:update",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 34,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "rbac:menu:update"
+            ],
+            "menu_permissions_ids": [
+              [
+                34,
+                50
+              ]
+            ],
+            "children": [],
+            "level": 1
+          }
+        ],
+        "level": 1
+      },
+      {
+        "id": 43,
+        "spread": 0,
+        "component": "views/rbac/users/index",
+        "icon": "ep:avatar",
+        "hidden": 0,
+        "pid": 14,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1690026937,
+        "title": "用户列表",
+        "sort": 3,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "user/list",
+        "name": "rbc.user.list",
+        "visible": 1,
+        "menu_permissions": [],
+        "menu_permissions_names": [],
+        "menu_permissions_ids": [],
+        "children": [
+          {
+            "id": 66,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 43,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691726747,
+            "title": "修改",
+            "sort": 0,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 59,
+                "name": "修改",
+                "api_url": null,
+                "identification": "rbac:user:update",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 31,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "rbac:user:update"
+            ],
+            "menu_permissions_ids": [
+              [
+                31,
+                59
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 63,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 43,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691726747,
+            "title": "查看",
+            "sort": 1,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 42,
+                "name": "查看",
+                "api_url": null,
+                "identification": "rbac:user:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 31,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690010450,
+                "type": 1
+              }
+            ],
+            "menu_permissions_names": [
+              "rbac:user:list"
+            ],
+            "menu_permissions_ids": [
+              [
+                31,
+                42
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 64,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:plus",
+            "hidden": 0,
+            "pid": 43,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691726747,
+            "title": "添加",
+            "sort": 2,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 57,
+                "name": "添加",
+                "api_url": null,
+                "identification": "rbac:user:add",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 31,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "rbac:user:add"
+            ],
+            "menu_permissions_ids": [
+              [
+                31,
+                57
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 65,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 43,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691726747,
+            "title": "删除",
+            "sort": 3,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 58,
+                "name": "删除",
+                "api_url": null,
+                "identification": "rbac:user:delete",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 31,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "rbac:user:delete"
+            ],
+            "menu_permissions_ids": [
+              [
+                31,
+                58
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 133,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:plus",
+            "hidden": 0,
+            "pid": 43,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1699076514,
+            "title": "分配权限",
+            "sort": 4,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 123,
+                "name": "添加",
+                "api_url": null,
+                "identification": "vms:resource:add",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 121,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691575893,
+                "type": 2
+              },
+              {
+                "id": 122,
+                "name": "查看",
+                "api_url": null,
+                "identification": "vms:resource:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 121,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691575893,
+                "type": 1
+              },
+              {
+                "id": 125,
+                "name": "修改",
+                "api_url": null,
+                "identification": "vms:resource:update",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 121,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691575893,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:resource:add",
+              "vms:resource:list",
+              "vms:resource:update"
+            ],
+            "menu_permissions_ids": [
+              [
+                121,
+                123
+              ],
+              [
+                121,
+                122
+              ],
+              [
+                121,
+                125
+              ]
+            ],
+            "children": [],
+            "level": 1
+          }
+        ],
+        "level": 1
+      },
+      {
+        "id": 46,
+        "spread": 0,
+        "component": "views/rbac/permissions/index",
+        "icon": "mdi:user-access-control",
+        "hidden": 0,
+        "pid": 14,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1690026937,
+        "title": "权限列表",
+        "sort": 3,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "permission/list",
+        "name": "rbac.permission.list",
+        "visible": 1,
+        "menu_permissions": [],
+        "menu_permissions_names": [],
+        "menu_permissions_ids": [],
+        "children": [
+          {
+            "id": 68,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:plus",
+            "hidden": 0,
+            "pid": 46,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691726747,
+            "title": "添加",
+            "sort": 0,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 51,
+                "name": "添加",
+                "api_url": null,
+                "identification": "rbac:permission:add",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 33,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "rbac:permission:add"
+            ],
+            "menu_permissions_ids": [
+              [
+                33,
+                51
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 67,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:menu",
+            "hidden": 0,
+            "pid": 46,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691726747,
+            "title": "查看",
+            "sort": 1,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 44,
+                "name": "查看",
+                "api_url": null,
+                "identification": "rbac:permission:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 33,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690010450,
+                "type": 1
+              }
+            ],
+            "menu_permissions_names": [
+              "rbac:permission:list"
+            ],
+            "menu_permissions_ids": [
+              [
+                33,
+                44
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 69,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 46,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691726747,
+            "title": "删除",
+            "sort": 3,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [],
+            "menu_permissions_names": [],
+            "menu_permissions_ids": [],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 70,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 46,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691726747,
+            "title": "修改",
+            "sort": 4,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 53,
+                "name": "修改",
+                "api_url": null,
+                "identification": "rbac:permission:update",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 33,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "rbac:permission:update"
+            ],
+            "menu_permissions_ids": [
+              [
+                33,
+                53
+              ]
+            ],
+            "children": [],
+            "level": 1
+          }
+        ],
+        "level": 1
+      }
+    ],
+    "level": 1
+  },
+  {
+    "id": 27,
+    "spread": 0,
+    "component": "#",
+    "icon": "tabler:cloud",
+    "hidden": 0,
+    "pid": 0,
+    "view_path": null,
+    "status": 0,
+    "create_time": 1689532424,
+    "title": "云主机管理",
+    "sort": 3,
+    "remark": null,
+    "redirect": "/vms/instance/list",
+    "type": 0,
+    "is_frame": 0,
+    "api_url": null,
+    "is_cache": 1,
+    "web_url": "/vms",
+    "name": "vms",
+    "visible": 1,
+    "menu_permissions": [],
+    "menu_permissions_names": [],
+    "menu_permissions_ids": [],
+    "children": [
+      {
+        "id": 52,
+        "spread": 0,
+        "component": "views/openstack/instances/Create",
+        "icon": "ep:plus",
+        "hidden": 1,
+        "pid": 27,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1690133905,
+        "title": "云主机新增",
+        "sort": 0,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "instance-create",
+        "name": "InstanceCreate",
+        "visible": 1,
+        "menu_permissions": [
+          {
+            "id": 9,
+            "name": "添加",
+            "api_url": null,
+            "identification": "vms:instance:add",
+            "menu_id": null,
+            "status": 0,
+            "remark": null,
+            "pid": 8,
+            "web_url": null,
+            "method": "POST",
+            "visible": null,
+            "sort": 0,
+            "create_time": 1689673507,
+            "type": 2
+          },
+          {
+            "id": 38,
+            "name": "查看",
+            "api_url": null,
+            "identification": "vms:instance:list",
+            "menu_id": null,
+            "status": 0,
+            "remark": null,
+            "pid": 8,
+            "web_url": null,
+            "method": "POST",
+            "visible": null,
+            "sort": 0,
+            "create_time": 1690010450,
+            "type": 2
+          },
+          {
+            "id": 39,
+            "name": "查看",
+            "api_url": null,
+            "identification": "vms:image:list",
+            "menu_id": null,
+            "status": 0,
+            "remark": null,
+            "pid": 24,
+            "web_url": null,
+            "method": "POST",
+            "visible": null,
+            "sort": 0,
+            "create_time": 1690010450,
+            "type": 1
+          },
+          {
+            "id": 92,
+            "name": "查看",
+            "api_url": null,
+            "identification": "vms:net:list",
+            "menu_id": null,
+            "status": 0,
+            "remark": null,
+            "pid": 91,
+            "web_url": null,
+            "method": "POST",
+            "visible": null,
+            "sort": 0,
+            "create_time": 1691573020,
+            "type": 2
+          },
+          {
+            "id": 122,
+            "name": "查看",
+            "api_url": null,
+            "identification": "vms:resource:list",
+            "menu_id": null,
+            "status": 0,
+            "remark": null,
+            "pid": 121,
+            "web_url": null,
+            "method": "POST",
+            "visible": null,
+            "sort": 0,
+            "create_time": 1691575893,
+            "type": 1
+          },
+          {
+            "id": 130,
+            "name": "查看",
+            "api_url": null,
+            "identification": "vms:flavor:list",
+            "menu_id": null,
+            "status": 0,
+            "remark": null,
+            "pid": 128,
+            "web_url": null,
+            "method": "POST",
+            "visible": null,
+            "sort": 0,
+            "create_time": 1691730632,
+            "type": 2
+          },
+          {
+            "id": 137,
+            "name": "查看",
+            "api_url": null,
+            "identification": "vms:cloud:list",
+            "menu_id": null,
+            "status": 0,
+            "remark": null,
+            "pid": 135,
+            "web_url": null,
+            "method": "POST",
+            "visible": null,
+            "sort": 0,
+            "create_time": 1691730632,
+            "type": 2
+          }
+        ],
+        "menu_permissions_names": [
+          "vms:instance:add",
+          "vms:instance:list",
+          "vms:image:list",
+          "vms:net:list",
+          "vms:resource:list",
+          "vms:flavor:list",
+          "vms:cloud:list"
+        ],
+        "menu_permissions_ids": [
+          [
+            8,
+            9
+          ],
+          [
+            8,
+            38
+          ],
+          [
+            24,
+            39
+          ],
+          [
+            91,
+            92
+          ],
+          [
+            121,
+            122
+          ],
+          [
+            128,
+            130
+          ],
+          [
+            135,
+            137
+          ]
+        ],
+        "children": [],
+        "level": 1
+      },
+      {
+        "id": 42,
+        "spread": 0,
+        "component": "views/openstack/instances/index",
+        "icon": "ep:list",
+        "hidden": 0,
+        "pid": 27,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1690026937,
+        "title": "云主机列表",
+        "sort": 1,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "instances/list",
+        "name": "vms.instance:list",
+        "visible": 1,
+        "menu_permissions": [],
+        "menu_permissions_names": [],
+        "menu_permissions_ids": [],
+        "children": [
+          {
+            "id": 71,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:menu",
+            "hidden": 0,
+            "pid": 42,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "查看",
+            "sort": 1,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 38,
+                "name": "查看",
+                "api_url": null,
+                "identification": "vms:instance:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 8,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690010450,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:instance:list"
+            ],
+            "menu_permissions_ids": [
+              [
+                8,
+                38
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 72,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 42,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "修改",
+            "sort": 2,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 16,
+                "name": "修改",
+                "api_url": null,
+                "identification": "vms:instance:update",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 8,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1689678313,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:instance:update"
+            ],
+            "menu_permissions_ids": [
+              [
+                8,
+                16
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 73,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 42,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "删除",
+            "sort": 3,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 127,
+                "name": "删除",
+                "api_url": null,
+                "identification": "vms:instance:delete",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 8,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691730632,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:instance:delete"
+            ],
+            "menu_permissions_ids": [
+              [
+                8,
+                127
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 104,
+            "spread": 0,
+            "component": "",
+            "icon": null,
+            "hidden": 0,
+            "pid": 42,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "删除",
+            "sort": 3,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 69,
+                "name": "删除",
+                "api_url": null,
+                "identification": "vms:host:delete",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 35,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:host:delete"
+            ],
+            "menu_permissions_ids": [
+              [
+                35,
+                69
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 74,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 42,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "开机",
+            "sort": 4,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 19,
+                "name": "开机",
+                "api_url": null,
+                "identification": "vms:instance:start",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 8,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1689678313,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:instance:start"
+            ],
+            "menu_permissions_ids": [
+              [
+                8,
+                19
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 75,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 42,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "关机",
+            "sort": 5,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 18,
+                "name": "关机",
+                "api_url": null,
+                "identification": "vms:instance:shutdown",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 8,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1689678313,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:instance:shutdown"
+            ],
+            "menu_permissions_ids": [
+              [
+                8,
+                18
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 76,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:menu",
+            "hidden": 0,
+            "pid": 42,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "详情",
+            "sort": 6,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 17,
+                "name": "详情",
+                "api_url": null,
+                "identification": "vms:instance:info",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 8,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1689678313,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:instance:info"
+            ],
+            "menu_permissions_ids": [
+              [
+                8,
+                17
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 77,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 42,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "软重启",
+            "sort": 7,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 21,
+                "name": "硬重启",
+                "api_url": null,
+                "identification": "vms:instance:hardreboot",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 8,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1689678313,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:instance:hardreboot"
+            ],
+            "menu_permissions_ids": [
+              [
+                8,
+                21
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 78,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 42,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "硬重启",
+            "sort": 8,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 21,
+                "name": "硬重启",
+                "api_url": null,
+                "identification": "vms:instance:hardreboot",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 8,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1689678313,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:instance:hardreboot"
+            ],
+            "menu_permissions_ids": [
+              [
+                8,
+                21
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 79,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 42,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "控制台",
+            "sort": 9,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 22,
+                "name": "VNC",
+                "api_url": null,
+                "identification": "vms:instance:vnc",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 8,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1689678313,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:instance:vnc"
+            ],
+            "menu_permissions_ids": [
+              [
+                8,
+                22
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 80,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 42,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "调整大小",
+            "sort": 11,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 88,
+                "name": "调整配置大小",
+                "api_url": null,
+                "identification": "vms:instance:resize",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 8,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691572412,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:instance:resize"
+            ],
+            "menu_permissions_ids": [
+              [
+                8,
+                88
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 81,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 42,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "重置系统",
+            "sort": 12,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 89,
+                "name": "重置系统",
+                "api_url": null,
+                "identification": "vms:instance:rebuild",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 8,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691572412,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:instance:rebuild"
+            ],
+            "menu_permissions_ids": [
+              [
+                8,
+                89
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 82,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 42,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "创建快照",
+            "sort": 13,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 87,
+                "name": "创建快照",
+                "api_url": null,
+                "identification": "vms:instance:snapshot_image",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 8,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691572412,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:instance:snapshot_image"
+            ],
+            "menu_permissions_ids": [
+              [
+                8,
+                87
+              ]
+            ],
+            "children": [],
+            "level": 1
+          }
+        ],
+        "level": 1
+      },
+      {
+        "id": 47,
+        "spread": 0,
+        "component": "views/openstack/flavor/index",
+        "icon": "tabler:cpu",
+        "hidden": 0,
+        "pid": 27,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1690026937,
+        "title": "配置列表",
+        "sort": 2,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "flavor/list",
+        "name": "openstack.flavor.list",
+        "visible": 1,
+        "menu_permissions": [],
+        "menu_permissions_names": [],
+        "menu_permissions_ids": [],
+        "children": [
+          {
+            "id": 113,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 47,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "修改",
+            "sort": 0,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 133,
+                "name": "修改",
+                "api_url": null,
+                "identification": "vms:flavor:update",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 128,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691730632,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:flavor:update"
+            ],
+            "menu_permissions_ids": [
+              [
+                128,
+                133
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 110,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 47,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "查看",
+            "sort": 1,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 130,
+                "name": "查看",
+                "api_url": null,
+                "identification": "vms:flavor:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 128,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691730632,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:flavor:list"
+            ],
+            "menu_permissions_ids": [
+              [
+                128,
+                130
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 111,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:plus",
+            "hidden": 0,
+            "pid": 47,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "添加",
+            "sort": 2,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 131,
+                "name": "添加",
+                "api_url": null,
+                "identification": "vms:flavor:add",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 128,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691730632,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:flavor:add"
+            ],
+            "menu_permissions_ids": [
+              [
+                128,
+                131
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 112,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 47,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "删除",
+            "sort": 3,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 132,
+                "name": "删除",
+                "api_url": null,
+                "identification": "vms:flavor:delete",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 128,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691730632,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:flavor:delete"
+            ],
+            "menu_permissions_ids": [
+              [
+                128,
+                132
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 114,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:menu",
+            "hidden": 0,
+            "pid": 47,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "详情",
+            "sort": 5,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 134,
+                "name": "详情",
+                "api_url": null,
+                "identification": "vms:flavor:info",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 128,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691730632,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:flavor:info"
+            ],
+            "menu_permissions_ids": [
+              [
+                128,
+                134
+              ]
+            ],
+            "children": [],
+            "level": 1
+          }
+        ],
+        "level": 1
+      },
+      {
+        "id": 48,
+        "spread": 0,
+        "component": "views/openstack/images/index",
+        "icon": "ep:help-filled",
+        "hidden": 0,
+        "pid": 27,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1690026937,
+        "title": "镜像列表",
+        "sort": 3,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "image/list",
+        "name": "openstack.image.list",
+        "visible": 1,
+        "menu_permissions": [],
+        "menu_permissions_names": [],
+        "menu_permissions_ids": [],
+        "children": [
+          {
+            "id": 83,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 48,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "查看",
+            "sort": 1,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 24,
+                "name": "镜像列表",
+                "api_url": null,
+                "identification": "vms:image",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 0,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1689678313,
+                "type": 1
+              },
+              {
+                "id": 39,
+                "name": "查看",
+                "api_url": null,
+                "identification": "vms:image:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 24,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690010450,
+                "type": 1
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:image",
+              "vms:image:list"
+            ],
+            "menu_permissions_ids": [
+              [
+                24
+              ],
+              [
+                24,
+                39
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 84,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:plus",
+            "hidden": 0,
+            "pid": 48,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "添加",
+            "sort": 2,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 25,
+                "name": "新增",
+                "api_url": null,
+                "identification": "vms:image:add",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 24,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1689678313,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:image:add"
+            ],
+            "menu_permissions_ids": [
+              [
+                24,
+                25
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 85,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 48,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "删除",
+            "sort": 3,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 26,
+                "name": "删除",
+                "api_url": null,
+                "identification": "vms:image:delete",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 24,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1689678313,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:image:delete"
+            ],
+            "menu_permissions_ids": [
+              [
+                24,
+                26
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 86,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 48,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "修改",
+            "sort": 4,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 27,
+                "name": "修改",
+                "api_url": null,
+                "identification": "vms:image:update",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 24,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1689678313,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:image:update"
+            ],
+            "menu_permissions_ids": [
+              [
+                24,
+                27
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 87,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:menu",
+            "hidden": 0,
+            "pid": 48,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "详情",
+            "sort": 5,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 28,
+                "name": "详情",
+                "api_url": null,
+                "identification": "vms:image:info",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 24,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1689678313,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:image:info"
+            ],
+            "menu_permissions_ids": [
+              [
+                24,
+                28
+              ]
+            ],
+            "children": [],
+            "level": 1
+          }
+        ],
+        "level": 1
+      },
+      {
+        "id": 49,
+        "spread": 0,
+        "component": "views/openstack/net/index",
+        "icon": "mdi:wide-area-network",
+        "hidden": 0,
+        "pid": 27,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1690026937,
+        "title": "网络列表",
+        "sort": 4,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "network/list",
+        "name": "openstack.network.list",
+        "visible": 1,
+        "menu_permissions": [],
+        "menu_permissions_names": [],
+        "menu_permissions_ids": [],
+        "children": [
+          {
+            "id": 88,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:menu",
+            "hidden": 0,
+            "pid": 49,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "查看",
+            "sort": 1,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 92,
+                "name": "查看",
+                "api_url": null,
+                "identification": "vms:net:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 91,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691573020,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:net:list"
+            ],
+            "menu_permissions_ids": [
+              [
+                91,
+                92
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 89,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:plus",
+            "hidden": 0,
+            "pid": 49,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "添加",
+            "sort": 2,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 93,
+                "name": "添加",
+                "api_url": null,
+                "identification": "vms:net:add",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 91,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691573020,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:net:add"
+            ],
+            "menu_permissions_ids": [
+              [
+                91,
+                93
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 90,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 49,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "删除",
+            "sort": 3,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 95,
+                "name": "删除",
+                "api_url": null,
+                "identification": "vms:net:delete",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 91,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691573020,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:net:delete"
+            ],
+            "menu_permissions_ids": [
+              [
+                91,
+                95
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 91,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 49,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "修改",
+            "sort": 4,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 94,
+                "name": "修改",
+                "api_url": null,
+                "identification": "vms:net:update",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 91,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691573020,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:net:update"
+            ],
+            "menu_permissions_ids": [
+              [
+                91,
+                94
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 92,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:menu",
+            "hidden": 0,
+            "pid": 49,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "详情",
+            "sort": 5,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 96,
+                "name": "详情",
+                "api_url": null,
+                "identification": "vms:net:info",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 91,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691573020,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:net:info"
+            ],
+            "menu_permissions_ids": [
+              [
+                91,
+                96
+              ]
+            ],
+            "children": [],
+            "level": 1
+          }
+        ],
+        "level": 1
+      },
+      {
+        "id": 50,
+        "spread": 0,
+        "component": "views/openstack/volumes/index",
+        "icon": "ep:message-box",
+        "hidden": 0,
+        "pid": 27,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1690026937,
+        "title": "卷列表",
+        "sort": 5,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "volumes/index",
+        "name": "openstack.volume.list",
+        "visible": 1,
+        "menu_permissions": [],
+        "menu_permissions_names": [],
+        "menu_permissions_ids": [],
+        "children": [
+          {
+            "id": 93,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:menu",
+            "hidden": 0,
+            "pid": 50,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "查看",
+            "sort": 1,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 41,
+                "name": "查看",
+                "api_url": null,
+                "identification": "vms:volume:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 30,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690010450,
+                "type": 1
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:volume:list"
+            ],
+            "menu_permissions_ids": [
+              [
+                30,
+                41
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 94,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:plus",
+            "hidden": 0,
+            "pid": 50,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "添加",
+            "sort": 2,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 60,
+                "name": "添加",
+                "api_url": null,
+                "identification": "vms:volume:add",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 30,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:volume:add"
+            ],
+            "menu_permissions_ids": [
+              [
+                30,
+                60
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 95,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 50,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "删除",
+            "sort": 3,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 61,
+                "name": "删除",
+                "api_url": null,
+                "identification": "vms:volume:delete",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 30,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:volume:delete"
+            ],
+            "menu_permissions_ids": [
+              [
+                30,
+                61
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 96,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 50,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "修改",
+            "sort": 4,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 62,
+                "name": "修改",
+                "api_url": null,
+                "identification": "vms:volume:update",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 30,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:volume:update"
+            ],
+            "menu_permissions_ids": [
+              [
+                30,
+                62
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 97,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:menu",
+            "hidden": 0,
+            "pid": 50,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "详情",
+            "sort": 6,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 63,
+                "name": "详情",
+                "api_url": null,
+                "identification": "vms:volume:info",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 30,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:volume:info"
+            ],
+            "menu_permissions_ids": [
+              [
+                30,
+                63
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 98,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 50,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "挂载",
+            "sort": 7,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 111,
+                "name": "挂载",
+                "api_url": null,
+                "identification": "vms:volume:attach",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 30,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691574007,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:volume:attach"
+            ],
+            "menu_permissions_ids": [
+              [
+                30,
+                111
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 99,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 50,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "分离",
+            "sort": 8,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 112,
+                "name": "分离",
+                "api_url": null,
+                "identification": "vms:volume:detach",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 30,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691574031,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:volume:detach"
+            ],
+            "menu_permissions_ids": [
+              [
+                30,
+                112
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 100,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:plus",
+            "hidden": 0,
+            "pid": 50,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "扩容",
+            "sort": 9,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 113,
+                "name": "扩容",
+                "api_url": null,
+                "identification": "vms:volume:resize",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 30,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691574062,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:volume:resize"
+            ],
+            "menu_permissions_ids": [
+              [
+                30,
+                113
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 101,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:plus",
+            "hidden": 0,
+            "pid": 50,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "创建快照",
+            "sort": 10,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 114,
+                "name": "创建快照",
+                "api_url": null,
+                "identification": "vms:volume:addsnapshot",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 30,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691574121,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:volume:addsnapshot"
+            ],
+            "menu_permissions_ids": [
+              [
+                30,
+                114
+              ]
+            ],
+            "children": [],
+            "level": 1
+          }
+        ],
+        "level": 1
+      }
+    ],
+    "level": 1
+  },
+  {
+    "id": 29,
+    "spread": 0,
+    "component": "#",
+    "icon": "eos-icons:cluster-outlined",
+    "hidden": 0,
+    "pid": 0,
+    "view_path": null,
+    "status": 0,
+    "create_time": 1689532424,
+    "title": "集群管理",
+    "sort": 4,
+    "remark": null,
+    "redirect": "/cluster/host/list",
+    "type": 0,
+    "is_frame": 0,
+    "api_url": null,
+    "is_cache": 1,
+    "web_url": "/cluster",
+    "name": "cluster",
+    "visible": 1,
+    "menu_permissions": [],
+    "menu_permissions_names": [],
+    "menu_permissions_ids": [],
+    "children": [
+      {
+        "id": 39,
+        "spread": 0,
+        "component": "views/cluster/cloud/index",
+        "icon": "ep:mostly-cloudy",
+        "hidden": 0,
+        "pid": 29,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1689911333,
+        "title": "集群列表",
+        "sort": 1,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "cloud/list",
+        "name": "cloud.index",
+        "visible": 1,
+        "menu_permissions": [],
+        "menu_permissions_names": [],
+        "menu_permissions_ids": [],
+        "children": [
+          {
+            "id": 126,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:menu",
+            "hidden": 0,
+            "pid": 39,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "查看",
+            "sort": 1,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 137,
+                "name": "查看",
+                "api_url": null,
+                "identification": "vms:cloud:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 135,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691730632,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:cloud:list"
+            ],
+            "menu_permissions_ids": [
+              [
+                135,
+                137
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 127,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:plus",
+            "hidden": 0,
+            "pid": 39,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "添加",
+            "sort": 2,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 138,
+                "name": "添加",
+                "api_url": null,
+                "identification": "vms:cloud:add",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 135,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691730632,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:cloud:add"
+            ],
+            "menu_permissions_ids": [
+              [
+                135,
+                138
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 128,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 39,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "删除",
+            "sort": 3,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 139,
+                "name": "删除",
+                "api_url": null,
+                "identification": "vms:cloud:delete",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 135,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691730632,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:cloud:delete"
+            ],
+            "menu_permissions_ids": [
+              [
+                135,
+                139
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 129,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 39,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "修改",
+            "sort": 4,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 140,
+                "name": "修改",
+                "api_url": null,
+                "identification": "vms:cloud:update",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 135,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691730632,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:cloud:update"
+            ],
+            "menu_permissions_ids": [
+              [
+                135,
+                140
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 130,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:menu",
+            "hidden": 0,
+            "pid": 39,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "详情",
+            "sort": 5,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 141,
+                "name": "详情",
+                "api_url": null,
+                "identification": "vms:cloud:info",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 135,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1691730632,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:cloud:info"
+            ],
+            "menu_permissions_ids": [
+              [
+                135,
+                141
+              ]
+            ],
+            "children": [],
+            "level": 1
+          }
+        ],
+        "level": 1
+      },
+      {
+        "id": 30,
+        "spread": 0,
+        "component": "views/cluster/host/index",
+        "icon": "clarity:host-solid-badged",
+        "hidden": 0,
+        "pid": 29,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1689532424,
+        "title": "主机列表",
+        "sort": 2,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "host/list",
+        "name": "host.list",
+        "visible": 1,
+        "menu_permissions": [],
+        "menu_permissions_names": [],
+        "menu_permissions_ids": [],
+        "children": [
+          {
+            "id": 105,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:menu",
+            "hidden": 0,
+            "pid": 30,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "查看",
+            "sort": 1,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 46,
+                "name": "查看",
+                "api_url": null,
+                "identification": "vms:host:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 35,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690010450,
+                "type": 1
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:host:list"
+            ],
+            "menu_permissions_ids": [
+              [
+                35,
+                46
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 106,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:plus",
+            "hidden": 0,
+            "pid": 30,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "添加",
+            "sort": 2,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 68,
+                "name": "添加",
+                "api_url": null,
+                "identification": "vms:host:add",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 35,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:host:add"
+            ],
+            "menu_permissions_ids": [
+              [
+                35,
+                68
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 107,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 30,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "删除",
+            "sort": 3,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 69,
+                "name": "删除",
+                "api_url": null,
+                "identification": "vms:host:delete",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 35,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:host:delete"
+            ],
+            "menu_permissions_ids": [
+              [
+                35,
+                69
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 108,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 30,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "修改",
+            "sort": 4,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 70,
+                "name": "修改",
+                "api_url": null,
+                "identification": "vms:host:update",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 35,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:host:update"
+            ],
+            "menu_permissions_ids": [
+              [
+                35,
+                70
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 109,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:menu",
+            "hidden": 0,
+            "pid": 30,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "详情",
+            "sort": 6,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 71,
+                "name": "详情",
+                "api_url": null,
+                "identification": "vms:host:info",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 35,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "vms:host:info"
+            ],
+            "menu_permissions_ids": [
+              [
+                35,
+                71
+              ]
+            ],
+            "children": [],
+            "level": 1
+          }
+        ],
+        "level": 1
+      }
+    ],
+    "level": 1
+  },
+  {
+    "id": 36,
+    "spread": 0,
+    "component": "#",
+    "icon": "mingcute:safety-certificate-line",
+    "hidden": 0,
+    "pid": 0,
+    "view_path": null,
+    "status": 0,
+    "create_time": 1689532424,
+    "title": "网络安全",
+    "sort": 5,
+    "remark": null,
+    "redirect": "/network/group/list",
+    "type": 0,
+    "is_frame": 0,
+    "api_url": null,
+    "is_cache": 1,
+    "web_url": "/network",
+    "name": "network",
+    "visible": 1,
+    "menu_permissions": [],
+    "menu_permissions_names": [],
+    "menu_permissions_ids": [],
+    "children": [
+      {
+        "id": 37,
+        "spread": 0,
+        "component": "views/netsafe/group/index",
+        "icon": "ep:notification",
+        "hidden": 0,
+        "pid": 36,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1689532424,
+        "title": "网络策略",
+        "sort": 0,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "group/list",
+        "name": "group.list",
+        "visible": 1,
+        "menu_permissions": [],
+        "menu_permissions_names": [],
+        "menu_permissions_ids": [],
+        "children": [
+          {
+            "id": 115,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:menu",
+            "hidden": 0,
+            "pid": 37,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "查看",
+            "sort": 1,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 82,
+                "name": "查看",
+                "api_url": null,
+                "identification": "network:nat:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 76,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 1
+              }
+            ],
+            "menu_permissions_names": [
+              "network:nat:list"
+            ],
+            "menu_permissions_ids": [
+              [
+                76,
+                82
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 116,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:plus",
+            "hidden": 0,
+            "pid": 37,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "添加",
+            "sort": 2,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 78,
+                "name": "添加",
+                "api_url": null,
+                "identification": "network:rule:add",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 75,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "network:rule:add"
+            ],
+            "menu_permissions_ids": [
+              [
+                75,
+                78
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 117,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 37,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "删除",
+            "sort": 3,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 79,
+                "name": "删除",
+                "api_url": null,
+                "identification": "network:rule:delete",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 75,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "network:rule:delete"
+            ],
+            "menu_permissions_ids": [
+              [
+                75,
+                79
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 118,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 37,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "修改",
+            "sort": 4,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 80,
+                "name": "更新",
+                "api_url": null,
+                "identification": "network:rule:update",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 75,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "network:rule:update"
+            ],
+            "menu_permissions_ids": [
+              [
+                75,
+                80
+              ]
+            ],
+            "children": [],
+            "level": 1
+          }
+        ],
+        "level": 1
+      },
+      {
+        "id": 38,
+        "spread": 0,
+        "component": "views/netsafe/nats/index",
+        "icon": "ep:promotion",
+        "hidden": 0,
+        "pid": 36,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1689532424,
+        "title": "网络转发",
+        "sort": 0,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "nat/list",
+        "name": "safe.nat.list",
+        "visible": 1,
+        "menu_permissions": [],
+        "menu_permissions_names": [],
+        "menu_permissions_ids": [],
+        "children": [
+          {
+            "id": 119,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 38,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "查看",
+            "sort": 0,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 82,
+                "name": "查看",
+                "api_url": null,
+                "identification": "network:nat:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 76,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 1
+              }
+            ],
+            "menu_permissions_names": [
+              "network:nat:list"
+            ],
+            "menu_permissions_ids": [
+              [
+                76,
+                82
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 120,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:plus",
+            "hidden": 0,
+            "pid": 38,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "添加",
+            "sort": 2,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 83,
+                "name": "添加",
+                "api_url": null,
+                "identification": "network:nat:add",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 76,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "network:nat:add"
+            ],
+            "menu_permissions_ids": [
+              [
+                76,
+                83
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 121,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 38,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "删除",
+            "sort": 3,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 84,
+                "name": "删除",
+                "api_url": null,
+                "identification": "network:nat:delete",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 76,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "network:nat:delete"
+            ],
+            "menu_permissions_ids": [
+              [
+                76,
+                84
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 122,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:minus",
+            "hidden": 0,
+            "pid": 38,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "修改",
+            "sort": 4,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 85,
+                "name": "更新",
+                "api_url": null,
+                "identification": "network:nat:update",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 76,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "network:nat:update"
+            ],
+            "menu_permissions_ids": [
+              [
+                76,
+                85
+              ]
+            ],
+            "children": [],
+            "level": 1
+          },
+          {
+            "id": 123,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 38,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "详情",
+            "sort": 5,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 86,
+                "name": "详情",
+                "api_url": null,
+                "identification": "network:nat:info",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 76,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "network:nat:info"
+            ],
+            "menu_permissions_ids": [
+              [
+                76,
+                86
+              ]
+            ],
+            "children": [],
+            "level": 1
+          }
+        ],
+        "level": 1
+      }
+    ],
+    "level": 1
+  },
+  {
+    "id": 25,
+    "spread": 0,
+    "component": "#",
+    "icon": "ep:setting",
+    "hidden": 0,
+    "pid": 0,
+    "view_path": null,
+    "status": 0,
+    "create_time": 1689532424,
+    "title": "系统管理",
+    "sort": 6,
+    "remark": null,
+    "redirect": "/sys/setting",
+    "type": 0,
+    "is_frame": 0,
+    "api_url": null,
+    "is_cache": 1,
+    "web_url": "/sys",
+    "name": "sys",
+    "visible": 1,
+    "menu_permissions": [],
+    "menu_permissions_names": [],
+    "menu_permissions_ids": [],
+    "children": [
+      {
+        "id": 26,
+        "spread": 0,
+        "component": "views/sys/setting/index",
+        "icon": "ep:setting",
+        "hidden": 0,
+        "pid": 25,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1689532424,
+        "title": "系统配置",
+        "sort": 0,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "setting/list",
+        "name": "setting.list",
+        "visible": 1,
+        "menu_permissions": [],
+        "menu_permissions_names": [],
+        "menu_permissions_ids": [],
+        "children": [
+          {
+            "id": 124,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:notification",
+            "hidden": 0,
+            "pid": 26,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "查看",
+            "sort": 1,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 73,
+                "name": "系统配置",
+                "api_url": null,
+                "identification": "sys:set",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 0,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 1
+              },
+              {
+                "id": 74,
+                "name": "查看",
+                "api_url": null,
+                "identification": "sys:set:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 73,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690277327,
+                "type": 2
+              }
+            ],
+            "menu_permissions_names": [
+              "sys:set",
+              "sys:set:list"
+            ],
+            "menu_permissions_ids": [
+              [
+                73
+              ],
+              [
+                73,
+                74
+              ]
+            ],
+            "children": [],
+            "level": 1
+          }
+        ],
+        "level": 1
+      },
+      {
+        "id": 32,
+        "spread": 0,
+        "component": "views/sys/logs/index",
+        "icon": "ep:service",
+        "hidden": 0,
+        "pid": 25,
+        "view_path": null,
+        "status": 0,
+        "create_time": 1689532424,
+        "title": "日志管理",
+        "sort": 0,
+        "remark": null,
+        "redirect": null,
+        "type": 1,
+        "is_frame": 0,
+        "api_url": null,
+        "is_cache": 1,
+        "web_url": "logs/list",
+        "name": "sys.logs.list",
+        "visible": 1,
+        "menu_permissions": [],
+        "menu_permissions_names": [],
+        "menu_permissions_ids": [],
+        "children": [
+          {
+            "id": 125,
+            "spread": 0,
+            "component": "",
+            "icon": "ep:menu",
+            "hidden": 0,
+            "pid": 32,
+            "view_path": null,
+            "status": 0,
+            "create_time": 1691730632,
+            "title": "查看",
+            "sort": 1,
+            "remark": null,
+            "redirect": null,
+            "type": 2,
+            "is_frame": 0,
+            "api_url": null,
+            "is_cache": 1,
+            "web_url": null,
+            "name": null,
+            "visible": 1,
+            "menu_permissions": [
+              {
+                "id": 47,
+                "name": "查看",
+                "api_url": null,
+                "identification": "sys:log:list",
+                "menu_id": null,
+                "status": 0,
+                "remark": null,
+                "pid": 36,
+                "web_url": null,
+                "method": "POST",
+                "visible": null,
+                "sort": 0,
+                "create_time": 1690010450,
+                "type": 1
+              }
+            ],
+            "menu_permissions_names": [
+              "sys:log:list"
+            ],
+            "menu_permissions_ids": [
+              [
+                36,
+                47
+              ]
+            ],
+            "children": [],
+            "level": 1
+          }
+        ],
+        "level": 1
+      }
+    ],
+    "level": 1
+  }
+]
