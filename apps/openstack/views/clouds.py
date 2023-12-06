@@ -232,7 +232,7 @@ async def resource_info(db=Depends(get_db)):
     return respon_200(data='')
 
 
-@resource_router.post("/rsync/info", summary="资源详情", dependencies=[Depends(check_permission(["vms:resource:info"]))])
+@resource_router.post("/rsync/info", summary="资源详情", dependencies=[Depends(check_permission(["vms:rsync:all"]))])
 async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk(db=db)
     allsync(db=db, opensdk=opensdk)
