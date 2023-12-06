@@ -37,7 +37,12 @@ function base_install_docker() {
 
 function app_install_base() {
   success '3.===============App install Base start==============='
-  yum install nodejs-16.19.1 -y
+  which /usr/bin/node >/dev/null 2>&1
+  if [ $? -eq 0 ];then
+    software 'node ===OK^^OK==='
+  else
+    yum install nodejs-16.19.1 -y
+  fi
   npm config set registry  https://registry.npm.taobao.org/
   npm install pnpm -g
   npm install pm2 -g
@@ -155,8 +160,8 @@ function app_install_kvm_exporter() {
 
 function app_mysql_update() {
   success '11.===============mysql_update start================='
-  cd $work_path/oma/bin/updates
-  $python_bin $work_path/oma/bin/updates/update_sql.py
+  cd $work_path/oma/install/updates
+  $python_bin $work_path/oma/install/updates/update_sql.py
   success '11.===============mysql_update end================='
 }
 function reset_mysql_table() {
