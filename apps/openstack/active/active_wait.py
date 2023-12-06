@@ -129,6 +129,9 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None, user_id=
             print(data_add)
             network_port_db.create_one(db=db, obj_in=data_add)
         if vms.attached_volumes:
+            one_volume = volume_db.get_filter(db=db, filters={'volume_uuid': vms.attached_volumes[0]['id']})
+            if one_volume:
+                volume_db.update_one(db=db, db_obj=one_volume, obj_in={'user_id': user_id})
             volume_db.create_one(db=db, obj_in={'volume_name': 'os_disk', 'user_id': user_id, 'create_time': int(time.time()),
                                                 'volume_uuid': vms.attached_volumes[0]['id'], 'instance_uuid': '',
                                                 'status': 'available', 'is_bootable': 1})
@@ -137,6 +140,9 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None, user_id=
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': 'attaching'})
             for disk in disk_data:
                 volume = volume_actives.openstack_create_volume(opensdk, size=disk['size'], name=disk.get('name', 'disk'))
+                one_volume = volume_db.get_filter(db=db, filters={'volume_uuid': volume.id})
+                if one_volume:
+                    volume_db.update_one(db=db, db_obj=one_volume, obj_in={'user_id': user_id})
                 volume_db.create_one(db=db, obj_in={'volume_name': disk.get('name', 'disk'), 'size': disk.get('size'), 'user_id': user_id,
                                                     'create_time': int(time.time()), 'volume_uuid': volume.id, 'instance_uuid': '',
                                                     'status': 'available'})
