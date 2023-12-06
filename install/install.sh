@@ -177,7 +177,7 @@ function app_mysql_update() {
 }
 function reset_mysql_table() {
   success '12.===============mysql_init start================='
-  mysql -h127.0.0.1 -P3307 -pRoot123! oma <$work_path/oma/install/update.sql
+  mysql -h127.0.0.1 -P3307 -pRoot123! oma <$work_path/oma/install/oma.sql
   success '12.===============mysql_init end================='
 }
 
