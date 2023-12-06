@@ -191,10 +191,16 @@ async def role_list(request_data: PageList, db=Depends(get_db), _user=Depends(ge
 
 @role_router.post("/role/add", summary="角色添加==sys:role:add")
 async def role_add(request_data: RoleCreate, db=Depends(get_db)):
-    print(jsonable_encoder(request_data))
-    role_menus = request_data.role_menus
+    menu_all = menu_db.get_list(db=db, page=0)
+    menu_all_data = jsonable_encoder(menu_all['dataList'])
+    menus_ids = request_data.role_menus_ids
+    for i in list(request_data.role_menus_ids):
+        menus_ids = menus_ids + find_data_above_id(menu_all_data, i)
+    if menus_ids:
+        menus_ids = list(set(menus_ids))
+
     _role = role_db.create_one(db=db, obj_in=request_data)
-    for i in request_data.role_menus_ids:
+    for i in menus_ids:
         _menu = menu_db.get_one(db=db, id=int(i))
         _role.role_menus.append(_menu)
     db.commit()
@@ -216,7 +222,6 @@ async def role_inf(request_data: RoleInfo, db=Depends(get_db)):
 
 @role_router.post("/role/update", summary="角色更新==sys:role:update")
 async def user_update(request_data: RoleUpdate, db=Depends(get_db)):
-    print(jsonable_encoder(request_data))
     menu_all = menu_db.get_list(db=db, page=0)
     menu_all_data = jsonable_encoder(menu_all['dataList'])
     menus_ids = request_data.role_menus_ids
@@ -294,7 +299,6 @@ async def menu_auth_list(request_data: PageList, db=Depends(get_db), _user=Depen
                 menus_dict[str(menu.id)] = jsonable_encoder(menu)
         menus = list(menus_dict.values())
     menus = generate_tree_menu(menus)
-    print(menus)
     data = {'menus': menus, "roles": list(set(roles)), "permissions": list(set(permissions))}
     return respon_200(data=data)
 
