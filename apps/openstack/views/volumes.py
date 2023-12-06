@@ -31,7 +31,7 @@ volume_router = APIRouter(tags=['volume'])
 async def volume_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     # opensdk.cinder_activate()
     filters = {}
-    if not _user.is_superman:
+    if not _user.is_superman and _user.user_name != "cloud":
         filters['user_id'] = _user.id
     if request_data.volume_name:
         filters['volume_name'] = request_data.volume_name

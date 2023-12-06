@@ -36,7 +36,7 @@ instance_router = APIRouter(tags=['instance'])
 async def instance_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     filters = {}
     filters_exp = []
-    if not _user.is_superman:
+    if not _user.is_superman and _user.user_name != "cloud":
         filters['user_id'] = _user.id
     if request_data.instance_uuid:
         filters['instance_uuid'] = request_data.instance_uuid

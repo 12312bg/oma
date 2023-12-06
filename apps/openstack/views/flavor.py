@@ -27,7 +27,7 @@ flavor_router = APIRouter(tags=['flavor'])
 @flavor_router.post("/flavor/list", dependencies=[Depends(check_permission(["vms:flavor:list"]))], summary="类型列表")
 async def flavor_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     filters = {}
-    if not _user.is_superman:
+    if not _user.is_superman and _user.user_name != "cloud":
         filters['user_id'] = _user.id
     if request_data.name:
         filters['name'] = request_data.name

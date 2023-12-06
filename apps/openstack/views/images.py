@@ -31,7 +31,7 @@ image_router = APIRouter(tags=['images'])
 async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     filters = {}
     filters_exp = []
-    if not _user.is_superman:
+    if not _user.is_superman and _user.user_name != "cloud":
         filters['user_id'] = _user.id
     if request_data.name:
         filters['name'] = request_data.name
@@ -49,7 +49,7 @@ async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(g
     new_data = {}
     filters = {}
     filters_exp = []
-    if not _user.is_superman:
+    if not _user.is_superman and _user.user_name != "cloud":
         filters_exp.append({'name': ['user_id','visibility'], 'exp': 'or_equal', 'value': [int(_user.id),'public']})
     if request_data.name:
         filters['name'] = request_data.name
