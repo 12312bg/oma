@@ -30,12 +30,11 @@ def volume_sync(i, db, opensdk=None, update=False):
         else:
             new_data[k] = eval(f'i.{v}')
     _volume = volume_db.get_filter(db=db, filters={'volume_uuid': i.id})
-    print(_volume)
     if _volume:
         volume_db.update_one(db=db, db_obj=_volume, obj_in=new_data)
         logger.info('卷更新成功!!')
     else:
         if not update:
-            new_data['user_id'] = 1
+            # new_data['user_id'] = 1
             volume_db.create_one(db=db, obj_in=new_data)
             logger.info('卷更创建成功!!')

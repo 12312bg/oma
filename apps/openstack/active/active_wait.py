@@ -132,9 +132,10 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None, user_id=
             one_volume = volume_db.get_filter(db=db, filters={'volume_uuid': vms.attached_volumes[0]['id']})
             if one_volume:
                 volume_db.update_one(db=db, db_obj=one_volume, obj_in={'user_id': user_id})
-            volume_db.create_one(db=db, obj_in={'volume_name': 'os_disk', 'user_id': user_id, 'create_time': int(time.time()),
-                                                'volume_uuid': vms.attached_volumes[0]['id'], 'instance_uuid': '',
-                                                'status': 'available', 'is_bootable': 1})
+            else:
+                volume_db.create_one(db=db, obj_in={'volume_name': 'os_disk', 'user_id': user_id, 'create_time': int(time.time()),
+                                                    'volume_uuid': vms.attached_volumes[0]['id'], 'instance_uuid': '',
+                                                    'status': 'available', 'is_bootable': 1})
             volume_sync(vms.attached_volumes[0]['id'], db=db, opensdk=opensdk, update=True)
         if disk_data:
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': 'attaching'})
@@ -143,9 +144,10 @@ def wait_instance_create(opensdk, instance, db, db_obj, disk_data=None, user_id=
                 one_volume = volume_db.get_filter(db=db, filters={'volume_uuid': volume.id})
                 if one_volume:
                     volume_db.update_one(db=db, db_obj=one_volume, obj_in={'user_id': user_id})
-                volume_db.create_one(db=db, obj_in={'volume_name': disk.get('name', 'disk'), 'size': disk.get('size'), 'user_id': user_id,
-                                                    'create_time': int(time.time()), 'volume_uuid': volume.id, 'instance_uuid': '',
-                                                    'status': 'available'})
+                else:
+                    volume_db.create_one(db=db, obj_in={'volume_name': disk.get('name', 'disk'), 'size': disk.get('size'), 'user_id': user_id,
+                                                        'create_time': int(time.time()), 'volume_uuid': volume.id, 'instance_uuid': '',
+                                                        'status': 'available'})
                 img = volume_actives.openstack_attachment_volume(opensdk, server=vms.id, volume=volume.id)
                 volume_sync(img, db=db, update=True)
             data = instance_db.update_one(db=db, db_obj=db_obj, obj_in={'status': vms.status})

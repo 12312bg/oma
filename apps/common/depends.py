@@ -107,6 +107,13 @@ def check_permission(permission: list[str] | None = None):
     return wrapper
 
 
+def filter_user_role(user):
+    """基于用户角色筛选"""
+    filters = {}
+
+    return filters
+
+
 def check_resource(user, request):
     resource_db.get_filter(db=db, filters={'user_id': user.id})
     return True

@@ -18,7 +18,7 @@ from ..crud import instance_db, volume_db
 from ..schemas import PageList, DataInfo, DataDelete, VolumeActive, OpenstackVolumeCreate, OpenstackVolumeUpdate
 from ..openstakapis import get_openstacksdk
 from apps.openstack.active.active_wait import wait_volume_status
-from apps.common.depends import check_permission, get_active_user, insert_log
+from apps.common.depends import check_permission, get_active_user, insert_log,filter_user_role
 from apps.user.crud import users_db
 from apps.openstack.active.volume import volume_actives
 from apps.openstack.depends import check_resorce
