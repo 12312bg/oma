@@ -100,6 +100,7 @@ def generate_tree_menu(menu_obj_list, level=1, menu_type=0):
     menu_list.sort(key=lambda x: x.get("sort", 0))
     tree_menu = []
     for menu in menu_list:
+        print(menu["pid"])
         if menu["type"] == 2 and menu_type == 0:
             continue
         if menu["pid"] == 0:
