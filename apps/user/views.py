@@ -180,10 +180,12 @@ async def role_list(request_data: PageList, db=Depends(get_db), _user=Depends(ge
     #     data = role_db.get_list(db=db, page=request_data.page, size=request_data.size, filters_exp=[{'name': 'id', 'exp': 'contain', 'value': role_ids}])
     data = role_db.get_list(db=db, page=request_data.page, size=request_data.size)
     for i in data['dataList']:
+        i.disable = True
         if i.id in role_ids:
             i.disable = False
-        else:
-            i.disable = True
+        if _user.is_superman:
+            i.disable = False
+
     return respon_200(data=data)
 
 
