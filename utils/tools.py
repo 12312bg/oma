@@ -100,6 +100,7 @@ def generate_tree_menu(menu_obj_list, level=1, menu_type=0):
     menu_list.sort(key=lambda x: x.get("sort", 0))
     tree_menu = []
     for menu in menu_list:
+        print(menu)
         if menu["type"] == 2 and menu_type == 0:
             continue
         if menu["pid"] == 0:
@@ -108,8 +109,8 @@ def generate_tree_menu(menu_obj_list, level=1, menu_type=0):
         else:
             try:
                 menu_dict[menu["pid"]]["children"].append(menu)
-            except:
-                pass
+            except Exception as e:
+                print(e)
     # 对每层的子菜单按照 "sort" 字段进行排序
     for menu in tree_menu:
         sort_children(menu)

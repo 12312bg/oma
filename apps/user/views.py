@@ -288,12 +288,10 @@ async def menu_auth_list(request_data: PageList, db=Depends(get_db), _user=Depen
             roles.append(role.name)
             for menu in role.role_menus:
                 menu_permissions = menu.menu_permissions
-                print(jsonable_encoder(menu))
                 for permission in menu_permissions:
                     permissions.append(permission.identification)
                 menu.menu_permissions = menu_permissions
                 menus_dict[str(menu.id)] = jsonable_encoder(menu)
-        print(menus_dict)
         menus = list(menus_dict.values())
     menus = generate_tree_menu(menus)
     print(menus)
