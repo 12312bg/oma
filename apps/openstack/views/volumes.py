@@ -160,7 +160,7 @@ async def permission_inf(request_data: DataInfo, db=Depends(get_db), _user=Depen
     return respon_200(data=data)
 
 
-@volume_router.post("/volume/update", summary="卷更新")
+@volume_router.post("/volume/update",dependencies=[Depends(check_permission(["vms:volume:update"]))], summary="卷更新")
 async def volume_update(request_data: OpenstackVolumeUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk(db)
     for i in request_data.dataDisk:
