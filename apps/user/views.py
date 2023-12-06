@@ -174,10 +174,6 @@ async def role_list(request_data: PageList, db=Depends(get_db)):
 @role_router.post("/role/auth", summary="角色列表==sys:role:list")
 async def role_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     role_ids = [i.id for i in _user.user_roles]
-    # if _user.is_superman:
-    #     data = role_db.get_list(db=db, page=request_data.page, size=request_data.size)
-    # else:
-    #     data = role_db.get_list(db=db, page=request_data.page, size=request_data.size, filters_exp=[{'name': 'id', 'exp': 'contain', 'value': role_ids}])
     data = role_db.get_list(db=db, page=request_data.page, size=request_data.size)
     for i in data['dataList']:
         i.disable = True
@@ -272,7 +268,7 @@ async def menu_auth_list(request_data: PageList, db=Depends(get_db), _user=Depen
         data = {'menus': menus, "roles": roles, "permissions": permissions}
         return respon_2000(data=data, msg="无效的许可证,请联系管理员", code=4108)
     all_permission = permission_db.get_list(db=db, page=0)
-    if _user.id == 1:
+    if _user.is_superman:
         menus_obj = menu_db.get_list(db=db, page=0)
         for i in menus_obj['dataList']:
             permissions_ids = []
