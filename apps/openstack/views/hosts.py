@@ -60,7 +60,7 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
     return respon_200(data=data)
 
 
-@host_router.post("/host/test", dependencies=[Depends(check_permission(["vms:host:test"]))], summary="主机测试")
+@host_router.post("/host/test", dependencies=[Depends(check_permission(["vms:host:check"]))], summary="主机测试")
 async def host_test(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     host_obj = host_db.get_info(db=db, id=request_data.id)
     out, msg = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='ls', port=22)
