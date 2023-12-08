@@ -225,6 +225,7 @@ async def user_update(request_data: RoleUpdate, db=Depends(get_db)):
         menus_ids = menus_ids + find_data_above_id(menu_all_data, i)
     if menus_ids:
         menus_ids = list(set(menus_ids))
+    print(menus_ids)
     _role = role_db.get(db=db, id=request_data.id)
     data = role_db.update_one(db=db, db_obj=_role, obj_in=request_data)
     menus_obj = db.query(Menu).filter(Menu.id.in_(menus_ids)).all()

@@ -14,6 +14,8 @@ function warning() {
 kolla_path='/opt/software/oma/install/kolla'
 
 function check() {
+  systemctl stop NetworkManager
+  systemctl disable NetworkManager
   ping -W 5 -c 3 www.baidu.com >/dev/null 2>&1
   if [ $? -eq 0 ]; then
     success "外网 === OK^OK ==="
@@ -39,7 +41,6 @@ function base_install() {
   if ! grep -q "host_key_checking  =  False" /etc/ansible/ansible.cfg; then
     sed -i '/\[defaults\]/a host_key_checking  =  False' /etc/ansible/ansible.cfg
   fi
-
 }
 
 function kolla_install() {
