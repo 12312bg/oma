@@ -15,6 +15,13 @@ openstack quota set \
 admin
 net_group=`openstack security group list|awk '{print $2}'| grep -vE '^ID|^ |^$'`
 openstack security group rule create --protocol icmp --dst-port -1 --remote-ip 0.0.0.0/0  $net_group
+openstack security group rule create --ingress --protocol icmp --dst-port -1 --remote-ip 0.0.0.0/0 default
+openstack security group rule create --egress --protocol icmp --dst-port -1 --remote-ip 0.0.0.0/0 default
+openstack security group rule create --ingress --protocol tcp --remote-ip 0.0.0.0/0 default
+openstack security group rule create --egress --protocol tcp --remote-ip 0.0.0.0/0 default
+openstack security group rule create --ingress --protocol udp --remote-ip 0.0.0.0/0 default
+openstack security group rule create --egress --protocol udp --remote-ip 0.0.0.0/0 default
+
 poid=$(openstack project list | grep admin | cut -b 3-34)
 usid=$(openstack user list | grep cinder | cut -b 3-34)
 sed -i "/\[DEFAULT\]/a cinder_internal_tenant_project_id = ${poid}" /etc/kolla/cinder-volume/cinder.conf

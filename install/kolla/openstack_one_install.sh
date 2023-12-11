@@ -84,7 +84,7 @@ function base_os_one() {
     pvcreate "${disk}p4"
     vgcreate cinder-volumes "${disk}p4"
   fi
-
+  partprobe
 }
 function openstack_base_init() {
   ansible-playbook -i /opt/software/oma/install/kolla/multinode /opt/software/oma/install/kolla/scripts/openstack_init.yml  --limit '!localhost'
