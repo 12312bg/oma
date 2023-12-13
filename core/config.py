@@ -59,6 +59,7 @@ class Settings(BaseSettings):
     GLOBAL_ENCODING: str = 'utf-8'
     COOKIE_NOT_CHECK = ['/api/v1/instance/list1']
 
+
     # 数据库Mysql
     DATABASE_ECHO: bool = False
     # DATABASE_URI: str = "mysql+pymysql://bfdadmin:bfd123@172.16.12.20:3306/oma?charset=utf8mb4"
