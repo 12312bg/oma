@@ -55,10 +55,9 @@ def sync_netport(db, opensdk, update=False):
 
 
 def sync_net_group(db, opensdk, update=False, two=False):
-
     admin_project = opensdk.conn.list_projects(name_or_id='admin')
     admin_project_id = admin_project[0].id
-    groups = network_active.group_list(opensdk)
+    groups = network_active.group_list(opensdk, project_id=admin_project_id)
     groups_list = []
     for i in groups:
         if i.project_id == admin_project_id:
