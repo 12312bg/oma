@@ -10,8 +10,9 @@ def ansible_host(host, group, sources, active='add'):
     host_list = groups.get(group)
     with open(sources, 'r') as file:
         content = file.readlines()
-    f = open('/data/apps/oma/install/kolla/multinode', 'w')
+    f = open(sources, 'w')
     for i in content:
+        f.write(i)
         if i.strip() == '[compute]' or i.strip() == '[storage]':
             if host['ip'] not in host_list:
                 f.write(f'{host["ip"]} ansible_port={host["ansible_ssh_port"]} ansible_ssh_pass={host["ansible_ssh_pass"]}' + '\n' )
