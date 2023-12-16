@@ -96,6 +96,10 @@ function openstack_install() {
   kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml deploy
   kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml post-deploy
 }
+function kolla_install_deploy() {
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml deploy
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml post-deploy
+}
 function openstack_update() {
   kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml upgrade
 }
@@ -147,6 +151,9 @@ base_os_one)
 openstack_install)
   openstack_install
   success "openstack安装成功"
+  ;;
+kolla_install_deploy)
+  kolla_install_deploy
   ;;
 openstack_client)
   openstack_client
@@ -214,6 +221,7 @@ all)
   8.all
   9.openstack_reconfigure
   10.nova_install"
+  11.kolla_install_deploy
   exit 2
   ;;
 esac
