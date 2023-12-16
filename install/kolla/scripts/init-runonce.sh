@@ -29,6 +29,7 @@ echo $poid $usid
 openstack-config --set /etc/kolla/cinder-volume/cinder.conf DEFAULT cinder_internal_tenant_project_id $poid
 openstack-config --set /etc/kolla/cinder-volume/cinder.conf DEFAULT cinder_internal_tenant_user_id $usid
 openstack-config --set /etc/kolla/cinder-volume/cinder.conf DEFAULT cinder_internal_tenant_user_id $usid
+openstack-config --set  /etc/kolla/nova-libvirt/libvirtd.conf '' listen_addr "0.0.0.0"
 #sed -i '/\[lvm-1\]/a image_volume_cache_max_size_gb = 100\n\image_volume_cache_max_count = 5\n\image_volume_cache_enabled = True' /etc/kolla/cinder-volume/cinder.conf
 
 openstack service list
