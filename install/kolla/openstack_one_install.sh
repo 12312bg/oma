@@ -173,6 +173,7 @@ openstack_client)
   ;;
 openstack_reconfigure)
   openstack_update
+  openstack_init
   ;;
 nova_install)
   nova_install
