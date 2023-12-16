@@ -115,7 +115,11 @@ function nova_install() {
   kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml deploy -t cinder
   kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml deploy -t nova
 }
-
+function openstack_init() {
+    yum install -y python-openstackclient openstack-utils
+    \cp $kolla_path/admin-openrc.sh /
+    bash $kolla_path/scripts/init-runonce.sh
+}
 function openstack_client() {
   if [ -f "$kolla_path/admin-openrc.sh" ]; then
     docker rm -f openstack_client > /dev/null 2>&1
@@ -159,6 +163,9 @@ openstack_install)
   ;;
 kolla_install_deploy)
   kolla_install_deploy
+  ;;
+openstack_init)
+  openstack_init
   ;;
 openstack_client)
   openstack_client
@@ -222,11 +229,12 @@ all)
   4.kolla_install
   5.docker_install
   6.openstack_install
-  7.openstack_client
-  8.all
-  9.openstack_reconfigure
-  10.nova_install
-  11.kolla_install_deploy"
+  7.openstack_init
+  8.openstack_client
+  9.all
+  10.openstack_reconfigure
+  11.nova_install
+  12.kolla_install_deploy"
   exit 2
   ;;
 esac
