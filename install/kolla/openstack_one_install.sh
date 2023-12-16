@@ -41,6 +41,7 @@ function base_install() {
   if ! grep -q "host_key_checking  =  False" /etc/ansible/ansible.cfg; then
     sed -i '/\[defaults\]/a host_key_checking  =  False' /etc/ansible/ansible.cfg
   fi
+  rm -rf $kolla_path/admin-openrc.sh >/dev/null 2>&1
 }
 
 function kolla_install() {
@@ -97,6 +98,7 @@ function openstack_install() {
   kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml post-deploy
 }
 function kolla_install_deploy() {
+  rm -rf $kolla_path/admin-openrc.sh >/dev/null 2>&1
   kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml deploy
   kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml post-deploy
 }
