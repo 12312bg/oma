@@ -116,13 +116,14 @@ function nova_install() {
 
 function openstack_client() {
   if [ -f "$kolla_path/admin-openrc.sh" ]; then
-    docker run -d --name client \
+    docker rm -f openstack_client > /dev/null 2>&1
+    docker run -d --name openstack_client \
       --restart always \
       -v /etc/kolla/:/etc/kolla/ \
       -v $kolla_path/admin-openrc.sh:/admin-openrc.sh:ro \
       -v $kolla_path/scripts/init-runonce.sh:/init-runonce.sh:rw \
       kolla/centos-binary-openstack-base:train sleep infinity
-    docker exec -it client bash /init-runonce.sh
+    docker exec -it openstack_client bash /init-runonce.sh
   else
     success '_-_'
   fi
