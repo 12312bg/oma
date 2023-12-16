@@ -25,8 +25,9 @@ openstack security group rule create --egress --protocol udp --remote-ip 0.0.0.0
 poid=$(openstack project list | grep admin | cut -b 3-34)
 usid=$(openstack user list | grep cinder | cut -b 3-34)
 echo $poid $usid
-sed -i "/\[DEFAULT\]/a cinder_internal_tenant_project_id = ${poid}" /etc/kolla/cinder-volume/cinder.conf
-sed -i "/\[DEFAULT\]/a cinder_internal_tenant_user_id =  ${usid}" /etc/kolla/cinder-volume/cinder.conf
-sed -i '/\[lvm-1\]/a image_volume_cache_max_size_gb = 100\n\image_volume_cache_max_count = 5\n\image_volume_cache_enabled = True' /etc/kolla/cinder-volume/cinder.conf
+openstack-config --set /etc/kolla/cinder-volume/cinder.conf DEFAULT cinder_internal_tenant_project_id $poid
+openstack-config --set /etc/kolla/cinder-volume/cinder.conf DEFAULT cinder_internal_tenant_user_id $usid
+openstack-config --set /etc/kolla/cinder-volume/cinder.conf DEFAULT cinder_internal_tenant_user_id $usid
+#sed -i '/\[lvm-1\]/a image_volume_cache_max_size_gb = 100\n\image_volume_cache_max_count = 5\n\image_volume_cache_enabled = True' /etc/kolla/cinder-volume/cinder.conf
 
 openstack service list
