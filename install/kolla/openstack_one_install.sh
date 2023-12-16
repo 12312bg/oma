@@ -35,6 +35,8 @@ function check() {
 function base_install() {
   yum install epel-release -y
   yum install -y python-devel libffi-devel gcc openssl-devel libselinux-python git wget vim yum-utils python-pip ansible
+  yum install -y centos-release-openstack-train
+  yum install -y python-openstackclient openstack-utils
   if ! grep -q "ask_pass  =  False" /etc/ansible/ansible.cfg; then
     sed -i '/\[defaults\]/a ask_pass  =  False' /etc/ansible/ansible.cfg
   fi
