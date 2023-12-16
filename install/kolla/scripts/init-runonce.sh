@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+yum install openstack-utils -y
 source /admin-openrc.sh
 openstack quota set \
 --ram -1 \
