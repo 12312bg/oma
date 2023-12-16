@@ -222,8 +222,8 @@ all)
   7.openstack_client
   8.all
   9.openstack_reconfigure
-  10.nova_install"
-  11.kolla_install_deploy
+  10.nova_install
+  11.kolla_install_deploy"
   exit 2
   ;;
 esac
