@@ -119,6 +119,7 @@ function openstack_init() {
     yum install -y python-openstackclient openstack-utils
     \cp $kolla_path/admin-openrc.sh /
     bash $kolla_path/scripts/init-runonce.sh
+    docker restart nova_libvirt
 }
 function openstack_client() {
   if [ -f "$kolla_path/admin-openrc.sh" ]; then
@@ -134,6 +135,7 @@ function openstack_client() {
     success '_-_'
   fi
   docker restart cinder_volume
+  docker restart nova_libvirt
 }
 case "$1" in
 check)
