@@ -113,9 +113,7 @@ function nova_install() {
   kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml bootstrap-servers
   kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml prechecks
   kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml pull
-  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml deploy -t neutron
-  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml deploy -t cinder
-  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml deploy -t nova
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml deploy
 }
 function openstack_init() {
     yum install -y python-openstackclient openstack-utils
