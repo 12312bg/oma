@@ -124,7 +124,6 @@ function app_install_prometheus() {
   success '8.===============install_prometheus start ==============='
   docker ps --all |grep hyt_prometheus >/dev/null
   if [ $? -eq 0 ];then
-    \cp -r $work_path/oma/install/prometheus/* $work_path/data/prometheus/
     docker restart hyt_prometheus
     success '8.===============install_prometheus start ==============='
   else
