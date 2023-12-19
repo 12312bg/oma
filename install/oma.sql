@@ -11,7 +11,7 @@
  Target Server Version : 50744
  File Encoding         : 65001
 
- Date: 13/12/2023 15:13:35
+ Date: 18/12/2023 16:13:25
 */
 
 SET NAMES utf8mb4;
@@ -309,7 +309,13 @@ CREATE TABLE `openstack_resources`  (
   `volume_number` int(11) NULL DEFAULT NULL COMMENT '卷/个',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_openstack_resources_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of openstack_resources
+-- ----------------------------
+INSERT INTO `openstack_resources` VALUES (1, 1, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `openstack_resources` VALUES (2, 1, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL);
 
 -- ----------------------------
 -- Table structure for openstack_subnet
@@ -391,7 +397,7 @@ CREATE TABLE `rbac_menu`  (
   `redirect` varchar(320) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '路由名称',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_rbac_menu_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 150 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 152 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_menu
@@ -508,6 +514,8 @@ INSERT INTO `rbac_menu` VALUES (146, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 13, 2, 
 INSERT INTO `rbac_menu` VALUES (147, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 14, 2, '', 1702450098, NULL, NULL, NULL, '端口删除', 149, NULL);
 INSERT INTO `rbac_menu` VALUES (148, 'subnet', NULL, NULL, 0, 1, 1, 0, 1, 0, 7, 1, 'subnet', 1702450098, NULL, NULL, '/subnet', '子网列表', 49, NULL);
 INSERT INTO `rbac_menu` VALUES (149, 'netport', NULL, NULL, 0, 1, 1, 0, 1, 0, 6, 1, '/netport', 1702450098, NULL, NULL, '/netport', '网络端口列表', 49, NULL);
+INSERT INTO `rbac_menu` VALUES (150, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 16, 2, '', 1702870850, NULL, NULL, NULL, '端口关联', 149, NULL);
+INSERT INTO `rbac_menu` VALUES (151, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 17, 2, '', 1702870850, NULL, NULL, NULL, '端口分离', 149, NULL);
 
 -- ----------------------------
 -- Table structure for rbac_menus_permissions
@@ -523,7 +531,7 @@ CREATE TABLE `rbac_menus_permissions`  (
   INDEX `ix_rbac_menus_permissions_id`(`id`) USING BTREE,
   CONSTRAINT `rbac_menus_permissions_ibfk_1` FOREIGN KEY (`menus_id`) REFERENCES `rbac_menu` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `rbac_menus_permissions_ibfk_2` FOREIGN KEY (`permission_id`) REFERENCES `rbac_permission` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 116 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 121 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_menus_permissions
@@ -590,7 +598,6 @@ INSERT INTO `rbac_menus_permissions` VALUES (67, 111, 131);
 INSERT INTO `rbac_menus_permissions` VALUES (68, 112, 132);
 INSERT INTO `rbac_menus_permissions` VALUES (69, 113, 133);
 INSERT INTO `rbac_menus_permissions` VALUES (70, 114, 134);
-INSERT INTO `rbac_menus_permissions` VALUES (71, 115, 82);
 INSERT INTO `rbac_menus_permissions` VALUES (72, 116, 78);
 INSERT INTO `rbac_menus_permissions` VALUES (73, 117, 79);
 INSERT INTO `rbac_menus_permissions` VALUES (74, 118, 80);
@@ -633,6 +640,11 @@ INSERT INTO `rbac_menus_permissions` VALUES (112, 146, 107);
 INSERT INTO `rbac_menus_permissions` VALUES (113, 147, 106);
 INSERT INTO `rbac_menus_permissions` VALUES (114, 148, 98);
 INSERT INTO `rbac_menus_permissions` VALUES (115, 149, 104);
+INSERT INTO `rbac_menus_permissions` VALUES (116, 150, 109);
+INSERT INTO `rbac_menus_permissions` VALUES (117, 150, 104);
+INSERT INTO `rbac_menus_permissions` VALUES (118, 151, 104);
+INSERT INTO `rbac_menus_permissions` VALUES (119, 151, 110);
+INSERT INTO `rbac_menus_permissions` VALUES (120, 115, 77);
 
 -- ----------------------------
 -- Table structure for rbac_permission

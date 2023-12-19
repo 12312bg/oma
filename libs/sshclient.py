@@ -16,29 +16,21 @@ def ssh_execute_command(hostname, username, password, command, port=22):
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
 
     try:
-        # 连接远程服务器
         client.connect(hostname, username=username, password=password, port=port)
         # 执行命令
         stdin, stdout, stderr = client.exec_command(command)
-        # 获取命令执行结果
+        exit_status = stdout.channel.recv_exit_status()
         output = stdout.read()
         error = stderr.read()
-        # 打印执行结果
-
-        print(output.decode())  # 输出命令执行结果
-        print(error.decode())  # 输出错误信息
         client.close()
-        return output.decode(), error.decode()
+        return output.decode(), error.decode(), exit_status
     except paramiko.AuthenticationException:
-        print("认证失败，请检查用户名和密码。")
-        return False, "主机认证失败，请检查用户名和密码。"
+        return False, "主机认证失败，请检查用户名和密码。", 1
     except paramiko.SSHException as ssh_exception:
-        print(f"SSH连接错误：{ssh_exception}")
-        return False, f"SSH连接错误：{ssh_exception}"
+        return False, f"SSH连接错误：{ssh_exception}", 1
     except Exception as e:
         print(e)
-        client.close()
-        return False, '主机测试登录失败'
+        return False, '主机测试登录失败', 1
     finally:
         # 关闭SSH连接
         client.close()

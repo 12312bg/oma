@@ -30,12 +30,15 @@ async def host_list(request_data: PageList, db=Depends(get_db), _user=Depends(ge
 async def host_add(request_data: OpenstackHostCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     request_data.user_id = _user.id
     request_data.status = 'ready'
-    out, msg = ssh_execute_command(hostname=request_data.host_ip, username=request_data.os_user, password=request_data.os_password, command='ls',
-                                   port=22)
-    if isinstance(out, str):
+    host_obj = host_db.get_filter(db=db, filters={'name': request_data.name})
+    if host_obj:
+        return respon_2000(data='', code=41012, msg='主机名称已存在')
+    hostname_cmd = f"hostnamectl set-hostname {request_data.name}"
+    out, msg, status = ssh_execute_command(hostname=request_data.host_ip, username=request_data.os_user, password=request_data.os_password, command=hostname_cmd, port=22)
+    if status == 0:
         request_data.status = 'ready'
     else:
-        request_data.status = 'error'
+        return respon_2000(data='', code=41012, msg='主机连接异常,请检查IP地址,用户和密码')
     data = host_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 
@@ -56,6 +59,8 @@ async def host_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends(get
 @host_router.post("/host/update", dependencies=[Depends(check_permission(["vms:host:update"]))], summary="主机更新")
 async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     host_obj = host_db.get(db=db, id=request_data.id)
+    hostname_cmd = f"hostnamectl set-hostname {host_obj.name}"
+    ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command=hostname_cmd, port=22)
     data = host_db.update_one(db=db, db_obj=host_obj, obj_in=request_data)
     return respon_200(data=data)
 
@@ -63,8 +68,8 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
 @host_router.post("/host/test", dependencies=[Depends(check_permission(["vms:host:check"]))], summary="主机测试")
 async def host_test(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     host_obj = host_db.get_info(db=db, id=request_data.id)
-    out, msg = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='ls', port=22)
-    if isinstance(out, str):
+    out, msg, status = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='ls', port=22)
+    if status == 0:
         if host_obj.status not in ['enabled', 'disabled']:
             host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'ready'})
         return respon_200(data=host_obj, msg='检查完成')
@@ -92,8 +97,9 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
 @host_router.post("/host/install", dependencies=[Depends(check_permission(["vms:host:install"]))], summary="主机安装")
 async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     host_obj = host_db.get(db=db, id=request_data.id)
-    out, msg = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='ls', port=22)
-    if not isinstance(out, str):
+    hostname_cmd = f"hostnamectl set-hostname {host_obj.name}"
+    out, msg, status = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command=hostname_cmd, port=22)
+    if status != 0:
         host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'error'})
         return respon_200(data=host_obj, code=5001, msg=msg)
     host = {
@@ -104,9 +110,7 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
     }
     ansible_host(host=host, group='compute', sources='/opt/software/oma/install/kolla/multinode')
     install_cmd = 'cd /opt/software/oma/install/kolla && bash /opt/software/oma/install/kolla/openstack_one_install.sh nova_install >> /opt/software/oma/install/kolla/install.log 2>&1 &'
-    vg_cmd = 'cd /opt/software/oma/install/kolla && ansible-playbook -i /opt/software/oma/install/kolla/multinode /opt/software/oma/install/kolla/scripts/vg_create.yml >> /opt/software/oma/install/kolla/install.log 2>&1 &'
-    ini_cmd = 'ansible-playbook -i /opt/software/oma/install/kolla/multinode /opt/software/oma/install/kolla/scripts/openstack_init.yml  --limit !localhost >> /opt/software/oma/install/kolla/install.log 2>&1 &'
-    os.system(ini_cmd)
+    # vg_cmd = 'cd /opt/software/oma/install/kolla && ansible-playbook -i /opt/software/oma/install/kolla/multinode /opt/software/oma/install/kolla/scripts/vg_create.yml >> /opt/software/oma/install/kolla/install.log 2>&1 &'
     os.system(install_cmd)
     host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'installing'})
     return respon_200(data='data')
