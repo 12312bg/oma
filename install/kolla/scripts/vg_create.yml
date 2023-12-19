@@ -12,3 +12,4 @@
         pvcreate "${disk}p4"
         vgcreate cinder-volumes "${disk}p4"
       fi
+      partprobe
