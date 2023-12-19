@@ -19,6 +19,7 @@ enable_nova: "yes"
 enable_cinder: "yes"
 enable_openvswitch: "yes"
 enable_mariadb: "yes"
+neutron_plugin_agent: "openvswitch"
 ####################################################################################################################
 # docker registry配置 
 

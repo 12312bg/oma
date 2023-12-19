@@ -50,3 +50,13 @@
         fi
         docker restart cinder_volume
         docker restart nova_libvirt
+
+    - name: ovs add
+      shell: |
+        docker exec -ti openvswitch_vswitchd ovs-vsctl add-br br-ex
+        docker exec -ti openvswitch_vswitchd ovs-vsctl add-br br-ex
+        ovs-vsctl add-port br-ex eno2
+
+    - name: restart ovs
+      shell: |
+        docker restart neutron_openvswitch_agent
