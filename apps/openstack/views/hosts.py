@@ -56,9 +56,8 @@ async def host_add(request_data: OpenstackHostCreate, db=Depends(get_db), _user=
             }
         }
     ]
-    f = open(f'/opt/software/oma/install/prometheus/targets/{request_data.name}.json', 'w')
-    f.write(json.dumps(export_data))
-    f.close()
+    with open(f'/opt/software/oma/install/prometheus/targets/{request_data.name}.json', 'w') as file:
+        json.dump(export_data, file)
     data = host_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 
