@@ -1,0 +1,52 @@
+---
+- hosts: all
+  gather_facts: no
+  tasks:
+    - name: install node export
+      shell: |
+        docker ps --all |grep hyt_node_exporter >/dev/null
+        if [ $? -eq 0 ];then
+          docker start hyt_node_exporter
+          success '9.===============install_node_exporter 已部署==============='
+        else
+          docker run -ti -d --net=host --name hyt_node_exporter --restart=always prom/node-exporter
+          success '9.===============install_node_exporter==============='
+        fi
+    - name: scp kvm export tar
+      copy: src=/opt/software/oma/install/prometheus/kvm_exporter_image.tar dest=/tmp/ mode=0644 owner=root group=root
+    - name: scp admin-openrc.sh
+      copy: src=/opt/software/oma/install/kolla/admin-openrc.sh dest=/admin-openrc.sh mode=0644 owner=root group=root
+    - name: scp
+      copy: src=/opt/software/oma/install/kolla/scripts/node-init-runonce.sh dest=/ mode=0644 owner=root group=root
+    - name: install kvm export
+      shell: |
+        docker ps --all |grep hyt_kvm_exporter >/dev/null
+        if [ $? -eq 0 ];then
+          docker start hyt_kvm_exporter
+          success '10.===============install_kvm_exporter 已部署==============='
+        else
+          if [ -f "/tmp/kvm_exporter_image.tar" ];then
+            docker load -i /tmp/kvm_exporter_image.tar
+            docker run -ti -d --net=host --name hyt_kvm_exporter --restart=always kvm_exporter:v2
+            success '10.===============install_kvm_exporter end================='
+          else
+            error '10.===============kvm_exporter_image.tar 不存在================='
+          fi
+        fi
+
+    - name: install openstack client
+      shell: |
+        if [ -f "/admin-openrc.sh" ]; then
+          docker rm -f openstack_client > /dev/null 2>&1
+          docker run -d --name openstack_client \
+            --restart always \
+            -v /etc/kolla/:/etc/kolla/ \
+            -v /admin-openrc.sh:/admin-openrc.sh:ro \
+            -v /node-init-runonce.sh:/init-runonce.sh:rw \
+            kolla/centos-binary-openstack-base:train sleep infinity
+          docker exec -it openstack_client bash /init-runonce.sh
+        else
+          success '_-_'
+        fi
+        docker restart cinder_volume
+        docker restart nova_libvirt

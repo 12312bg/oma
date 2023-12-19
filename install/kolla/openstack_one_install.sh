@@ -114,6 +114,11 @@ function nova_install() {
   kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml prechecks
   kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml pull
   kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml deploy
+  kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml post-deploy
+  ansible-playbook -i /opt/software/oma/install/kolla/multinode /opt/software/oma/install/kolla/scripts/openstack_end.yml  --limit !localhost
+}
+function post_deploy() {
+    kolla-ansible -i $kolla_path/multinode --configdir $kolla_path --passwords $kolla_path/passwords.yml post-deploy
 }
 function openstack_init() {
     yum install -y python-openstackclient openstack-utils
@@ -168,6 +173,9 @@ kolla_install_deploy)
   ;;
 openstack_init)
   openstack_init
+  ;;
+post_deploy)
+  post_deploy
   ;;
 openstack_client)
   openstack_client
