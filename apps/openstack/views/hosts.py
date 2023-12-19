@@ -6,7 +6,7 @@
 @version:  1.0
 @Desc   :  None
 """
-import os
+import os, json
 from fastapi import APIRouter, Depends, HTTPException
 from db.database import get_db
 from utils.response import respon_200, respon_2000
@@ -39,6 +39,25 @@ async def host_add(request_data: OpenstackHostCreate, db=Depends(get_db), _user=
         request_data.status = 'ready'
     else:
         return respon_2000(data='', code=41012, msg='主机连接异常,请检查IP地址,用户和密码')
+    export_data = [
+        {
+            "targets": [f"{host_obj.host_ip}:8100"],
+            "labels": {
+                "ip": {host_obj.host_ip},
+                "job": "kvm_exporter"
+            }
+        },
+        {
+            "targets": [f"{host_obj.host_ip}:9100"],
+            "labels": {
+                "ip": {host_obj.host_ip},
+                "job": "node_exporter"
+            }
+        }
+    ]
+    f = open(f'/opt/software/oma/install/prometheus/targets/{host_obj.name}.json', 'w')
+    f.write(json.dumps(export_data))
+    f.close()
     data = host_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 
