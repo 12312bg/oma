@@ -16,7 +16,7 @@ def ssh_execute_command(hostname, username, password, command, port=22):
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
 
     try:
-        client.connect(hostname, username=username, password=password, port=port)
+        client.connect(hostname, username=username, password=password, port=port,timeout=30)
         # 执行命令
         stdin, stdout, stderr = client.exec_command(command)
         exit_status = stdout.channel.recv_exit_status()
