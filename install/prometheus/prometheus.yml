@@ -13,17 +13,16 @@ rule_files:
 # - "second_rules.yml"
 scrape_configs:
   # The job name is added as a label `job=<job_name>` to any timeseries scraped from this config.
-  - job_name: "node_export"
+  - job_name: "localhost"
     static_configs:
       - targets: [ "127.0.0.1:9100" ]
         labels:
-          ip: 127.0.0.1
-
-  - job_name: "node_export"
-    static_configs:
+          ip: 127.0.0.1,
+          job: "node_export"
       - targets: [ "127.0.0.1:8100" ]
         labels:
-          ip: "127.0.0.1"
+          ip: "127.0.0.1",
+          job: "kvm_export"
 
   - job_name: "instances"
     file_sd_configs:
