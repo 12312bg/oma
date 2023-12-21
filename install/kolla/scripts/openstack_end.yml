@@ -7,10 +7,8 @@
         docker ps --all |grep hyt_node_exporter >/dev/null
         if [ $? -eq 0 ];then
           docker start hyt_node_exporter
-          success '9.===============install_node_exporter 已部署==============='
         else
           docker run -ti -d --net=host --name hyt_node_exporter --restart=always prom/node-exporter
-          success '9.===============install_node_exporter==============='
         fi
     - name: scp kvm export tar
       copy: src=/opt/software/oma/install/prometheus/kvm_exporter_image.tar dest=/tmp/ mode=0644 owner=root group=root
@@ -23,14 +21,12 @@
         docker ps --all |grep hyt_kvm_exporter >/dev/null
         if [ $? -eq 0 ];then
           docker start hyt_kvm_exporter
-          success '10.===============install_kvm_exporter 已部署==============='
         else
           if [ -f "/tmp/kvm_exporter_image.tar" ];then
             docker load -i /tmp/kvm_exporter_image.tar
             docker run -ti -d --net=host --name hyt_kvm_exporter --restart=always kvm_exporter:v2
-            success '10.===============install_kvm_exporter end================='
           else
-            error '10.===============kvm_exporter_image.tar 不存在================='
+            pass
           fi
         fi
 
@@ -53,7 +49,6 @@
 
     - name: ovs add
       shell: |
-        docker exec -ti openvswitch_vswitchd ovs-vsctl add-br br-ex
         docker exec -ti openvswitch_vswitchd ovs-vsctl add-br br-ex
         ovs-vsctl add-port br-ex eno2
 
