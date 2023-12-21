@@ -29,5 +29,5 @@ echo $poid $usid
 openstack-config --set /etc/kolla/cinder-volume/cinder.conf DEFAULT cinder_internal_tenant_project_id $poid
 openstack-config --set /etc/kolla/cinder-volume/cinder.conf DEFAULT cinder_internal_tenant_user_id $usid
 openstack-config --set /etc/kolla/cinder-volume/cinder.conf DEFAULT cinder_internal_tenant_user_id $usid
-openstack-config --set  /etc/kolla/nova-libvirt/libvirtd.conf '' listen_addr "0.0.0.0"
+openstack-config --set  /etc/kolla/nova-libvirt/libvirtd.conf '' listen_addr '"0.0.0.0"'
 openstack service list
