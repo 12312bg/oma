@@ -50,7 +50,7 @@
     - name: ovs add
       shell: |
         docker exec -ti openvswitch_vswitchd ovs-vsctl add-br br-ex
-        ovs-vsctl add-port br-ex eno2
+        docker exec -ti openvswitch_vswitchd ovs-vsctl add-port br-ex eno2
 
     - name: restart ovs
       shell: |
