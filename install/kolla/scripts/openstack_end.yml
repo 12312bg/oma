@@ -17,7 +17,7 @@
     - name: scp admin-openrc.sh
       copy: src=/opt/software/oma/install/kolla/admin-openrc.sh dest=/admin-openrc.sh mode=0644 owner=root group=root
     - name: scp
-      copy: src=/opt/software/oma/install/kolla/scripts/node-init-runonce.sh dest=/ mode=0644 owner=root group=root
+      copy: src=/opt/software/oma/install/kolla/scripts/init-runonce.sh dest=/ mode=0644 owner=root group=root
     - name: install kvm export
       shell: |
         docker ps --all |grep hyt_kvm_exporter >/dev/null
@@ -42,7 +42,7 @@
             --restart always \
             -v /etc/kolla/:/etc/kolla/ \
             -v /admin-openrc.sh:/admin-openrc.sh:ro \
-            -v /node-init-runonce.sh:/init-runonce.sh:rw \
+            -v /init-runonce.sh:/init-runonce.sh:rw \
             kolla/centos-binary-openstack-base:train sleep infinity
           docker exec -it openstack_client bash /init-runonce.sh
         else

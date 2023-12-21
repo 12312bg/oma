@@ -15,13 +15,13 @@ openstack quota set \
 --snapshots -1 \
 admin
 net_group=`openstack security group list|awk '{print $2}'| grep -vE '^ID|^ |^$'`
-openstack security group rule create --protocol icmp --dst-port -1 --remote-ip 0.0.0.0/0  $net_group
-openstack security group rule create --ingress --protocol icmp --dst-port -1 --remote-ip 0.0.0.0/0 default
-openstack security group rule create --egress --protocol icmp --dst-port -1 --remote-ip 0.0.0.0/0 default
-openstack security group rule create --ingress --protocol tcp --remote-ip 0.0.0.0/0 default
-openstack security group rule create --egress --protocol tcp --remote-ip 0.0.0.0/0 default
-openstack security group rule create --ingress --protocol udp --remote-ip 0.0.0.0/0 default
-openstack security group rule create --egress --protocol udp --remote-ip 0.0.0.0/0 default
+openstack security group rule create --protocol icmp --dst-port -1 --remote-ip 0.0.0.0/0  $net_group >/dev/null 2>&1
+openstack security group rule create --ingress --protocol icmp --dst-port -1 --remote-ip 0.0.0.0/0 default >/dev/null 2>&1
+openstack security group rule create --egress --protocol icmp --dst-port -1 --remote-ip 0.0.0.0/0 default >/dev/null 2>&1
+openstack security group rule create --ingress --protocol tcp --remote-ip 0.0.0.0/0 default >/dev/null 2>&1
+openstack security group rule create --egress --protocol tcp --remote-ip 0.0.0.0/0 default >/dev/null 2>&1
+openstack security group rule create --ingress --protocol udp --remote-ip 0.0.0.0/0 default >/dev/null 2>&1
+openstack security group rule create --egress --protocol udp --remote-ip 0.0.0.0/0 default >/dev/null 2>&1
 
 poid=$(openstack project list | grep admin | cut -b 3-34)
 usid=$(openstack user list | grep cinder | cut -b 3-34)
@@ -30,6 +30,4 @@ openstack-config --set /etc/kolla/cinder-volume/cinder.conf DEFAULT cinder_inter
 openstack-config --set /etc/kolla/cinder-volume/cinder.conf DEFAULT cinder_internal_tenant_user_id $usid
 openstack-config --set /etc/kolla/cinder-volume/cinder.conf DEFAULT cinder_internal_tenant_user_id $usid
 openstack-config --set  /etc/kolla/nova-libvirt/libvirtd.conf '' listen_addr "0.0.0.0"
-#sed -i '/\[lvm-1\]/a image_volume_cache_max_size_gb = 100\n\image_volume_cache_max_count = 5\n\image_volume_cache_enabled = True' /etc/kolla/cinder-volume/cinder.conf
-
 openstack service list
