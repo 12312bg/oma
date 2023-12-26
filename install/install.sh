@@ -41,7 +41,7 @@ function app_install_base() {
   success '3.===============App install Base start==============='
   which /usr/bin/node >/dev/null 2>&1
   if [ $? -eq 0 ];then
-    software 'node ===OK^^OK==='
+    success 'node ===OK^^OK==='
   else
     yum install nodejs-16.19.1 -y
   fi
@@ -49,13 +49,13 @@ function app_install_base() {
 
   which /usr/bin/pnpm >/dev/null 2>&1
   if [ $? -eq 0 ];then
-    software 'pnpm ===OK^^OK==='
+    success 'pnpm ===OK^^OK==='
   else
     npm install pnpm -g
   fi
   which /usr/bin/pm2 >/dev/null 2>&1
   if [ $? -eq 0 ];then
-    software 'pm2 ===OK^^OK==='
+    success 'pm2 ===OK^^OK==='
   else
     npm install pm2 -g
   fi
