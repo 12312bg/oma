@@ -156,8 +156,8 @@ async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
             return respon_2000(data='', msg='prometheus没有启动', code=5003)
         start_time = parse_datetime("2h")
         end_time = parse_datetime("now")
-        query_total = f"kvm_mem_total{{instance_uuid='{request_data.instance_uuid}',job='kvm_exporter'}}"
-        query_used = f"kvm_mem_used{{instance_uuid='{request_data.instance_uuid}',job='kvm_exporter'}}"
+        query_total = f"kvm_mem_total{{instance_uuid='{request_data.instance_uuid}',job='kvm_export'}}"
+        query_used = f"kvm_mem_used{{instance_uuid='{request_data.instance_uuid}',job='kvm_export'}}"
         total = prometheus.get_query_range(query_total, start_time, end_time, step='15')
         used = prometheus.get_query_range(query_used, start_time, end_time, step='15')
         new = prometheus.get_query(query_total)
@@ -181,7 +181,7 @@ async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
             return respon_2000(data='', msg='prometheus没有启动', code=5003)
         start_time = parse_datetime("2h")
         end_time = parse_datetime("now")
-        query = f"avg(rate(kvm_cpu_time{{instance_uuid='{request_data.instance_uuid}',job='kvm_exporter'}}[1m])) by (instance)"
+        query = f"avg(rate(kvm_cpu_time{{instance_uuid='{request_data.instance_uuid}',job='kvm_export'}}[1m])) by (instance)"
         ret = prometheus.get_query_range(query, start_time, end_time, step='30')
         new = prometheus.get_query(query)
         if ret and new:
@@ -203,8 +203,8 @@ async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
         prometheus = PrometheusApi(url=url)
         if not prometheus.is_active():
             return respon_2000(data='', msg='prometheus没有启动', code=5003)
-        query_used = f"kvm_disk_used{{instance_uuid='{request_data.instance_uuid}',job='kvm_exporter'}}"
-        query_total = f"kvm_disk_total{{instance_uuid='{request_data.instance_uuid}',job='kvm_exporter'}}"
+        query_used = f"kvm_disk_used{{instance_uuid='{request_data.instance_uuid}',job='kvm_export'}}"
+        query_total = f"kvm_disk_total{{instance_uuid='{request_data.instance_uuid}',job='kvm_export'}}"
         total = prometheus.get_query(query_total)
         used = prometheus.get_query(query_used)
         for n in range(len(total)):
@@ -231,14 +231,13 @@ async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
     cluster = cluster_db.get_filter(db=db)
     if cluster:
         url = f"{cluster.url.split(':')[0]}:{cluster.url.split(':')[1]}:9090"
-        print(url)
         prometheus = PrometheusApi(url=url)
         if not prometheus.is_active():
             return respon_2000(data='', msg='prometheus没有启动', code=5003)
         start_time = parse_datetime("2h")
         end_time = parse_datetime("now")
-        write_query = f"rate(kvm_disk_write_bytes_total{{instance_uuid='{request_data.instance_uuid}',job='kvm_exporter'}}[1m])"
-        read_query = f"rate(kvm_disk_read_bytes_total{{instance_uuid='{request_data.instance_uuid}',job='kvm_exporter'}}[1m])"
+        write_query = f"rate(kvm_disk_write_bytes_total{{instance_uuid='{request_data.instance_uuid}',job='kvm_export'}}[1m])"
+        read_query = f"rate(kvm_disk_read_bytes_total{{instance_uuid='{request_data.instance_uuid}',job='kvm_export'}}[1m])"
         print(read_query)
         write_ret = prometheus.get_query_range(write_query, start_time, end_time, step='30')
         read_ret = prometheus.get_query_range(read_query, start_time, end_time, step='30')
@@ -296,8 +295,8 @@ async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
             return respon_2000(data='', msg='prometheus没有启动', code=5003)
         start_time = parse_datetime("4h")
         end_time = parse_datetime("now")
-        rx_query = f"rate(kvm_interface_rx_bytes{{instance_uuid='{request_data.instance_uuid}',job='kvm_exporter'}}[1m])*8"
-        tx_query = f"rate(kvm_interface_tx_bytes{{instance_uuid='{request_data.instance_uuid}',job='kvm_exporter'}}[1m])*8"
+        rx_query = f"rate(kvm_interface_rx_bytes{{instance_uuid='{request_data.instance_uuid}',job='kvm_export'}}[1m])*8"
+        tx_query = f"rate(kvm_interface_tx_bytes{{instance_uuid='{request_data.instance_uuid}',job='kvm_export'}}[1m])*8"
         rx_ret = prometheus.get_query_range(rx_query, start_time, end_time, step='30')
         tx_ret = prometheus.get_query_range(tx_query, start_time, end_time, step='30')
         new = prometheus.get_query(rx_query)
