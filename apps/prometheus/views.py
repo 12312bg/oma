@@ -239,6 +239,7 @@ async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
         end_time = parse_datetime("now")
         write_query = f"rate(kvm_disk_write_bytes_total{{instance_uuid='{request_data.instance_uuid}',job='kvm_exporter'}}[1m])"
         read_query = f"rate(kvm_disk_read_bytes_total{{instance_uuid='{request_data.instance_uuid}',job='kvm_exporter'}}[1m])"
+        print(read_query)
         write_ret = prometheus.get_query_range(write_query, start_time, end_time, step='30')
         read_ret = prometheus.get_query_range(read_query, start_time, end_time, step='30')
         dev_read_rows = []
