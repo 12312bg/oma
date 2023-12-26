@@ -15,6 +15,7 @@ function base_install_os() {
   success '0.===============Yum os install==============='
   systemctl stop NetworkManager
   systemctl disable NetworkManager
+  setenforce 0
   yum install epel-release -y >/dev/null
   yum install -y python-devel libffi-devel gcc openssl-devel lvm2 libselinux-python git wget vim yum-utils python-pip ansible  >/dev/null
   success '0.===============Yum os install==============='
