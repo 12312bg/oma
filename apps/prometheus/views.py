@@ -231,6 +231,7 @@ async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
     cluster = cluster_db.get_filter(db=db)
     if cluster:
         url = f"{cluster.url.split(':')[0]}:{cluster.url.split(':')[1]}:9090"
+        print(url)
         prometheus = PrometheusApi(url=url)
         if not prometheus.is_active():
             return respon_2000(data='', msg='prometheus没有启动', code=5003)
@@ -288,6 +289,7 @@ async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
     cluster = cluster_db.get_filter(db=db)
     if cluster:
         url = f"{cluster.url.split(':')[0]}:{cluster.url.split(':')[1]}:9090"
+
         prometheus = PrometheusApi(url=url)
         if not prometheus.is_active():
             return respon_2000(data='', msg='prometheus没有启动', code=5003)
