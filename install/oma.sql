@@ -11,7 +11,7 @@
  Target Server Version : 50744
  File Encoding         : 65001
 
- Date: 18/12/2023 16:13:25
+ Date: 28/12/2023 20:00:52
 */
 
 SET NAMES utf8mb4;
@@ -371,6 +371,33 @@ CREATE TABLE `openstack_volume`  (
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
+-- Table structure for rbac_group
+-- ----------------------------
+DROP TABLE IF EXISTS `rbac_group`;
+CREATE TABLE `rbac_group`  (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(350) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '用户昵称',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `ix_rbac_group_id`(`id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Table structure for rbac_group_user
+-- ----------------------------
+DROP TABLE IF EXISTS `rbac_group_user`;
+CREATE TABLE `rbac_group_user`  (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NULL DEFAULT NULL COMMENT '用户ID',
+  `group_id` int(11) NULL DEFAULT NULL COMMENT '组ID',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `user_id`(`user_id`) USING BTREE,
+  INDEX `group_id`(`group_id`) USING BTREE,
+  INDEX `ix_rbac_group_user_id`(`id`) USING BTREE,
+  CONSTRAINT `rbac_group_user_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `rbac_users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `rbac_group_user_ibfk_2` FOREIGN KEY (`group_id`) REFERENCES `rbac_group` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
+
+-- ----------------------------
 -- Table structure for rbac_menu
 -- ----------------------------
 DROP TABLE IF EXISTS `rbac_menu`;
@@ -531,17 +558,13 @@ CREATE TABLE `rbac_menus_permissions`  (
   INDEX `ix_rbac_menus_permissions_id`(`id`) USING BTREE,
   CONSTRAINT `rbac_menus_permissions_ibfk_1` FOREIGN KEY (`menus_id`) REFERENCES `rbac_menu` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `rbac_menus_permissions_ibfk_2` FOREIGN KEY (`permission_id`) REFERENCES `rbac_permission` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 121 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 128 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_menus_permissions
 -- ----------------------------
 INSERT INTO `rbac_menus_permissions` VALUES (3, 41, 8);
 INSERT INTO `rbac_menus_permissions` VALUES (4, 41, 9);
-INSERT INTO `rbac_menus_permissions` VALUES (5, 44, 42);
-INSERT INTO `rbac_menus_permissions` VALUES (6, 55, 57);
-INSERT INTO `rbac_menus_permissions` VALUES (7, 56, 58);
-INSERT INTO `rbac_menus_permissions` VALUES (8, 57, 59);
 INSERT INTO `rbac_menus_permissions` VALUES (12, 61, 49);
 INSERT INTO `rbac_menus_permissions` VALUES (13, 62, 50);
 INSERT INTO `rbac_menus_permissions` VALUES (14, 59, 45);
@@ -645,6 +668,11 @@ INSERT INTO `rbac_menus_permissions` VALUES (117, 150, 104);
 INSERT INTO `rbac_menus_permissions` VALUES (118, 151, 104);
 INSERT INTO `rbac_menus_permissions` VALUES (119, 151, 110);
 INSERT INTO `rbac_menus_permissions` VALUES (120, 115, 77);
+INSERT INTO `rbac_menus_permissions` VALUES (121, 55, 43);
+INSERT INTO `rbac_menus_permissions` VALUES (122, 55, 54);
+INSERT INTO `rbac_menus_permissions` VALUES (125, 56, 55);
+INSERT INTO `rbac_menus_permissions` VALUES (126, 44, 43);
+INSERT INTO `rbac_menus_permissions` VALUES (127, 57, 56);
 
 -- ----------------------------
 -- Table structure for rbac_permission
@@ -950,7 +978,13 @@ CREATE TABLE `sys_logs`  (
   `instance` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '资源id',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_sys_logs_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of sys_logs
+-- ----------------------------
+INSERT INTO `sys_logs` VALUES (1, 1, '192.168.162.198', 'Success', '用户登录', '登录成功', 1703239790, NULL, '');
+INSERT INTO `sys_logs` VALUES (2, 1, '192.168.162.198', 'Success', '用户登录', '登录成功', 1703241190, NULL, '');
 
 -- ----------------------------
 -- Table structure for sys_seting
