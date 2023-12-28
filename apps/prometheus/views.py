@@ -75,6 +75,7 @@ async def prometheus_reload(request_data: DataInfo, db=Depends(get_db)):
             df = df.reset_index(drop=True)
             print(df['time'])
             df['time'] = df['time'].dt.strftime('%Y-%m-%d %H:%M:%S')
+            df['time'] = df['time'].dt.tz_convert('Asia/Shanghai')
             grouped_data = df.groupby(df['time']).apply(lambda x: x.drop(columns=['time']).to_dict(orient='records')).to_dict()
             for date in grouped_data:
                 tmp = {'日期': date}
