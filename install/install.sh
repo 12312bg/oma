@@ -135,6 +135,7 @@ function app_install_prometheus() {
       --restart=always \
       -v /opt/software/data/prometheus/:/data \
       -v /opt/software/data/prometheus/prometheus.yml:/data/prometheus.yml \
+      -v /etc/localtime:/etc/localtime:ro \
       prom/prometheus \
       --config.file=/data/prometheus.yml \
       --web.enable-lifecycle \
