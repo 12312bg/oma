@@ -248,6 +248,7 @@ async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
                 dev = write_ret[n]['metric']['dev']
                 columns.append(dev)
                 for read, write in zip(write_ret[n]['values'], read_ret[n]['values']):
+                    print(read)
                     dt = datetime.datetime.fromtimestamp(read[0])
                     dev_read_rows.append({'日期': dt.strftime('%Y-%m-%d %H:%M:%S'), "dev": dev, 'value': float(read[1])})
                     dev_write_rows.append({'日期': dt.strftime('%Y-%m-%d %H:%M:%S'), "dev": dev, "value": float(write[1])})
