@@ -77,7 +77,7 @@ async def prometheus_reload(request_data: DataInfo, db=Depends(get_db)):
             print(df['time'])
             df['time'] = df['time'].dt.tz_localize(pytz.utc)
             # df.to_datetime(df['time'])
-            df['time'] = df['time'].dt.tz_localize(pytz.timezone('Asia/Shanghai'))
+            df['time'] = df['time'].dt.tz_convert(pytz.timezone('Asia/Shanghai'))
             print(df['time'])
             df['time'] = df['time'].dt.strftime('%Y-%m-%d %H:%M:%S')
 
