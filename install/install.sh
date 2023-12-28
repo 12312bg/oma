@@ -152,7 +152,7 @@ function app_install_node_exporter() {
     docker start hyt_node_exporter
     success '9.===============install_node_exporter 已部署==============='
   else
-    docker run -ti -d --net=host --name hyt_node_exporter --restart=always prom/node-exporter
+    docker run -ti -d --net=host --name hyt_node_exporter --restart=always -v /etc/localtime:/etc/localtime:ro  prom/node-exporter
     success '9.===============install_node_exporter==============='
   fi
 }
@@ -165,7 +165,7 @@ function app_install_kvm_exporter() {
   else
     if [ -f "$work_path/oma/install/prometheus/kvm_exporter_image.tar" ];then
       docker load -i $work_path/oma/install/prometheus/kvm_exporter_image.tar
-      docker run -ti -d --net=host --name hyt_kvm_exporter --restart=always kvm_exporter:v2
+      docker run -ti -d --net=host --name hyt_kvm_exporter --restart=always -v /etc/localtime:/etc/localtime:ro kvm_exporter:v2
       success '10.===============install_kvm_exporter end================='
     else
       error '10.===============kvm_exporter_image.tar 不存在================='
