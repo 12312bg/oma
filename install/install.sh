@@ -290,8 +290,8 @@ check_server|14)
   4.app_install
   5.app_run_init
   6.install_frps
-  7.install_node_exporter
-  8.install_prometheus
+  7.install_prometheus
+  8.install_node_exporter
   9.install_kvm_exporter
   10.all
   11.check_update
