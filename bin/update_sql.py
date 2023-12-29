@@ -70,5 +70,4 @@ try:
             print("Error executing")
     connection.close()
 except:
-    pass
-connection.close()
+    connection.close()
