@@ -18,6 +18,7 @@ class MyMysql:
 
     def execute_query(self, query):
         self.cursor.execute(query)
+        self.connection.commit()
         result = self.cursor.fetchall()
         return result
 
