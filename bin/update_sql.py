@@ -65,6 +65,7 @@ try:
     ]
     for query in sql_statements:
         try:
+            print(query)
             connection.execute_query(query=query)
         except pymysql.Error as e:
             print("Error executing")
