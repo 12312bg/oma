@@ -100,6 +100,10 @@ async def host_test(request_data: DataInfo, db=Depends(get_db), _user=Depends(ge
 @host_router.post("/host/reboot", dependencies=[Depends(check_permission(["vms:host:reboot"]))], summary="主机重启")
 async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     host_obj = host_db.get(db=db, id=request_data.id)
+    out, msg, status = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='ls', port=22)
+    if status != 0:
+        host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'error'})
+        return respon_200(data=host_obj, code=5001, msg=msg)
     ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='reboot',
                         port=22)
     return respon_200(data='data')
@@ -108,6 +112,10 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
 @host_router.post("/host/shutdown", dependencies=[Depends(check_permission(["vms:host:shutdown"]))], summary="主机关机")
 async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     host_obj = host_db.get(db=db, id=request_data.id)
+    out, msg, status = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='ls', port=22)
+    if status != 0:
+        host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'error'})
+        return respon_200(data=host_obj, code=5001, msg=msg)
     ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='shutdown -h now',
                         port=22)
     return respon_200(data='data')
