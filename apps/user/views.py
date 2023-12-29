@@ -66,7 +66,7 @@ async def user_add(request_data: UserCreate, db=Depends(get_db)):
     return respon_200(data='')
 
 
-@user_router.post("/user/delete", dependencies=[Depends(check_permission(["rbac:user:del"]))], summary="用户删除==rbac:user:del")
+@user_router.post("/user/delete", dependencies=[Depends(check_permission(["rbac:user:delete"]))], summary="用户删除==rbac:user:delete")
 async def user_delete(request_data: UserDelete, db=Depends(get_db)):
     for i in request_data.ids:
         user_openstack_delete(db=db, user_id=int(i))
@@ -203,7 +203,7 @@ async def role_add(request_data: RoleCreate, db=Depends(get_db)):
     return respon_200(data=_role)
 
 
-@role_router.post("/role/delete", dependencies=[Depends(check_permission(["rbac:role:del"]))], summary="角色删除==rbac:role:del")
+@role_router.post("/role/delete", dependencies=[Depends(check_permission(["rbac:role:delete"]))], summary="角色删除==rbac:role:delete")
 async def role_delete(request_data: RoleDel, db=Depends(get_db)):
     print(jsonable_encoder(request_data))
     data = role_db.remove(db=db, id=request_data.id)
@@ -313,7 +313,7 @@ async def menu_add(request_data: MenuCreate, db=Depends(get_db)):
     return respon_200(data=_menu)
 
 
-@menu_router.post("/menu/delete", dependencies=[Depends(check_permission(["rbac:menu:del"]))], summary="菜单删除==rbac:menu:del")
+@menu_router.post("/menu/delete", dependencies=[Depends(check_permission(["rbac:menu:delete"]))], summary="菜单删除==rbac:menu:delete")
 async def menu_delete(request_data: MenuDel, db=Depends(get_db)):
     data = menu_db.remove(db=db, id=request_data.id)
     return respon_200(data=data)
@@ -351,7 +351,7 @@ async def permission_add(request_data: PermissionCreate, db=Depends(get_db)):
     return respon_200(data=data)
 
 
-@permission_router.post("/permission/delete", dependencies=[Depends(check_permission(["rbac:permission:del"]))], summary="权限删除==rbac:permission:del")
+@permission_router.post("/permission/delete", dependencies=[Depends(check_permission(["rbac:permission:delete"]))], summary="权限删除==rbac:permission:delete")
 async def permission_delete(request_data: DataId, db=Depends(get_db)):
     all_data = permission_db.get_list(db=db, page=0)
     for i in find_children(request_data.id, jsonable_encoder(all_data['dataList'])):
