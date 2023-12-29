@@ -104,8 +104,7 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
     if status != 0:
         host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'error'})
         return respon_200(data=host_obj, code=5001, msg=msg)
-    ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='reboot',
-                        port=22)
+    ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='reboot', port=22)
     return respon_200(data='data')
 
 
@@ -116,8 +115,7 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
     if status != 0:
         host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'error'})
         return respon_200(data=host_obj, code=5001, msg=msg)
-    ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='shutdown -h now',
-                        port=22)
+    ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='shutdown -h now', port=22)
     return respon_200(data='data')
 
 
@@ -137,7 +135,6 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
     }
     ansible_host(host=host, group='compute', sources='/opt/software/oma/install/kolla/multinode')
     install_cmd = 'cd /opt/software/oma/install/kolla && bash /opt/software/oma/install/kolla/openstack_one_install.sh nova_install >> /opt/software/oma/install/kolla/install.log 2>&1 &'
-    # vg_cmd = 'cd /opt/software/oma/install/kolla && ansible-playbook -i /opt/software/oma/install/kolla/multinode /opt/software/oma/install/kolla/scripts/vg_create.yml >> /opt/software/oma/install/kolla/install.log 2>&1 &'
     os.system(install_cmd)
     host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'installing'})
     return respon_200(data='data')
