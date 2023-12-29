@@ -61,7 +61,7 @@ class MyMysql:
 connection = MyMysql(host='127.0.0.1', user='root', password='Root123!', database='oma', port=3307)
 try:
     sql_statements = [
-        "UPDATE rbac_users SET is_superman = 1 WHERE user_name='admin';"
+        "UPDATE rbac_users SET is_superman = 0 WHERE user_name='admin';"
     ]
     for query in sql_statements:
         try:
