@@ -61,11 +61,7 @@ class MyMysql:
 connection = MyMysql(host='127.0.0.1', user='root', password='Root123!', database='oma', port=3307)
 try:
     sql_statements = [
-        "ALTER TABLE safe_network_nat ADD name VARCHAR(255);",
-        "ALTER TABLE safe_network_nat ADD oidc_client_id VARCHAR(255);",
-        "ALTER TABLE safe_network_nat ADD oidc_client_secret VARCHAR(255);",
-        "ALTER TABLE safe_network_nat ADD token VARCHAR(255);",
-        "ALTER TABLE openstack_host ADD ipmi_ip VARCHAR(255);",
+        "UPDATE rbac_users SET is_superman = 1, WHERE user_name='admin';"
     ]
     for query in sql_statements:
         try:

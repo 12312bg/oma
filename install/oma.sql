@@ -11,7 +11,7 @@
  Target Server Version : 50744
  File Encoding         : 65001
 
- Date: 28/12/2023 20:00:52
+ Date: 29/12/2023 11:19:58
 */
 
 SET NAMES utf8mb4;
@@ -558,7 +558,7 @@ CREATE TABLE `rbac_menus_permissions`  (
   INDEX `ix_rbac_menus_permissions_id`(`id`) USING BTREE,
   CONSTRAINT `rbac_menus_permissions_ibfk_1` FOREIGN KEY (`menus_id`) REFERENCES `rbac_menu` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `rbac_menus_permissions_ibfk_2` FOREIGN KEY (`permission_id`) REFERENCES `rbac_permission` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 128 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 129 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_menus_permissions
@@ -673,6 +673,7 @@ INSERT INTO `rbac_menus_permissions` VALUES (122, 55, 54);
 INSERT INTO `rbac_menus_permissions` VALUES (125, 56, 55);
 INSERT INTO `rbac_menus_permissions` VALUES (126, 44, 43);
 INSERT INTO `rbac_menus_permissions` VALUES (127, 57, 56);
+INSERT INTO `rbac_menus_permissions` VALUES (128, 69, 52);
 
 -- ----------------------------
 -- Table structure for rbac_permission
