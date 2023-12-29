@@ -1,6 +1,7 @@
 alembic==1.11.1
 ansible==2.9.18
 anyio==3.6.2
+asgiref==3.7.2
 appdirs==1.4.4
 async-timeout==4.0.2
 bcrypt==4.0.1
