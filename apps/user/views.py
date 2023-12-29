@@ -34,7 +34,7 @@ menu_router = APIRouter(tags=['menus'])
 permission_router = APIRouter(tags=['permissions'])
 
 
-@user_router.post("/user/list", dependencies=[Depends(check_permission(["sys:user:list"]))], summary="用户列表==sys:user:list")
+@user_router.post("/user/list", dependencies=[Depends(check_permission(["rbac:user:list"]))], summary="用户列表==rbac:user:list")
 async def user_list(request_data: UserList, db=Depends(get_db)):
     data = {'count': 0, 'dataList': []}
     user_data = users_db.get_list(db=db, page=request_data.page, size=request_data.size)
@@ -55,7 +55,7 @@ async def user_list(request_data: UserList, db=Depends(get_db)):
     return respon_2000(data=data)
 
 
-@user_router.post("/user/add", dependencies=[Depends(check_permission(["sys:user:add"]))], summary="用户添加==sys:user:add")
+@user_router.post("/user/add", dependencies=[Depends(check_permission(["rbac:user:add"]))], summary="用户添加==rbac:user:add")
 async def user_add(request_data: UserCreate, db=Depends(get_db)):
     user = users_db.create(db=db, user_data=request_data)
     for i in request_data.user_roles:
@@ -66,7 +66,7 @@ async def user_add(request_data: UserCreate, db=Depends(get_db)):
     return respon_200(data='')
 
 
-@user_router.post("/user/delete", dependencies=[Depends(check_permission(["sys:user:del"]))], summary="用户删除==sys:user:del")
+@user_router.post("/user/delete", dependencies=[Depends(check_permission(["rbac:user:del"]))], summary="用户删除==rbac:user:del")
 async def user_delete(request_data: UserDelete, db=Depends(get_db)):
     for i in request_data.ids:
         user_openstack_delete(db=db, user_id=int(i))
@@ -74,7 +74,7 @@ async def user_delete(request_data: UserDelete, db=Depends(get_db)):
     return respon_2000(data='')
 
 
-@user_router.post("/user/info", dependencies=[Depends(check_permission(["sys:user:info"]))], summary="用户详情==sys:user:info", response_model=ResultModel[UserOut])
+@user_router.post("/user/info", dependencies=[Depends(check_permission(["rbac:user:info"]))], summary="用户详情==rbac:user:info", response_model=ResultModel[UserOut])
 async def user_inf(request_data: UserInfo, db=Depends(get_db)):
     _user = users_db.get(db=db, id=request_data.id)
     _user.user_avatar = settings.API_STR + f'/avatar/{_user.id}/{_user.user_avatar}'
@@ -86,7 +86,7 @@ async def user_inf(request_data: UserInfo, db=Depends(get_db)):
     return respon_200(data=data)
 
 
-@user_router.post("/user/update", dependencies=[Depends(check_permission(["sys:user:update"]))], summary="用户更新==sys:user:update")
+@user_router.post("/user/update", dependencies=[Depends(check_permission(["rbac:user:update"]))], summary="用户更新==rbac:user:update")
 async def user_update(request_data: UserUpdate, db=Depends(get_db)):
     user_roles = request_data.user_roles
     delattr(request_data, 'user_roles')
@@ -98,7 +98,7 @@ async def user_update(request_data: UserUpdate, db=Depends(get_db)):
     return respon_200(data=data)
 
 
-@user_router.post("/user/reset", dependencies=[Depends(check_permission(["sys:user:resetpwd"]))], summary="用户重置密码==sys:user:resetpwd")
+@user_router.post("/user/reset", dependencies=[Depends(check_permission(["rbac:user:resetpwd"]))], summary="用户重置密码==rbac:user:resetpwd")
 async def user_update(request_data: UserRest, db=Depends(get_db)):
     print(jsonable_encoder(request_data))
     _user = users_db.get(db=db, id=request_data.id)
@@ -158,7 +158,7 @@ async def upload_avatar(file: UploadFile, db=Depends(get_db), _user=Depends(get_
 
 
 # role
-@role_router.post("/role/list", dependencies=[Depends(check_permission(["sys:role:list"]))], summary="角色列表==sys:role:list")
+@role_router.post("/role/list", dependencies=[Depends(check_permission(["rbac:role:list"]))], summary="角色列表==rbac:role:list")
 async def role_list(request_data: PageList, db=Depends(get_db)):
     data = role_db.get_list(db=db, page=request_data.page, size=request_data.size)
 
@@ -171,7 +171,7 @@ async def role_list(request_data: PageList, db=Depends(get_db)):
     return respon_200(data=data)
 
 
-@role_router.post("/role/auth", summary="角色列表==sys:role:list")
+@role_router.post("/role/auth", summary="角色列表==rbac:role:list")
 async def role_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     role_ids = [i.id for i in _user.user_roles]
     data = role_db.get_list(db=db, page=request_data.page, size=request_data.size)
@@ -185,7 +185,7 @@ async def role_list(request_data: PageList, db=Depends(get_db), _user=Depends(ge
     return respon_200(data=data)
 
 
-@role_router.post("/role/add", dependencies=[Depends(check_permission(["sys:role:add"]))], summary="角色添加==sys:role:add")
+@role_router.post("/role/add", dependencies=[Depends(check_permission(["rbac:role:add"]))], summary="角色添加==rbac:role:add")
 async def role_add(request_data: RoleCreate, db=Depends(get_db)):
     menu_all = menu_db.get_list(db=db, page=0)
     menu_all_data = jsonable_encoder(menu_all['dataList'])
@@ -203,20 +203,20 @@ async def role_add(request_data: RoleCreate, db=Depends(get_db)):
     return respon_200(data=_role)
 
 
-@role_router.post("/role/delete", dependencies=[Depends(check_permission(["sys:role:del"]))], summary="角色删除==sys:role:del")
+@role_router.post("/role/delete", dependencies=[Depends(check_permission(["rbac:role:del"]))], summary="角色删除==rbac:role:del")
 async def role_delete(request_data: RoleDel, db=Depends(get_db)):
     print(jsonable_encoder(request_data))
     data = role_db.remove(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
-@role_router.post("/role/info", dependencies=[Depends(check_permission(["sys:role:info"]))], summary="角色详情==sys:role:info")
+@role_router.post("/role/info", dependencies=[Depends(check_permission(["rbac:role:info"]))], summary="角色详情==rbac:role:info")
 async def role_inf(request_data: RoleInfo, db=Depends(get_db)):
     data = role_db.get_info(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
-@role_router.post("/role/update", dependencies=[Depends(check_permission(["sys:role:update"]))], summary="角色更新==sys:role:update")
+@role_router.post("/role/update", dependencies=[Depends(check_permission(["rbac:role:update"]))], summary="角色更新==rbac:role:update")
 async def user_update(request_data: RoleUpdate, db=Depends(get_db)):
     menu_all = menu_db.get_list(db=db, page=0)
     menu_all_data = jsonable_encoder(menu_all['dataList'])
@@ -235,7 +235,7 @@ async def user_update(request_data: RoleUpdate, db=Depends(get_db)):
 
 
 # menu
-@menu_router.post("/menu/list", dependencies=[Depends(check_permission(["sys:menu:list"]))], summary="菜单列表==sys:menu:list")
+@menu_router.post("/menu/list", dependencies=[Depends(check_permission(["rbac:menu:list"]))], summary="菜单列表==rbac:menu:list")
 async def menu_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     menus = []
     roles = []
@@ -300,7 +300,7 @@ async def menu_auth_list(request_data: PageList, db=Depends(get_db), _user=Depen
     return respon_200(data=data)
 
 
-@menu_router.post("/menu/add", dependencies=[Depends(check_permission(["sys:menu:add"]))], summary="菜单权限添加==sys:menu:add")
+@menu_router.post("/menu/add", dependencies=[Depends(check_permission(["rbac:menu:add"]))], summary="菜单权限添加==rbac:menu:add")
 async def menu_add(request_data: MenuCreate, db=Depends(get_db)):
     menu_permissions_ids = request_data.menu_permissions_ids
     delattr(request_data, "menu_permissions")
@@ -313,19 +313,19 @@ async def menu_add(request_data: MenuCreate, db=Depends(get_db)):
     return respon_200(data=_menu)
 
 
-@menu_router.post("/menu/delete", dependencies=[Depends(check_permission(["sys:menu:del"]))], summary="菜单删除==sys:menu:del")
+@menu_router.post("/menu/delete", dependencies=[Depends(check_permission(["rbac:menu:del"]))], summary="菜单删除==rbac:menu:del")
 async def menu_delete(request_data: MenuDel, db=Depends(get_db)):
     data = menu_db.remove(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
-@menu_router.post("/menu/info", dependencies=[Depends(check_permission(["sys:menu:info"]))], summary="菜单详情==sys:menu:info")
+@menu_router.post("/menu/info", dependencies=[Depends(check_permission(["rbac:menu:info"]))], summary="菜单详情==rbac:menu:info")
 async def menu_info(request_data: MenuInfo, db=Depends(get_db)):
     data = menu_db.get_info(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
-@menu_router.post("/menu/update", dependencies=[Depends(check_permission(["sys:menu:update"]))], summary="菜单更新==sys:menu:update")
+@menu_router.post("/menu/update", dependencies=[Depends(check_permission(["rbac:menu:update"]))], summary="菜单更新==rbac:menu:update")
 async def menu_update(request_data: MenuUpdate, db=Depends(get_db)):
     permission_ids = [p[-1] for p in request_data.menu_permissions_ids]
     delattr(request_data, "menu_permissions")
@@ -337,7 +337,7 @@ async def menu_update(request_data: MenuUpdate, db=Depends(get_db)):
 
 
 # permission
-@permission_router.post("/permission/list", dependencies=[Depends(check_permission(["sys:permission:list"]))], summary="权限列表==sys:permission:list")
+@permission_router.post("/permission/list", dependencies=[Depends(check_permission(["rbac:permission:list"]))], summary="权限列表==rbac:permission:list")
 async def permission_list(request_data: PageList, db=Depends(get_db)):
     data = permission_db.get_list(db=db, page=request_data.page, size=request_data.size)
     menus = build_tree(jsonable_encoder(data['dataList']))
@@ -345,13 +345,13 @@ async def permission_list(request_data: PageList, db=Depends(get_db)):
     return respon_200(data=data)
 
 
-@permission_router.post("/permission/add", dependencies=[Depends(check_permission(["sys:permission:add"]))], summary="权限添加==sys:permission:add")
+@permission_router.post("/permission/add", dependencies=[Depends(check_permission(["rbac:permission:add"]))], summary="权限添加==rbac:permission:add")
 async def permission_add(request_data: PermissionCreate, db=Depends(get_db)):
     data = permission_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=data)
 
 
-@permission_router.post("/permission/delete", dependencies=[Depends(check_permission(["sys:permission:del"]))], summary="权限删除==sys:permission:del")
+@permission_router.post("/permission/delete", dependencies=[Depends(check_permission(["rbac:permission:del"]))], summary="权限删除==rbac:permission:del")
 async def permission_delete(request_data: DataId, db=Depends(get_db)):
     all_data = permission_db.get_list(db=db, page=0)
     for i in find_children(request_data.id, jsonable_encoder(all_data['dataList'])):
@@ -360,13 +360,13 @@ async def permission_delete(request_data: DataId, db=Depends(get_db)):
     return respon_200(data=data)
 
 
-@permission_router.post("/permission/info", dependencies=[Depends(check_permission(["sys:permission:info"]))], summary="权限详情==sys:permission:info")
+@permission_router.post("/permission/info", dependencies=[Depends(check_permission(["rbac:permission:info"]))], summary="权限详情==rbac:permission:info")
 async def permission_inf(request_data: MenuInfo, db=Depends(get_db)):
     data = permission_db.get_info(db=db, id=request_data.id)
     return respon_200(data=data)
 
 
-@permission_router.post("/permission/update", dependencies=[Depends(check_permission(["sys:permission:update"]))], summary="权限更新==sys:permission:update")
+@permission_router.post("/permission/update", dependencies=[Depends(check_permission(["rbac:permission:update"]))], summary="权限更新==rbac:permission:update")
 async def permission_update(request_data: PermissionUpdate, db=Depends(get_db)):
     permission_obj = permission_db.get(db=db, id=request_data.id)
     data = permission_db.update_one(db=db, db_obj=permission_obj, obj_in=request_data)
