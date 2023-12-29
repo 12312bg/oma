@@ -18,7 +18,6 @@ class MyMysql:
 
     def execute_query(self, query):
         self.cursor.execute(query)
-        self.connection.commit()
         result = self.cursor.fetchall()
         return result
 
@@ -67,7 +66,7 @@ try:
     for query in sql_statements:
         try:
             # print(query)
-            connection.execute_query(query=query)
+            connection.execute_update(query=query)
         except pymysql.Error as e:
             print("Error executing")
     connection.close()
