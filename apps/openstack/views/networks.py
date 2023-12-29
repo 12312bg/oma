@@ -244,7 +244,7 @@ async def subnet_delete(request_data: DataDelete, db=Depends(get_db), _user=Depe
     return respon_200(data="", code=code, msg=msg)
 
 
-@net_router.post("/subnet/update", dependencies=[Depends(check_permission(["vms:sunet:update"]))], summary="子网络更新")
+@net_router.post("/subnet/update", dependencies=[Depends(check_permission(["vms:subnet:update"]))], summary="子网络更新")
 async def net_update(request_data: OpenstackSubNetUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk(db)
     dhcp_pool = []
