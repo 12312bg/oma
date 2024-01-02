@@ -4,6 +4,7 @@ from utils.response import respon_200, respon_2000
 from fastapi import HTTPException
 from utils.exception import ExceptionStatus
 
+
 def check_flavor(opensdk, flavor_data, db, user=1):
     _flavor = {"ram": flavor_data['ram'] * 1024, 'vcpus': flavor_data['vcpus'], 'disk': flavor_data['disk']}
     flavor_uuid = ''
@@ -31,7 +32,7 @@ def check_flavor(opensdk, flavor_data, db, user=1):
     return flavor_uuid
 
 
-def check_resorce(db, _user):
+def check_resorce(db, _user, type=None):
     cpu = 0
     mem = 0
     volume_count = 0
@@ -58,8 +59,11 @@ def check_resorce(db, _user):
             volume_size = volume_size + vlo.size
         cpu = cpu + i.vcpus
         mem = mem + i.ram
-    print(cpu, user_cpu)
-    if mem >= user_mem or cpu >= user_cpu or volume_size >= user_volume_number or volume_size >= user_volume:
-        return False
+    if type == "volume":
+        if volume_size >= user_volume_number or volume_size >= user_volume:
+            return False
+    elif type == "instance":
+        if mem >= user_mem or cpu >= user_cpu or volume_size >= user_volume_number or volume_size >= user_volume:
+            return False
     else:
         return True

@@ -55,7 +55,7 @@ async def volume_list(request_data: PageList, db=Depends(get_db), _user=Depends(
 @volume_router.post("/volume/add", dependencies=[Depends(check_permission(["vms:volume:add"]))], summary="卷添加")
 async def volume_add(request_data: OpenstackVolumeCreate, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk(db)
-    if not check_resorce(db=db, _user=_user):
+    if not check_resorce(db=db, _user=_user, type='volume'):
         return respon_2000(data='', code=4119, msg='分配资源不足,请联系管理员')
     for v in request_data.dataDisk:
         # "volume_type": 'ceph'

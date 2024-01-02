@@ -76,7 +76,7 @@ async def instance_list(request_data: PageList, db=Depends(get_db), _user=Depend
 async def instance_add(request_data: OpenstackInstanceCreate, request: Request, db=Depends(get_db), _user=Depends(get_active_user)):
     # print(jsonable_encoder(request_data))
     # 类型
-    if not check_resorce(db=db, _user=_user):
+    if not check_resorce(db=db, _user=_user, type="instance"):
         return respon_2000(data='', code=4119, msg='分配资源不足,请联系管理员')
     opensdk = get_openstacksdk(db=db)
     basicSetting = jsonable_encoder(request_data.basicSetting)
