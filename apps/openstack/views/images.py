@@ -35,6 +35,9 @@ async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(g
         filters['name'] = request_data.name
     data = image_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters, filters_exp=filters_exp, sort='-id')
     for i in data['dataList']:
+        i.disabled = False
+        if i.is_protected:
+            i.disabled = False
         i.username = '-'
         user_obj = users_db.get_one(db=db, id=i.user_id)
         if user_obj:
