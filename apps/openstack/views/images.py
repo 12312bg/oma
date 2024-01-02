@@ -17,7 +17,7 @@ from utils.exception import ExceptionStatus
 from ..crud import image_db
 from ..schemas import PageList, DataInfo, DataDelete, OpenstackImageUpdate, OpenstackImageCreate
 from apps.openstack.active.active_wait import wait_image_import
-from apps.common.depends import check_permission, get_active_user, insert_log
+from apps.common.depends import check_permission, get_active_user, get_user_filters
 from apps.openstack.active.image import image_actives
 from apps.user.crud import users_db
 from ..openstakapis import get_openstacksdk
@@ -28,11 +28,9 @@ image_router = APIRouter(tags=['images'])
 
 # image_router
 @image_router.post("/image/list", dependencies=[Depends(check_permission(["vms:image:list"]))], summary="镜像列表")
-async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
-    filters = {}
+async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user), filters=Depends(get_user_filters)):
+    filters = filters
     filters_exp = []
-    if not _user.is_superman and _user.user_name != "cloud":
-        filters['user_id'] = _user.id
     if request_data.name:
         filters['name'] = request_data.name
     data = image_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters, filters_exp=filters_exp, sort='-id')
@@ -49,8 +47,8 @@ async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(g
     new_data = {}
     filters = {}
     filters_exp = []
-    if not _user.is_superman and _user.user_name != "cloud":
-        filters_exp.append({'name': ['user_id','visibility'], 'exp': 'or_equal', 'value': [int(_user.id),'public']})
+    if not _user.is_superman and 'superman' not in _user.role_keys:
+        filters_exp.append({'name': ['user_id', 'visibility'], 'exp': 'or_equal', 'value': [int(_user.id), 'public']})
     if request_data.name:
         filters['name'] = request_data.name
     data = image_db.get_list(db=db, page=0, size=request_data.size, filters=filters, sort='-id', filters_exp=filters_exp)

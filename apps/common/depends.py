@@ -13,7 +13,7 @@ from fastapi.encoders import jsonable_encoder
 from starlette.requests import Request
 from apps.user.crud import users_db
 from apps.user.models import User
-from apps.common.schemas import TokenPayload
+from apps.common.schemas import TokenPayload, UserInfo
 from apps.common.security import ALGORITHM
 from apps.openstack.crud import resource_db
 from apps.sys.crud import syslog_db
@@ -37,12 +37,15 @@ def get_auth_user(db: Session = Depends(get_db), token: str = Depends(reusable_o
     if not user:
         raise HTTPException(status_code=4040, detail="User not found")
     permissions = []
+    role_keys = []
     for role in user.user_roles:
+        role_keys.append(role.role_key)
         for menu in role.role_menus:
             menu_permissions = menu.menu_permissions
             for permission in menu_permissions:
                 permissions.append(permission.identification)
     user.permissions = list(set(permissions))
+    user.role_keys = role_keys
     return user
 
 
@@ -61,7 +64,14 @@ def get_active_user(current_user: User = Depends(get_auth_user)) -> User:
     return current_user
 
 
-UserActive = Annotated[User, Depends(get_active_user)]
+def get_user_filters(current_user: UserInfo = Depends(get_active_user)):
+    filters = {}
+    if not current_user.is_superman and 'superman' not in current_user.role_keys:
+        filters['user_id'] = current_user.id
+    return filters
+
+
+UserActive = Annotated[UserInfo, Depends(get_active_user)]
 
 
 def get_current_active_superuser(current_user: User = Depends(get_auth_user)) -> User:
@@ -94,9 +104,8 @@ def check_permission(permission: list[str] | None = None):
     """ 校验权限code -- 鉴权"""
 
     def wrapper(request: Request, db: db, current_user: UserActive):
-        if current_user.id == 1:
+        if current_user.is_superman or 'superman' in current_user.role_keys:
             return current_user
-
         if not permission:
             raise HTTPException(status_code=ExceptionStatus.CODE_4007_USER['code'], detail=ExceptionStatus.CODE_4007_USER['msg'])
         else:
@@ -110,7 +119,6 @@ def check_permission(permission: list[str] | None = None):
 def filter_user_role(user):
     """基于用户角色筛选"""
     filters = {}
-
     return filters
 
 

@@ -58,3 +58,10 @@ class TokenAdmin(BaseModel):
 
 class TokenPayload(BaseModel):
     user_id: Optional[int] = None
+
+
+class UserInfo(BaseModel):
+    id: Optional[int]
+    is_superman: Optional[int] = None
+    role_keys: Optional[list] = None
+    permissions: Optional[list] = None

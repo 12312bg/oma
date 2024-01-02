@@ -20,7 +20,7 @@ from ..schemas import PageList, DataInfo, DataDelete, \
     OpenstackNetUpdate, OpenstackNetCreate, OpenstackSubNetCreate, OpenstackSubNetUpdate, OpenstackNetPortUpdate, OpenstackNetPortCreate, \
     OpnestackNetportAttach
 from ..openstakapis import get_openstacksdk
-from apps.common.depends import check_permission, get_active_user, insert_log
+from apps.common.depends import check_permission, get_active_user, get_user_filters
 from apps.user.crud import users_db
 from apps.openstack.active.network import sub_network_active, network_active, netport_active
 from apps.openstack.active.active_wait import wait_network_port_status
@@ -29,10 +29,8 @@ net_router = APIRouter(tags=['net'])
 
 
 @net_router.post("/net/list", dependencies=[Depends(check_permission(["vms:net:list"]))], summary="网络列表")
-async def net_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
-    filters = {}
-    if not _user.is_superman and _user.user_name != "cloud":
-        filters['user_id'] = _user.id
+async def net_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user), filters=Depends(get_user_filters)):
+    filters = filters
     data = net_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters)
     for i in data['dataList']:
         _user = users_db.get_one(db=db, id=i.user_id)
@@ -44,11 +42,10 @@ async def net_list(request_data: PageList, db=Depends(get_db), _user=Depends(get
 
 @net_router.post("/net/option/list", dependencies=[Depends(check_permission(["vms:net:list"]))], summary="网络列表")
 async def net_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
-    filters = {}
     filters_exp = []
-    if not _user.is_superman and _user.user_name != "cloud":
+    if not _user.is_superman and 'superman' not in _user.role_keys:
         filters_exp.append({'name': ['user_id', 'is_shared'], 'exp': 'or_equal', 'value': [int(_user.id), 1]})
-    data = net_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters)
+    data = net_db.get_list(db=db, page=request_data.page, size=request_data.size)
     for i in data['dataList']:
         _user = users_db.get_one(db=db, id=i.user_id)
         i.username = ''
@@ -350,7 +347,7 @@ async def netport_update(request_data: OpenstackNetPortUpdate, db=Depends(get_db
     # print(port.allowed_address_pairs)
     allowed_ips = port.allowed_address_pairs or []
     print(allowed_ips)
-    allowed_ips.append({'ip_address': request_data.ip,'mac_address':request_data.mac_address})
+    allowed_ips.append({'ip_address': request_data.ip, 'mac_address': request_data.mac_address})
     print(allowed_ips)
     port.allowed_address_pairs = []
     netport_active.openstack_update_netport(opensdk, port)

@@ -31,7 +31,7 @@ class DataDelete(BaseModel):
 
 class DataInfo(BaseModel):
     id: Optional[int] = None
-    user_id:Optional[int] = 1
+    user_id: Optional[int] = 1
 
 
 class NetDict(BaseModel):
@@ -136,6 +136,7 @@ class OpenstackImageCreate(BaseModel):
     hw_boot_menu: Optional[bool] = Field(False, description="是否显示启动菜单")
     hw_scsi_model: Optional[str] = Field("virtio-scsi", description="模式")
     hw_qemu_guest_agent: Optional[str] = Field("yes", description="代理")
+    is_protected: Optional[bool] = Field(False, description="是否保护")
     create_time: Optional[int] = Field(int(time.time()), description="创建时间")
     update_time: Optional[str] = Field(int(time.time()), description="更新时间")
     remark: Optional[str] = Field(None, description="备注")
@@ -156,6 +157,7 @@ class OpenstackImageUpdate(BaseModel):
     hw_boot_menu: Optional[bool] = Field(None, description="是否显示启动菜单")
     hw_scsi_model: Optional[str] = Field(None, description="模式")
     hw_qemu_guest_agent: Optional[str] = Field("yes", description="代理")
+    is_protected: Optional[bool] = Field(False, description="是否保护")
 
 
 class OpenstackSubNetCreate(BaseModel):
@@ -320,7 +322,7 @@ class OpenstackHostUpdate(BaseModel):
     host_uuid: Optional[str] = Field(None, description="卷uuid")
     ram_allocation_ratio: Optional[int] = Field(1, description="ram")
     cpu_allocation_ratio: Optional[int] = Field(1, description="cpu")
-    ipmi_ip:Optional[str] = None
+    ipmi_ip: Optional[str] = None
     update_time: Optional[int] = Field(int(time.time()), description="更新时间")
     remark: Optional[str] = Field(None, description="备注")
 

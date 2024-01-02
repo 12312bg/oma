@@ -35,10 +35,13 @@ permission_router = APIRouter(tags=['permissions'])
 
 
 @user_router.post("/user/list", dependencies=[Depends(check_permission(["rbac:user:list"]))], summary="用户列表==rbac:user:list")
-async def user_list(request_data: UserList, db=Depends(get_db)):
+async def user_list(request_data: UserList, db=Depends(get_db), _user=Depends(get_active_user)):
     data = {'count': 0, 'dataList': []}
     user_data = users_db.get_list(db=db, page=request_data.page, size=request_data.size)
     for i in user_data['dataList']:
+        i.disabled = False
+        if i.id == _user.id or i.is_superman:
+            i.disabled = True
         _resource = resource_db.get_filter(db=db, filters={'user_id': i.id})
         if _resource:
             i.resource = jsonable_encoder(_resource)
@@ -49,6 +52,7 @@ async def user_list(request_data: UserList, db=Depends(get_db)):
         i = i.to_dict()
         i['user_roles'] = roles
         i['role_names'] = roles_names
+
         data['dataList'].append(i)
 
     data['count'] = user_data['count']
@@ -159,11 +163,14 @@ async def upload_avatar(file: UploadFile, db=Depends(get_db), _user=Depends(get_
 
 # role
 @role_router.post("/role/list", dependencies=[Depends(check_permission(["rbac:role:list"]))], summary="角色列表==rbac:role:list")
-async def role_list(request_data: PageList, db=Depends(get_db)):
+async def role_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     data = role_db.get_list(db=db, page=request_data.page, size=request_data.size)
 
     for i in data['dataList']:
         permission_menus_ids = []
+        i.disabled = False
+        if i.id == _user.id or i.role_key == "superman":
+            i.disabled = True
         for m in i.role_menus:
             if m.type == 2:
                 permission_menus_ids.append(m.id)
@@ -179,7 +186,7 @@ async def role_list(request_data: PageList, db=Depends(get_db), _user=Depends(ge
         i.disable = True
         if i.id in role_ids:
             i.disable = False
-        if _user.is_superman:
+        if _user.is_superman or 'superman' in _user.role_keys:
             i.disable = False
 
     return respon_200(data=data)
@@ -269,7 +276,7 @@ async def menu_auth_list(request_data: PageList, db=Depends(get_db), _user=Depen
         data = {'menus': menus, "roles": roles, "permissions": permissions}
         return respon_2000(data=data, msg="无效的许可证,请联系管理员", code=4108)
     all_permission = permission_db.get_list(db=db, page=0)
-    if _user.is_superman:
+    if _user.is_superman or 'superman' in _user.role_keys:
         menus_obj = menu_db.get_list(db=db, page=0)
         for i in menus_obj['dataList']:
             permissions_ids = []

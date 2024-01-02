@@ -18,7 +18,7 @@ from ..crud import instance_db, volume_db
 from ..schemas import PageList, DataInfo, DataDelete, VolumeActive, OpenstackVolumeCreate, OpenstackVolumeUpdate
 from ..openstakapis import get_openstacksdk
 from apps.openstack.active.active_wait import wait_volume_status
-from apps.common.depends import check_permission, get_active_user, insert_log,filter_user_role
+from apps.common.depends import check_permission, get_active_user, get_user_filters, filter_user_role
 from apps.user.crud import users_db
 from apps.openstack.active.volume import volume_actives
 from apps.openstack.depends import check_resorce
@@ -28,11 +28,9 @@ volume_router = APIRouter(tags=['volume'])
 
 # volume_router
 @volume_router.post("/volume/list", dependencies=[Depends(check_permission(["vms:volume:list"]))], summary="卷列表")
-async def volume_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
+async def volume_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user), filters=Depends(get_user_filters)):
     # opensdk.cinder_activate()
-    filters = {}
-    if not _user.is_superman and _user.user_name != "cloud":
-        filters['user_id'] = _user.id
+    filters = filters
     if request_data.volume_name:
         filters['volume_name'] = request_data.volume_name
     data = volume_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters, sort='-id')
@@ -160,7 +158,7 @@ async def permission_inf(request_data: DataInfo, db=Depends(get_db), _user=Depen
     return respon_200(data=data)
 
 
-@volume_router.post("/volume/update",dependencies=[Depends(check_permission(["vms:volume:update"]))], summary="卷更新")
+@volume_router.post("/volume/update", dependencies=[Depends(check_permission(["vms:volume:update"]))], summary="卷更新")
 async def volume_update(request_data: OpenstackVolumeUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     opensdk = get_openstacksdk(db)
     for i in request_data.dataDisk:

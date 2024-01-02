@@ -85,6 +85,7 @@ class OpenstackImage(Base):
     hw_scsi_model = Column(String(320), comment="模式")
     hw_qemu_guest_agent = Column(String(320), comment="代理")
     user_id = Column(Integer, comment="用户ID")
+    is_protected = Column(Boolean, default=False, comment="是否保护")
     image_uuid = Column(String(300), comment="镜像UUID")
     create_time = Column(Integer, comment="创建时间")
     update_time = Column(Integer, comment="更新时间")

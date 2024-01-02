@@ -22,7 +22,8 @@ from ..schemas import PageList, DataInfo, DataDelete, OpenstackInstanceCreate, O
 from ..openstakapis import get_openstacksdk
 from apps.openstack.tools.libs import check_flavor
 from apps.openstack.active.active_wait import wait_instance_create, wait_instance_status, wait_image_status
-from apps.common.depends import check_permission, get_active_user, insert_log
+from apps.common.depends import check_permission, get_active_user, insert_log, get_user_filters
+
 from apps.user.crud import users_db
 from apps.sys.crud import syslog_db
 from apps.openstack.active.instance import instance_active
@@ -33,11 +34,9 @@ instance_router = APIRouter(tags=['instance'])
 
 
 @instance_router.post("/instance/list", dependencies=[Depends(check_permission(["vms:instance:list"]))], summary="云主机列表")
-async def instance_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
-    filters = {}
+async def instance_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user), filters=Depends(get_user_filters)):
+    filters = filters
     filters_exp = []
-    if not _user.is_superman and _user.user_name != "cloud":
-        filters['user_id'] = _user.id
     if request_data.instance_uuid:
         filters['instance_uuid'] = request_data.instance_uuid
     if request_data.name:
@@ -296,7 +295,7 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
     opensdk = get_openstacksdk(db)
     _instance = instance_db.get(db=db, id=request_data.id)
     if _instance.flavor_id == request_data.flavor_uuid:
-        return respon_2000(data='',code=4112,msg='不能选择相同的配置')
+        return respon_2000(data='', code=4112, msg='不能选择相同的配置')
     insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '实例变更'})
     instance = instance_active.instance_resize(opensdk, flavor_uuid=request_data.flavor_uuid, instance_uuid=_instance.instance_uuid)
     instance_db.update_one(db=db, db_obj=_instance, obj_in={'status': 'RESIZE', 'flavor_id': request_data.flavor_uuid})

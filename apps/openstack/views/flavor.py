@@ -16,7 +16,7 @@ from utils.response import respon_200, respon_2000
 from utils.exception import ExceptionStatus
 from ..crud import flavor_db
 from ..schemas import PageList, DataInfo, DataDelete, OpenstackFlavorUpdate, OpenstackFlavorCreate
-from apps.common.depends import check_permission, get_active_user, insert_log
+from apps.common.depends import check_permission, get_active_user, get_user_filters
 from apps.openstack.active.flavor import flavor_actives
 from ..openstakapis import get_openstacksdk
 
@@ -25,10 +25,7 @@ flavor_router = APIRouter(tags=['flavor'])
 
 # flavor_router
 @flavor_router.post("/flavor/list", dependencies=[Depends(check_permission(["vms:flavor:list"]))], summary="类型列表")
-async def flavor_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
-    filters = {}
-    if not _user.is_superman and _user.user_name != "cloud":
-        filters['user_id'] = _user.id
+async def flavor_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user), filters=Depends(get_user_filters)):
     if request_data.name:
         filters['name'] = request_data.name
     data = flavor_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters, sort='-id')
