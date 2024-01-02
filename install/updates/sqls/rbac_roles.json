@@ -1,0 +1,13 @@
+{
+    "RECORDS": [
+        {
+            "id": "1",
+            "name": "超级管理员",
+            "role_key": "superman",
+            "status": "0",
+            "sort": "0",
+            "create_time": "1704162605",
+            "remark": ""
+        }
+    ]
+}

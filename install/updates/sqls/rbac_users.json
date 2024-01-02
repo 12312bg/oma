@@ -1,0 +1,38 @@
+{
+    "RECORDS": [
+        {
+            "id": "1",
+            "user_name": "admin",
+            "user_email": "admin@admin.com",
+            "user_password": "$2b$12$QMRyISgsT6SKeqT2mMsOKu8PdPfT4NgVApODu5oCvYo2SKAPSBiCG",
+            "user_salt": "O14noUxQ1PiJ",
+            "user_type": "0",
+            "user_status": "1",
+            "user_avatar": "default.jpg",
+            "is_active": "1",
+            "create_time": "1688625788",
+            "update_time": "1688625753",
+            "remark": "",
+            "is_superman": "1",
+            "nickname": "admin11",
+            "user_phone": "18301201102"
+        },
+        {
+            "id": "42",
+            "user_name": "aa",
+            "user_email": "",
+            "user_password": "$2b$12$Vq/BGcpxGWF26VIEud3M/O1WP2/HFo7DbNChWrU6ng7Zl35BArG/a",
+            "user_salt": "z1v7kTZACAQJ",
+            "user_type": "0",
+            "user_status": "1",
+            "user_avatar": "default.jpg",
+            "is_active": "1",
+            "create_time": "1704180648",
+            "update_time": "1704180550",
+            "remark": "",
+            "is_superman": "0",
+            "nickname": "aa",
+            "user_phone": ""
+        }
+    ]
+}

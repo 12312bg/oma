@@ -1,0 +1,43 @@
+{
+    "RECORDS": [
+        {
+            "id": "1",
+            "user_id": "1",
+            "cpu": "0",
+            "mem": "0",
+            "volume": "0",
+            "net_number": "",
+            "net_sub_number": "",
+            "create_time": "",
+            "update_time": "",
+            "remark": "",
+            "volume_number": ""
+        },
+        {
+            "id": "2",
+            "user_id": "1",
+            "cpu": "0",
+            "mem": "0",
+            "volume": "0",
+            "net_number": "",
+            "net_sub_number": "",
+            "create_time": "",
+            "update_time": "",
+            "remark": "",
+            "volume_number": ""
+        },
+        {
+            "id": "3",
+            "user_id": "42",
+            "cpu": "0",
+            "mem": "0",
+            "volume": "1",
+            "net_number": "",
+            "net_sub_number": "",
+            "create_time": "1704180648",
+            "update_time": "",
+            "remark": "",
+            "volume_number": "1"
+        }
+    ]
+}
