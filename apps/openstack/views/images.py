@@ -37,7 +37,7 @@ async def image_list(request_data: PageList, db=Depends(get_db), _user=Depends(g
     for i in data['dataList']:
         i.disabled = False
         if i.is_protected:
-            i.disabled = False
+            i.disabled = True
         i.username = '-'
         user_obj = users_db.get_one(db=db, id=i.user_id)
         if user_obj:
@@ -124,15 +124,17 @@ async def image_delete(request_data: DataDelete, db=Depends(get_db), _user=Depen
     opensdk = get_openstacksdk(db)
     for i in request_data.ids:
         _image = image_db.get_one(db=db, id=int(i))
-        image_db.update_one(db=db, db_obj=_image, obj_in={'status': 'deleted'})
-        if _image.image_uuid:
-            image = opensdk.conn.image.delete_image(_image.image_uuid)
-            if image is None:
-                data = image_db.remove(db=db, id=int(i))
-            # run_in_background(wait_image_status, args=(opensdk, _image.image_uuid, db, jsonable_encoder(_image), 'None', 'delete'))
+        if _image.is_protected:
+            pass
         else:
-            data = image_db.remove(db=db, id=int(i))
-        opensdk.close()
+            image_db.update_one(db=db, db_obj=_image, obj_in={'status': 'deleted'})
+            if _image.image_uuid:
+                image = opensdk.conn.image.delete_image(_image.image_uuid)
+                if image is None:
+                    data = image_db.remove(db=db, id=int(i))
+            else:
+                data = image_db.remove(db=db, id=int(i))
+            opensdk.close()
     return respon_200(data='data')
 
 
