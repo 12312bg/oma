@@ -60,7 +60,7 @@ def check_resorce(db, _user, type=None):
         cpu = cpu + i.vcpus
         mem = mem + i.ram
     if type == "volume":
-        print(user_volume_number, user_volume)
+        print(user_volume_number, user_volume, volume_size, volume_size)
         if volume_size >= user_volume_number or volume_size >= user_volume:
             return False
     elif type == "instance":
