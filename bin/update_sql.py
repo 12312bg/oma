@@ -65,10 +65,10 @@ try:
     ]
     for query in sql_statements:
         try:
-            # print(query)
             connection.execute_update(query=query)
         except pymysql.Error as e:
             print("Error executing")
+    connection.execute_query(query="ALTER TABLE openstack_image ADD is_protected tinyint(11);")
     connection.close()
 except:
     connection.close()

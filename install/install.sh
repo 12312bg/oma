@@ -178,6 +178,7 @@ function app_mysql_update() {
   success '11.===============mysql_update start================='
   cd $work_path/oma/install/updates
   $python_bin $work_path/oma/install/updates/update_sql.py
+  $python_bin $work_path/oma/bin/update_sql.py
   success '11.===============mysql_update end================='
 }
 function reset_mysql_table() {
