@@ -11,7 +11,7 @@
  Target Server Version : 50744
  File Encoding         : 65001
 
- Date: 02/01/2024 16:26:02
+ Date: 02/01/2024 18:15:02
 */
 
 SET NAMES utf8mb4;
@@ -317,7 +317,6 @@ CREATE TABLE `openstack_resources`  (
 -- ----------------------------
 INSERT INTO `openstack_resources` VALUES (1, 1, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL);
 INSERT INTO `openstack_resources` VALUES (2, 1, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `openstack_resources` VALUES (3, 42, 0, 0, 1, NULL, NULL, 1704180648, NULL, NULL, 1);
 
 -- ----------------------------
 -- Table structure for openstack_subnet
@@ -897,7 +896,6 @@ CREATE TABLE `rbac_users`  (
 -- Records of rbac_users
 -- ----------------------------
 INSERT INTO `rbac_users` VALUES (1, 'admin', 'admin@admin.com', '$2b$12$QMRyISgsT6SKeqT2mMsOKu8PdPfT4NgVApODu5oCvYo2SKAPSBiCG', 'O14noUxQ1PiJ', 0, 1, 'default.jpg', 1, 1688625788, 1688625753, '', 1, 'admin11', 18301201102);
-INSERT INTO `rbac_users` VALUES (42, 'aa', NULL, '$2b$12$Vq/BGcpxGWF26VIEud3M/O1WP2/HFo7DbNChWrU6ng7Zl35BArG/a', 'z1v7kTZACAQJ', 0, 1, 'default.jpg', 1, 1704180648, 1704180550, '', 0, 'aa', NULL);
 
 -- ----------------------------
 -- Table structure for rbac_users_roles
@@ -919,7 +917,6 @@ CREATE TABLE `rbac_users_roles`  (
 -- Records of rbac_users_roles
 -- ----------------------------
 INSERT INTO `rbac_users_roles` VALUES (1, 1, 1);
-INSERT INTO `rbac_users_roles` VALUES (2, 42, 1);
 
 -- ----------------------------
 -- Table structure for safe_network_nat
