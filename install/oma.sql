@@ -11,7 +11,7 @@
  Target Server Version : 50744
  File Encoding         : 65001
 
- Date: 29/12/2023 11:19:58
+ Date: 02/01/2024 16:26:02
 */
 
 SET NAMES utf8mb4;
@@ -198,6 +198,7 @@ CREATE TABLE `openstack_image`  (
   `image_type` varchar(320) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '镜像类型',
   `image_soure_value` varchar(320) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '镜像源',
   `image_soure` varchar(320) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '镜像源类型',
+  `is_protected` tinyint(255) NULL DEFAULT 0 COMMENT '是否保护',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_openstack_image_id`(`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
@@ -309,13 +310,14 @@ CREATE TABLE `openstack_resources`  (
   `volume_number` int(11) NULL DEFAULT NULL COMMENT '卷/个',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_openstack_resources_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of openstack_resources
 -- ----------------------------
 INSERT INTO `openstack_resources` VALUES (1, 1, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL);
 INSERT INTO `openstack_resources` VALUES (2, 1, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `openstack_resources` VALUES (3, 42, 0, 0, 1, NULL, NULL, 1704180648, NULL, NULL, 1);
 
 -- ----------------------------
 -- Table structure for openstack_subnet
@@ -558,7 +560,7 @@ CREATE TABLE `rbac_menus_permissions`  (
   INDEX `ix_rbac_menus_permissions_id`(`id`) USING BTREE,
   CONSTRAINT `rbac_menus_permissions_ibfk_1` FOREIGN KEY (`menus_id`) REFERENCES `rbac_menu` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `rbac_menus_permissions_ibfk_2` FOREIGN KEY (`permission_id`) REFERENCES `rbac_permission` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 129 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 130 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_menus_permissions
@@ -674,6 +676,7 @@ INSERT INTO `rbac_menus_permissions` VALUES (125, 56, 55);
 INSERT INTO `rbac_menus_permissions` VALUES (126, 44, 43);
 INSERT INTO `rbac_menus_permissions` VALUES (127, 57, 56);
 INSERT INTO `rbac_menus_permissions` VALUES (128, 69, 52);
+INSERT INTO `rbac_menus_permissions` VALUES (129, 89, 100);
 
 -- ----------------------------
 -- Table structure for rbac_permission
@@ -842,7 +845,12 @@ CREATE TABLE `rbac_roles`  (
   `remark` varchar(320) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_rbac_roles_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of rbac_roles
+-- ----------------------------
+INSERT INTO `rbac_roles` VALUES (1, '超级管理员', 'superman', 0, 0, 1704162605, NULL);
 
 -- ----------------------------
 -- Table structure for rbac_roles_menus
@@ -883,12 +891,13 @@ CREATE TABLE `rbac_users`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `user_name`(`user_name`) USING BTREE,
   INDEX `ix_rbac_users_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 42 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 43 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_users
 -- ----------------------------
 INSERT INTO `rbac_users` VALUES (1, 'admin', 'admin@admin.com', '$2b$12$QMRyISgsT6SKeqT2mMsOKu8PdPfT4NgVApODu5oCvYo2SKAPSBiCG', 'O14noUxQ1PiJ', 0, 1, 'default.jpg', 1, 1688625788, 1688625753, '', 1, 'admin11', 18301201102);
+INSERT INTO `rbac_users` VALUES (42, 'aa', NULL, '$2b$12$Vq/BGcpxGWF26VIEud3M/O1WP2/HFo7DbNChWrU6ng7Zl35BArG/a', 'z1v7kTZACAQJ', 0, 1, 'default.jpg', 1, 1704180648, 1704180550, '', 0, 'aa', NULL);
 
 -- ----------------------------
 -- Table structure for rbac_users_roles
@@ -904,7 +913,13 @@ CREATE TABLE `rbac_users_roles`  (
   INDEX `ix_rbac_users_roles_id`(`id`) USING BTREE,
   CONSTRAINT `rbac_users_roles_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `rbac_users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `rbac_users_roles_ibfk_2` FOREIGN KEY (`role_id`) REFERENCES `rbac_roles` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of rbac_users_roles
+-- ----------------------------
+INSERT INTO `rbac_users_roles` VALUES (1, 1, 1);
+INSERT INTO `rbac_users_roles` VALUES (2, 42, 1);
 
 -- ----------------------------
 -- Table structure for safe_network_nat
@@ -979,13 +994,15 @@ CREATE TABLE `sys_logs`  (
   `instance` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '资源id',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_sys_logs_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of sys_logs
 -- ----------------------------
 INSERT INTO `sys_logs` VALUES (1, 1, '192.168.162.198', 'Success', '用户登录', '登录成功', 1703239790, NULL, '');
 INSERT INTO `sys_logs` VALUES (2, 1, '192.168.162.198', 'Success', '用户登录', '登录成功', 1703241190, NULL, '');
+INSERT INTO `sys_logs` VALUES (3, 1, '192.168.162.198', 'Success', '用户登录', '登录成功', 1704162741, NULL, '');
+INSERT INTO `sys_logs` VALUES (4, 42, '192.168.162.198', 'Success', '用户登录', '登录成功', 1704180659, NULL, '');
 
 -- ----------------------------
 -- Table structure for sys_seting
