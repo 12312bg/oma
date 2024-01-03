@@ -34,7 +34,7 @@ async def host_add(request_data: OpenstackHostCreate, db=Depends(get_db), _user=
     if host_obj:
         return respon_2000(data='', code=41012, msg='主机名称已存在')
     hostname_cmd = f"hostnamectl set-hostname {request_data.name}"
-    out, msg, status = ssh_execute_command(hostname=request_data.host_ip, username=request_data.os_user, password=request_data.os_password, command=hostname_cmd, port=22)
+    out, msg, status = ssh_execute_command(hostname=request_data.host_ip, username=request_data.os_user, password=request_data.os_password, command=hostname_cmd, port=request_data.ssh_port)
     if status == 0:
         request_data.status = 'ready'
     else:
@@ -79,7 +79,7 @@ async def host_inf(request_data: DataInfo, db=Depends(get_db), _user=Depends(get
 async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     host_obj = host_db.get(db=db, id=request_data.id)
     hostname_cmd = f"hostnamectl set-hostname {host_obj.name}"
-    ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command=hostname_cmd, port=22)
+    ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command=hostname_cmd, port=host_obj.ssh_port)
     data = host_db.update_one(db=db, db_obj=host_obj, obj_in=request_data)
     return respon_200(data=data)
 
@@ -87,7 +87,7 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
 @host_router.post("/host/test", dependencies=[Depends(check_permission(["vms:host:check"]))], summary="主机测试")
 async def host_test(request_data: DataInfo, db=Depends(get_db), _user=Depends(get_active_user)):
     host_obj = host_db.get_info(db=db, id=request_data.id)
-    out, msg, status = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='ls', port=22)
+    out, msg, status = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='ls', port=host_obj.ssh_port)
     if status == 0:
         if host_obj.status not in ['enabled', 'disabled']:
             host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'ready'})
@@ -100,22 +100,22 @@ async def host_test(request_data: DataInfo, db=Depends(get_db), _user=Depends(ge
 @host_router.post("/host/reboot", dependencies=[Depends(check_permission(["vms:host:reboot"]))], summary="主机重启")
 async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     host_obj = host_db.get(db=db, id=request_data.id)
-    out, msg, status = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='ls', port=22)
+    out, msg, status = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='ls', port=host_obj.ssh_port)
     if status != 0:
         host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'error'})
         return respon_200(data=host_obj, code=5001, msg=msg)
-    ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='reboot', port=22)
+    ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='reboot', port=host_obj.ssh_port)
     return respon_200(data='data')
 
 
 @host_router.post("/host/shutdown", dependencies=[Depends(check_permission(["vms:host:shutdown"]))], summary="主机关机")
 async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     host_obj = host_db.get(db=db, id=request_data.id)
-    out, msg, status = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='ls', port=22)
+    out, msg, status = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='ls', port=host_obj.ssh_port)
     if status != 0:
         host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'error'})
         return respon_200(data=host_obj, code=5001, msg=msg)
-    ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='shutdown -h now', port=22)
+    ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command='shutdown -h now', port=host_obj.ssh_port)
     return respon_200(data='data')
 
 
@@ -123,7 +123,7 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
 async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _user=Depends(get_active_user)):
     host_obj = host_db.get(db=db, id=request_data.id)
     hostname_cmd = f"hostnamectl set-hostname {host_obj.name}"
-    out, msg, status = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command=hostname_cmd, port=22)
+    out, msg, status = ssh_execute_command(hostname=host_obj.host_ip, username=host_obj.os_user, password=host_obj.os_password, command=hostname_cmd, port=host_obj.ssh_port)
     if status != 0:
         host_db.update_one(db=db, db_obj=host_obj, obj_in={'status': 'error'})
         return respon_200(data=host_obj, code=5001, msg=msg)
@@ -131,7 +131,7 @@ async def host_update(request_data: OpenstackHostUpdate, db=Depends(get_db), _us
         "ip": host_obj.host_ip,
         "ansible_ssh_user": host_obj.os_user,
         "ansible_ssh_pass": host_obj.os_password,
-        "ansible_ssh_port": 22
+        "ansible_ssh_port": host_obj.ssh_port
     }
     ansible_host(host=host, group='compute', sources='/opt/software/oma/install/kolla/multinode')
     install_cmd = 'cd /opt/software/oma/install/kolla && bash /opt/software/oma/install/kolla/openstack_one_install.sh nova_install >> /opt/software/oma/install/kolla/install.log 2>&1 &'
