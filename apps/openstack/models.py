@@ -226,6 +226,7 @@ class OpenstackHost(Base):
     sn = Column(String(300), comment="sn")
     type = Column(Integer, default=1, comment="状态")
     user_id = Column(Integer, comment="用户ID")
+    ssh_port = Column(Integer, comment="ssh_port")
     host_uuid = Column(String(300), comment="宿主机UUID")
     ipmi_ip = Column(String(300), comment="宿主机UUID")
     create_time = Column(Integer, comment="创建时间")
