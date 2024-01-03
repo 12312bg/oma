@@ -72,8 +72,8 @@ try:
             connection.execute_update(query=query)
         except pymysql.Error as e:
             print("Error executing")
+    connection.execute_ALTER(query="ALTER TABLE openstack_host ADD ssh_port INT(11) DEFAULT 22;")
     connection.execute_ALTER(query="ALTER TABLE openstack_image ADD is_protected tinyint(11);")
-    connection.execute_ALTER(query="ALTER TABLE openstack_host ADD ssh_port INT DEFAULT 22;")
     connection.close()
 except:
     connection.close()
