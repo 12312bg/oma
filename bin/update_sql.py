@@ -21,6 +21,10 @@ class MyMysql:
         result = self.cursor.fetchall()
         return result
 
+    def execute_ALTER(self, query):
+        self.cursor.execute(query)
+        self.connection.commit()
+
     def execute_update(self, query):
         self.cursor.execute(query)
         self.connection.commit()
@@ -68,8 +72,8 @@ try:
             connection.execute_update(query=query)
         except pymysql.Error as e:
             print("Error executing")
-    connection.execute_query(query="ALTER TABLE openstack_image ADD is_protected tinyint(11);")
-    connection.execute_query(query="ALTER TABLE openstack_host ADD ssh_port INT DEFAULT 22;")
+    connection.execute_ALTER(query="ALTER TABLE openstack_image ADD is_protected tinyint(11);")
+    connection.execute_ALTER(query="ALTER TABLE openstack_host ADD ssh_port INT DEFAULT 22;")
     connection.close()
 except:
     connection.close()
