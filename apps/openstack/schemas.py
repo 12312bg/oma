@@ -307,6 +307,7 @@ class OpenstackHostCreate(BaseModel):
     local_disk_size: Optional[int] = Field(default=0, description="存储")
     host_uuid: Optional[str] = Field(None, description="卷uuid")
     ipmi_ip: Optional[str] = None
+    ssh_port: Optional[int] = 22
     create_time: Optional[int] = Field(int(time.time()), description="创建时间")
     update_time: Optional[int] = Field(int(time.time()), description="更新时间")
     remark: Optional[str] = Field(None, description="备注")
@@ -323,6 +324,7 @@ class OpenstackHostUpdate(BaseModel):
     ram_allocation_ratio: Optional[int] = Field(1, description="ram")
     cpu_allocation_ratio: Optional[int] = Field(1, description="cpu")
     ipmi_ip: Optional[str] = None
+    ssh_port: Optional[int] = None
     update_time: Optional[int] = Field(int(time.time()), description="更新时间")
     remark: Optional[str] = Field(None, description="备注")
 
