@@ -125,6 +125,7 @@ function openstack_init() {
     \cp $kolla_path/admin-openrc.sh /
     bash $kolla_path/scripts/init-runonce.sh
     docker restart nova_libvirt
+    docker restart cinder_volume
 }
 function openstack_client() {
   if [ -f "$kolla_path/admin-openrc.sh" ]; then
