@@ -312,3 +312,19 @@ class OpenstackActionLogs(Base):
     type = Column(String(300), comment="type")
     message = Column(String(300), comment="message")
     create_time = Column(Integer, comment="创建时间")
+
+
+class OpenstackSnapshots(Base):
+    __tablename__ = "openstack_snapshots"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(300), comment="name")
+    user_id = Column(Integer, comment="用户id")
+    size = Column(Integer, comment="大小G")
+    status = Column(String(300), comment="状态")
+    is_forced = Column(Integer, comment="是否强制")
+    type = Column(Integer, comment="类型")
+    snapshot_uuid = Column(String(300), comment="snapshot_uuid")
+    volume_uuid = Column(String(300), comment="volume_uuid")
+    progress = Column(String(300), comment="name")
+    create_time = Column(Integer, comment="创建时间")
+    description = Column(String(300), comment="name")
