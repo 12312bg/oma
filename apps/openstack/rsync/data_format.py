@@ -14,6 +14,7 @@ class OpenstackFormats:
         "vendor": "cpu_info.vendor",
         "host_ip": "host_ip",
         "hypervisor_type": "hypervisor_type",
+        "hostname": "name",
         "name": "name",
         "status": "status",
         "disk_available": "disk_available",
@@ -27,7 +28,7 @@ class OpenstackFormats:
         "vcpus_used": "vcpus_used",
         "vcpus": "vcpus",
         "host_uuid": "id",
-    }, 'default': {'create_time': int(time.time())}}
+    }, 'default': {'create_time': int(time.time()), "user_id": 1}}
     network = {
         'fileds': {
             "name": 'name',
@@ -115,12 +116,12 @@ class OpenstackFormats:
             'ipv4_mac': 'addresses',
             'ipv6_mac': 'addresses',
             'ram': 'flavor.ram',
+            "create_time": "created_at",
             'instance_ip': 'addresses',
             'disk': 'flavor.disk',
             'vcpus': 'flavor.vcpus',
         },
         'default': {
-
         }
     }
     images = {
@@ -143,7 +144,8 @@ class OpenstackFormats:
             "hw_video_model": "hw_video_model",
             "hw_firmware_type": "properties.hw_firmware_type",
             "hw_cdrom_bus": "properties.hw_cdrom_bus",
-            "os_type": "os_type"
+            "os_type": "os_type",
+            "image_type": "block_device_mapping"
         },
         "default": {'disk_format': 'raw'}
     }

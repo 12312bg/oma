@@ -217,6 +217,16 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         db.commit()
         return obj
 
+    def removeall(self, db: Session):
+        """
+        删除对象
+        :param db: Session
+        :return: orm模型对象
+        """
+        obj = db.query(self.model).delete()
+        db.commit()
+        return obj
+
     def remove_batch(self, db: Session, *, id: int) -> ModelType:
         """
         通过 ID 删除对象

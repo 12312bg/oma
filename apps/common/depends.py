@@ -104,7 +104,7 @@ def check_permission(permission: list[str] | None = None):
     """ 校验权限code -- 鉴权"""
 
     def wrapper(request: Request, db: db, current_user: UserActive):
-        if current_user.is_superman or 'superman' in current_user.role_keys:
+        if current_user.is_superman:
             return current_user
         if not permission:
             raise HTTPException(status_code=ExceptionStatus.CODE_4007_USER['code'], detail=ExceptionStatus.CODE_4007_USER['msg'])

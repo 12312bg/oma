@@ -47,7 +47,7 @@ async def instance_list(request_data: PageList, db=Depends(get_db), _user=Depend
     for i in data['dataList']:
         user_obj = users_db.get_one(db=db, id=i.user_id)
         _image = image_db.get_filter(db=db, filters={'image_uuid': i.image_id})
-        _host = host_db.get_filter(db=db, filters={'host_uuid': i.compute_host})
+        _host = host_db.get_filter(db=db, filters={'hostname': i.compute_host})
         _prot = network_port_db.get_filter_all(db=db, filters={'device_id': i.instance_uuid})
         # _flavor_uuid=''
         i.compute_host = '-'

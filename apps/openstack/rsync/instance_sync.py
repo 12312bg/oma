@@ -48,17 +48,20 @@ def instance_sync(i, db, opensdk=None, update=False):
         elif k == 'create_time':
             dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
             new_data[k] = int(dt_obj.timestamp()) + 8 * 60 * 60
+
         elif k == 'instance_ip':
             new_data[k] = json.dumps(comm.get('ips'))
         elif k == 'ram':
             new_data[k] = int(eval(f'i.{v}') / 1024)
         else:
             new_data[k] = eval(f'i.{v}')
+    print(new_data)
     _instance = instance_db.get_filter(db=db, filters={'instance_uuid': i.id})
     if _instance:
         instance_db.update_one(db=db, db_obj=_instance, obj_in=new_data)
         logger.info('实例更新同步完成!!!')
     else:
         if not update:
+            new_data['user_id'] = 1
             instance_db.create_one(db=db, obj_in=new_data)
             logger.info('实例创建同步完成!!!')

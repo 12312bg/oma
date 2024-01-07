@@ -53,6 +53,7 @@ try:
     sql_statements = [
         "UPDATE rbac_users SET is_superman = 1 WHERE user_name='admin';",
         "ALTER TABLE openstack_host ADD ssh_port INT(11) DEFAULT 22;",
+        "ALTER TABLE openstack_host ADD hostname VARCHAR(255);",
         "ALTER TABLE openstack_image ADD is_protected tinyint(11);"
     ]
     connection.execute_batch(sql_statements)

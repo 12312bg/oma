@@ -21,7 +21,7 @@ def host_sync(i, db, opensdk=None, update=False):
     for k, v in _add.items():
         if k == "create_time":
             dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
-            new_data[k] = int(dt_obj.timestamp())
+            new_data[k] = int(dt_obj.timestamp()) + 8 * 60 * 60
         else:
             if not hasattr(i, v) or ii.get(v) is None:
                 new_data[k] = OpenstackFormats.host['default'].get(k)
@@ -33,5 +33,6 @@ def host_sync(i, db, opensdk=None, update=False):
         host = host_db.update_one(db=db, db_obj=_host, obj_in=new_data)
     else:
         if not update:
+            new_data['user_id'] = 1
             host = host_db.create_one(db=db, obj_in=new_data)
     logger.info("host更新成功!!!")

@@ -26,6 +26,7 @@ def network_sync(i, db, opensdk=None, update=False):
         net_db.update_one(db=db, db_obj=_net, obj_in=new_data)
     else:
         if not update:
+            new_data['user_id'] = 1
             net_db.create_one(db=db, obj_in=new_data)
     logger.info("网络更新成功!!!")
 
@@ -106,7 +107,7 @@ def group_sync(i, db, opensdk=None, update=False):
     for k, v in _fileds.items():
         if k == "create_time":
             dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
-            new_data[k] = int(dt_obj.timestamp())
+            new_data[k] = int(dt_obj.timestamp()) + 8 * 60 * 60
         else:
             if not hasattr(i, v):
                 new_data[k] = OpenstackFormats.net_group['default'][k]
@@ -130,7 +131,7 @@ def group_rule_sync(i, db, opensdk=None, update=False):
     for k, v in _fileds.items():
         if k == "create_time":
             dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
-            new_data[k] = int(dt_obj.timestamp())
+            new_data[k] = int(dt_obj.timestamp()) + 8 * 60 * 60
         else:
             if not hasattr(i, v):
                 new_data[k] = OpenstackFormats.net_group_rule['default'][k]

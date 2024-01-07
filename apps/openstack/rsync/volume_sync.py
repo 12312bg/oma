@@ -21,7 +21,7 @@ def volume_sync(i, db, opensdk=None, update=False):
                 new_data[k] = ""
         elif k == "create_time":
             dt_obj = datetime.strptime(eval(f'i.{v}').split('.')[0], "%Y-%m-%dT%H:%M:%S")
-            new_data[k] = int(dt_obj.timestamp())
+            new_data[k] = int(dt_obj.timestamp()) + 8 * 60 * 60
         elif k == "device_name":
             if eval(f'i.{v}'):
                 new_data[k] = eval(f'i.{v}')[0]['device']
@@ -35,6 +35,6 @@ def volume_sync(i, db, opensdk=None, update=False):
         logger.info('卷更新成功!!')
     else:
         if not update:
-            # new_data['user_id'] = 1
+            new_data['user_id'] = 1
             volume_db.create_one(db=db, obj_in=new_data)
             logger.info('卷更创建成功!!')

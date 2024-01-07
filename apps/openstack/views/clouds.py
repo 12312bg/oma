@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from db.database import get_db
 from utils.response import respon_200, respon_2000
 from utils.exception import ExceptionStatus
-from ..crud import cluster_db, resource_db, instance_db, volume_db, image_db, net_db, host_db
+from ..crud import cluster_db, resource_db, instance_db, flavor_db, image_db, volume_db, image_db, net_db, host_db, network_port_db, network_nat_db, subnet_db, safe_group_rule_db, safe_group_db
 from ..schemas import PageList, DataInfo, DataDelete, ClusterUpdate, ClusterCreate, OpenstackResourcesUpdate, OpenstackResourcesCreate
 from ..openstakapis import get_openstacksdk
 from apps.common.depends import check_permission, get_active_user, insert_log
@@ -38,7 +38,18 @@ async def cluster_add(request_data: ClusterCreate, db=Depends(get_db), _user=Dep
 @resource_router.post("/cloud/delete", dependencies=[Depends(check_permission(["vms:cloud:delete"]))], summary="云账号删除")
 async def cluster_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
     for id in request_data.ids:
-        data = cluster_db.remove(db=db, id=int(id))
+        instance_db.removeall(db=db)
+        flavor_db.removeall(db=db)
+        image_db.removeall(db=db)
+        volume_db.removeall(db=db)
+        host_db.removeall(db=db)
+        network_port_db.removeall(db=db)
+        subnet_db.removeall(db=db)
+        net_db.removeall(db=db)
+        safe_group_db.removeall(db=db)
+        safe_group_rule_db.removeall(db=db)
+        network_nat_db.removeall(db=db)
+        # data = cluster_db.remove(db=db, id=int(id))
     return respon_200(data='')
 
 
