@@ -40,7 +40,8 @@ class MyMysql:
                 self.cursor.execute(sql)
             self.connection.commit()
         except Exception as e:
-            self.connection.rollback()
+            print('----------')
+            # self.connection.rollback()
             print(e)
 
     def close(self):
