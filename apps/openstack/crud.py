@@ -5,14 +5,16 @@ from typing import Any, Dict, Union, Optional, TypeVar
 
 from db.base import CRUDBase
 from .models import OpenstackImage, OpenstackHost, OpenstackFlavor, OpenstackResources, OpenstackInstance, OpenstackVolume, OpenstackNet, \
-    OpenstackSubNet, Cluster, OpenstackGroup, OpenstackGroupRule, NetworkNat, OpenstackNetPorts
+    OpenstackSubNet, Cluster, OpenstackGroup, OpenstackGroupRule, NetworkNat, OpenstackNetPorts, OpenstackSnapshots
 from .schemas import OpenstackHostCreate, OpenstackFlavorCreate, OpenstackInstanceCreate, OpenstackResourcesCreate, OpenstackImageCreate, \
     OpenstackInstanceUpdate, \
     OpenstackNetUpdate, OpenstackNetCreate, OpenstackHostUpdate, OpenstackImageUpdate, OpenstackFlavorUpdate, OpenstackVolumeUpdate, \
     OpenstackVolumeCreate, \
     OpenstackResourcesUpdate, ClusterCreate, ClusterUpdate, OpenstackSubNetCreate, OpenstackSubNetUpdate, OpenstackGroupUpdate, OpenstackGroupCreate, \
-    OpenstackGroupRuleUpdate, OpenstackGroupRuleCreate, OpenstackNatCreate, OpenstackNatUpdate, OpenstackNetPortCreate, OpenstackNetPortUpdate
+    OpenstackGroupRuleUpdate, OpenstackGroupRuleCreate, OpenstackNatCreate, OpenstackNatUpdate, OpenstackNetPortCreate, \
+    OpenstackNetPortUpdate, OpenstackSnapshotsUpdate, OpenstackSnapshotsCreate
 from db.database import Base
+
 ModelType = TypeVar("ModelType", bound=Base)
 
 
@@ -68,6 +70,10 @@ class CRUDNetworkPort(CRUDBase[OpenstackNetPorts, OpenstackNetPortCreate, Openst
     pass
 
 
+class CRUDSnapshots(CRUDBase[OpenstackSnapshots, OpenstackSnapshotsCreate, OpenstackSnapshotsUpdate]):
+    pass
+
+
 instance_db = CRUDInstance(OpenstackInstance)
 image_db = CRUDImages(OpenstackImage)
 host_db = CRUDHost(OpenstackHost)
@@ -81,3 +87,4 @@ safe_group_db = CRUDSafeGroup(OpenstackGroup)
 safe_group_rule_db = CRUDSafeGroupRule(OpenstackGroupRule)
 network_nat_db = CRUDNetworkNat(NetworkNat)
 network_port_db = CRUDNetworkPort(OpenstackNetPorts)
+snapshots_db = CRUDSnapshots(OpenstackSnapshots)

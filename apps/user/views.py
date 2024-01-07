@@ -276,7 +276,7 @@ async def menu_auth_list(request_data: PageList, db=Depends(get_db), _user=Depen
         data = {'menus': menus, "roles": roles, "permissions": permissions}
         return respon_2000(data=data, msg="无效的许可证,请联系管理员", code=4108)
     all_permission = permission_db.get_list(db=db, page=0)
-    if _user.is_superman or 'superman' in _user.role_keys:
+    if _user.is_superman:
         menus_obj = menu_db.get_list(db=db, page=0)
         for i in menus_obj['dataList']:
             permissions_ids = []

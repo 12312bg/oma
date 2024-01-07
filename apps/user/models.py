@@ -25,6 +25,13 @@ menus_premission_table = Table(
     Column("permission_id", Integer, ForeignKey("rbac_permission.id"), comment="权限ID"),
 )
 
+user_group_table = Table(
+    "rbac_group_user", Base.metadata,
+    Column('id', Integer, primary_key=True, index=True),
+    Column("user_id", Integer, ForeignKey("rbac_users.id"), comment="用户ID"),
+    Column("group_id", Integer, ForeignKey("rbac_group.id"), comment="组ID"),
+)
+
 
 class Permission(Base):
     """
@@ -92,7 +99,6 @@ class Role(Base):
     角色
     """
     __tablename__ = "rbac_roles"
-    Column(String(32), comment='显示顺序')
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(32), comment='角色名')
     role_key = Column(String(32), comment='角色key')
@@ -100,7 +106,7 @@ class Role(Base):
     sort = Column(Integer, comment='显示顺序')
     create_time = Column(Integer, comment='创建时间')
     remark = Column(String(320), comment='备注')
-    role_menus = relationship("Menu", secondary=roles_menus_table, backref="menu_roles", lazy='joined',cascade='save-update')
+    role_menus = relationship("Menu", secondary=roles_menus_table, backref="menu_roles", lazy='joined', cascade='save-update')
 
     # role_users = relationship("User", secondary=users_roles_table, back_populates="user_roles")
     def to_dict(self):
@@ -135,6 +141,12 @@ class User(Base):
         return model_dict
 
 
+class Groups(Base):
+    __tablename__ = "rbac_group"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(32), comment='组名称')
+
+
 class UserRoleLink(Base):
     __table__ = users_roles_table
 
@@ -145,3 +157,7 @@ class RoleMenusLink(Base):
 
 class MenuPermissionLink(Base):
     __table__ = menus_premission_table
+
+
+class UserGroupLink(Base):
+    __table__ = user_group_table

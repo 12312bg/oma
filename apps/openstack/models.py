@@ -159,6 +159,24 @@ class OpenstackNetPorts(Base):
     remark = Column(String(320), comment='备注')
 
 
+class OpenstackSnapshots(Base):
+    __tablename__ = "openstack_snapshots"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(300), comment="name")
+    user_id = Column(Integer, comment="用户id")
+    size = Column(Integer, comment="大小G")
+    status = Column(String(300), comment="状态")
+    is_forced = Column(Integer, default=0, comment="是否强制")
+    type = Column(Integer, default=0, comment="类型")
+    snapshot_uuid = Column(String(300), comment="snapshot_uuid")
+    volume_uuid = Column(String(300), ForeignKey("openstack_volume.volume_uuid", ondelete="NO ACTION"), comment="volume_uuid")
+    progress = Column(String(300), comment="name")
+    create_time = Column(Integer, default=int(time.time()), comment="创建时间")
+    description = Column(String(300), comment="description")
+
+    # snapshots_volume = relationship('OpenstackSnapshots', backref='volume_snapshots')
+
+
 class OpenstackVolume(Base):
     """卷"""
     __tablename__ = "openstack_volume"
@@ -167,7 +185,7 @@ class OpenstackVolume(Base):
     user_id = Column(Integer, comment="用户ID")
     volume_type = Column(String(300), comment="类型")
     snapshot_id = Column(String(300), comment="快照id")
-    volume_uuid = Column(String(300), comment="卷UUID")
+    volume_uuid = Column(String(300), unique=True, comment="卷UUID")
     instance_uuid = Column(String(300), comment="实例uuid")
     host = Column(String(300), comment="卷UUID")
     image_id = Column(String(300), comment="镜像id")
@@ -178,6 +196,7 @@ class OpenstackVolume(Base):
     create_time = Column(Integer, comment="创建时间")
     update_time = Column(Integer, comment="更新时间")
     remark = Column(String(320), comment='备注')
+    volume_snapshots = relationship('OpenstackSnapshots', backref='openstack_volume')
 
 
 class OpenstackFlavor(Base):
@@ -313,19 +332,3 @@ class OpenstackActionLogs(Base):
     type = Column(String(300), comment="type")
     message = Column(String(300), comment="message")
     create_time = Column(Integer, comment="创建时间")
-
-
-class OpenstackSnapshots(Base):
-    __tablename__ = "openstack_snapshots"
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(300), comment="name")
-    user_id = Column(Integer, comment="用户id")
-    size = Column(Integer, comment="大小G")
-    status = Column(String(300), comment="状态")
-    is_forced = Column(Integer, comment="是否强制")
-    type = Column(Integer, comment="类型")
-    snapshot_uuid = Column(String(300), comment="snapshot_uuid")
-    volume_uuid = Column(String(300), comment="volume_uuid")
-    progress = Column(String(300), comment="name")
-    create_time = Column(Integer, comment="创建时间")
-    description = Column(String(300), comment="name")

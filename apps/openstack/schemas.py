@@ -16,12 +16,14 @@ from fastapi import UploadFile, File
 class PageList(BaseModel):
     page: int = 1
     size: int = 10
-    volume_name: Optional[str] = None
-    name: Optional[str] = None
-    net_uuid: Optional[str] = None
-    instance_uuid: Optional[str] = None
     ip: Optional[str] = None
     user_name: Optional[str] = None
+    name: Optional[str] = None
+    volume_name: Optional[str] = None
+    net_uuid: Optional[str] = None
+    instance_uuid: Optional[str] = None
+    snapshot_uuid: Optional[str] = None
+    volume_uuid: Optional[str] = None
 
 
 class DataDelete(BaseModel):
@@ -432,3 +434,21 @@ class OpenstackNatCreate(BaseModel):
 
 class OpenstackNatUpdate(OpenstackNatCreate):
     id: Optional[int] = Field(..., description="ID")
+
+
+class OpenstackSnapshotsCreate(BaseModel):
+    name: Optional[str] = None
+    user_id: Optional[int] = Field(1, description="user_id")
+    size: Optional[int] = Field(None, description="size")
+    status: Optional[str] = None
+    is_forced: Optional[int] = Field(None, description="is_forced")
+    type: Optional[int] = Field(None, description="type")
+    snapshot_uuid: Optional[str] = None
+    volume_uuid: Optional[str] = None
+    progress: Optional[str] = None
+    create_time: Optional[int] = Field(int(time.time()), description="create_time")
+    description: Optional[str] = None
+
+
+class OpenstackSnapshotsUpdate(OpenstackSnapshotsCreate):
+    id: Optional[int]

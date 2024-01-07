@@ -4,10 +4,12 @@ from apps.openstack.rsync.volume_sync import volume_sync
 from apps.openstack.rsync.network_sync import network_sync, subnet_sync, netport_sync, group_sync, group_rule_sync
 from apps.openstack.rsync.image_sync import image_sync, flavor_sync
 from apps.openstack.rsync.host_sync import host_sync
+from apps.openstack.rsync.snapshots import snapshot_sync
 from apps.openstack.active.network import network_active
 from apps.openstack.active.instance import host_active
+from apps.openstack.active.snapshot import snapshot_active
 from apps.openstack.active import instance_active, volume_actives, image_actives, flavor_actives, netport_active, sub_network_active
-from apps.openstack.crud import safe_group_db, safe_group_rule_db, instance_db, volume_db, image_db, flavor_db, net_db, subnet_db, network_port_db, host_db
+from apps.openstack.crud import safe_group_db, safe_group_rule_db, instance_db, volume_db, image_db, flavor_db, net_db, subnet_db, network_port_db, host_db, snapshots_db
 from utils.custom_log import my_logger
 
 
@@ -134,8 +136,21 @@ def sync_host(db, opensdk, update=False, two=False):
                 host_db.remove(db=db, id=host.id)
 
 
+def sync_snapshot(db, opensdk, update=False, two=False):
+    snapshots = snapshot_active.get_list(opensdk)
+    snapshot_list = []
+    for i in snapshots:
+        snapshot_sync(i, db=db, opensdk=opensdk, update=update)
+        snapshot_list.append(i.id)
+    if two:
+        for snapshot in snapshots_db.get_data(db=db):
+            if snapshot.snapshot_uuid not in snapshot_list:
+                snapshots_db.remove(db=db, id=snapshot.id)
+
+
 def allsync(db, opensdk):
     print(int(time.time()))
+
     sync_instances(db=db, opensdk=opensdk, two=True)
     sync_volumes(db=db, opensdk=opensdk, two=True)
     sync_net_group(db=db, opensdk=opensdk, two=True)
@@ -146,6 +161,8 @@ def allsync(db, opensdk):
     sync_networks(db=db, opensdk=opensdk, two=True)
     sync_subnets(db=db, opensdk=opensdk, two=True)
     sync_netport(db=db, opensdk=opensdk, two=True)
+    sync_snapshot(db=db, opensdk=opensdk, two=True)
+
     print(int(time.time()))
 
 
@@ -160,3 +177,4 @@ def allupdate(db, opensdk):
     sync_networks(db=db, opensdk=opensdk, update=True)
     sync_subnets(db=db, opensdk=opensdk, update=True)
     sync_netport(db=db, opensdk=opensdk, update=True)
+    sync_snapshot(db=db, opensdk=opensdk, update=True)

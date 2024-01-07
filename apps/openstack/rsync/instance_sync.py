@@ -55,7 +55,6 @@ def instance_sync(i, db, opensdk=None, update=False):
             new_data[k] = int(eval(f'i.{v}') / 1024)
         else:
             new_data[k] = eval(f'i.{v}')
-    print(new_data)
     _instance = instance_db.get_filter(db=db, filters={'instance_uuid': i.id})
     if _instance:
         instance_db.update_one(db=db, db_obj=_instance, obj_in=new_data)

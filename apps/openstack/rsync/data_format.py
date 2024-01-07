@@ -180,3 +180,16 @@ class OpenstackFormats:
         },
         "default": {"is_shared": False, "status": "ACTIVE", "create_time": int(time.time())}
     }
+    snapshot = {
+        "filed": {
+            "name": "name",
+            "size": "size",
+            "status": "status",
+            "is_forced": "is_forced",
+            "snapshot_uuid": "id",
+            "volume_uuid": "volume_id",
+            "progress": "progress",
+            "create_time": "updated_at"
+        },
+        "default": {}
+    }

@@ -14,7 +14,7 @@ from db.database import get_db, get_dbs
 from utils.tools import random_str, run_in_background
 from utils.response import respon_200, respon_2000
 from utils.exception import ExceptionStatus
-from ..crud import instance_db, volume_db
+from ..crud import instance_db, volume_db, snapshots_db
 from ..schemas import PageList, DataInfo, DataDelete, VolumeActive, OpenstackVolumeCreate, OpenstackVolumeUpdate
 from ..openstakapis import get_openstacksdk
 from apps.openstack.active.active_wait import wait_volume_status
@@ -22,6 +22,7 @@ from apps.common.depends import check_permission, get_active_user, get_user_filt
 from apps.user.crud import users_db
 from apps.openstack.active.volume import volume_actives
 from apps.openstack.depends import check_resorce
+from .actions import delete_volume
 
 volume_router = APIRouter(tags=['volume'])
 
@@ -129,27 +130,8 @@ async def volume_attachment(request_data: VolumeActive, db=Depends(get_db), _use
 
 @volume_router.post("/volume/delete", dependencies=[Depends(check_permission(["vms:volume:delete"]))], summary="卷删除")
 async def volume_delete(request_data: DataDelete, db=Depends(get_db), _user=Depends(get_active_user)):
-    opensdk = get_openstacksdk(db)
-    for i in request_data.ids:
-        _vol = volume_db.get(db=db, id=int(i))
-        if volume_actives.get_one(opensdk, _vol.volume_uuid) is None:
-            volume_db.remove(db=db, id=int(i))
-        else:
-            if _vol.status == 'in-use':
-                return respon_2000(data='', code=4044, msg='卷正在使用中无法删除')
-            volume_db.update_one(db=db, db_obj=_vol, obj_in={'status': 'deleting'})
-            if _vol.volume_uuid:
-                o_vol = volume_actives.get_one(opensdk, _vol.volume_uuid)
-                if o_vol:
-                    volume_db.remove(db=db, id=int(i))
-                    volume_actives.delete(opensdk, _vol.volume_uuid)
-                    run_in_background(wait_volume_status, args=(opensdk, _vol.volume_uuid, db, jsonable_encoder(_vol), 'deleted', 'delete'))
-                else:
-                    volume_db.remove(db=db, id=int(i))
-            else:
-                volume_db.remove(db=db, id=int(i))
-    opensdk.close()
-    return respon_200(data='')
+    data = delete_volume(db=db, request_data=request_data)
+    return respon_200(data=data['data'], code=data['code'], msg=data['msg'])
 
 
 @volume_router.post("/volume/info", dependencies=[Depends(check_permission(["vms:volume:info"]))], summary="卷详情")

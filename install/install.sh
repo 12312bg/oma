@@ -16,6 +16,7 @@ function base_install_os() {
   systemctl stop NetworkManager
   systemctl disable NetworkManager
   setenforce 0
+  \cp -r $work_path/oma/install/config/hyt_limit.conf  /etc/security/limits.d/
   yum install epel-release -y >/dev/null
   yum install -y python-devel libffi-devel gcc openssl-devel lvm2 libselinux-python git wget vim yum-utils python-pip ansible  >/dev/null
   success '0.===============Yum os install==============='
