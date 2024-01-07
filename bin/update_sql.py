@@ -35,14 +35,10 @@ class MyMysql:
         self.connection.commit()
 
     def execute_batch(self, sqls):
-        try:
-            for sql in sqls:
-                self.cursor.execute(sql)
-            self.connection.commit()
-        except Exception as e:
-            print('----------')
-            # self.connection.rollback()
-            print(e)
+        for sql in sqls:
+            print(sql)
+            self.cursor.execute(sql)
+        self.connection.commit()
 
     def close(self):
         self.cursor.close()
