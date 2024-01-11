@@ -49,7 +49,7 @@ async def cluster_delete(request_data: DataDelete, db=Depends(get_db), _user=Dep
         safe_group_db.removeall(db=db)
         safe_group_rule_db.removeall(db=db)
         network_nat_db.removeall(db=db)
-        # data = cluster_db.remove(db=db, id=int(id))
+        data = cluster_db.remove(db=db, id=int(id))
     return respon_200(data='')
 
 

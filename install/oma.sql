@@ -11,7 +11,7 @@
  Target Server Version : 50744
  File Encoding         : 65001
 
- Date: 02/01/2024 18:15:02
+ Date: 11/01/2024 10:56:31
 */
 
 SET NAMES utf8mb4;
@@ -25,6 +25,11 @@ CREATE TABLE `alembic_version`  (
   `version_num` varchar(32) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
   PRIMARY KEY (`version_num`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of alembic_version
+-- ----------------------------
+INSERT INTO `alembic_version` VALUES ('c43e59472032');
 
 -- ----------------------------
 -- Table structure for cloud_clusters
@@ -44,7 +49,7 @@ CREATE TABLE `cloud_clusters`  (
   `remark` varchar(320) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_cloud_clusters_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for openstack_action_logs
@@ -84,7 +89,7 @@ CREATE TABLE `openstack_flavor`  (
   `is_disabled` tinyint(1) NULL DEFAULT NULL COMMENT '是否共享',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_openstack_flavor_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for openstack_group
@@ -100,7 +105,7 @@ CREATE TABLE `openstack_group`  (
   `remark` varchar(320) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_openstack_group_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for openstack_group_rule
@@ -125,7 +130,7 @@ CREATE TABLE `openstack_group_rule`  (
   `user_id` int(11) NULL DEFAULT NULL COMMENT '用户ID',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_openstack_group_rule_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 74 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for openstack_host
@@ -140,7 +145,7 @@ CREATE TABLE `openstack_host`  (
   `remark` varchar(320) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
   `ipv4` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'ipv4',
   `ipv6` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'ipv6',
-  `name` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '主机名',
+  `name` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '主机名显示',
   `sn` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'sn',
   `status` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '状态',
   `os_user` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '系统用户',
@@ -162,9 +167,11 @@ CREATE TABLE `openstack_host`  (
   `cpu_allocation_ratio` int(11) NULL DEFAULT 1 COMMENT 'cpu_allocation_ratio',
   `ram_allocation_ratio` int(11) NULL DEFAULT 1 COMMENT 'ram_allocation_ratio',
   `ipmi_ip` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '宿主机UUID',
+  `ssh_port` int(11) NULL DEFAULT 22 COMMENT 'ssh_port',
+  `hostname` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '主机名',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_openstack_host_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for openstack_image
@@ -201,7 +208,7 @@ CREATE TABLE `openstack_image`  (
   `is_protected` tinyint(255) NULL DEFAULT 0 COMMENT '是否保护',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_openstack_image_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 91 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for openstack_instance
@@ -239,7 +246,7 @@ CREATE TABLE `openstack_instance`  (
   `instance_ip` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'ipv6_mac',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_openstack_instance_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for openstack_net
@@ -262,7 +269,7 @@ CREATE TABLE `openstack_net`  (
   `provider_segmentation_id` int(11) NULL DEFAULT NULL COMMENT 'vlan id',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_openstack_net_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 53 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 61 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for openstack_net_ports
@@ -290,7 +297,7 @@ CREATE TABLE `openstack_net_ports`  (
   `instance_uuid` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '实例uuid',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_openstack_net_ports_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for openstack_resources
@@ -310,13 +317,37 @@ CREATE TABLE `openstack_resources`  (
   `volume_number` int(11) NULL DEFAULT NULL COMMENT '卷/个',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_openstack_resources_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of openstack_resources
 -- ----------------------------
-INSERT INTO `openstack_resources` VALUES (1, 1, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `openstack_resources` VALUES (1, 1, 48, 473, 9126, NULL, NULL, NULL, NULL, NULL, 1000);
 INSERT INTO `openstack_resources` VALUES (2, 1, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `openstack_resources` VALUES (4, 43, 0, 0, 1, NULL, NULL, 1704613956, NULL, NULL, 1);
+
+-- ----------------------------
+-- Table structure for openstack_snapshots
+-- ----------------------------
+DROP TABLE IF EXISTS `openstack_snapshots`;
+CREATE TABLE `openstack_snapshots`  (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'name',
+  `user_id` int(11) NULL DEFAULT NULL COMMENT '用户id',
+  `size` int(11) NULL DEFAULT NULL COMMENT '大小G',
+  `status` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '状态',
+  `is_forced` int(11) NULL DEFAULT NULL COMMENT '是否强制',
+  `type` int(11) NULL DEFAULT NULL COMMENT '类型',
+  `snapshot_uuid` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'snapshot_uuid',
+  `volume_uuid` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'volume_uuid',
+  `progress` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'name',
+  `create_time` int(11) NULL DEFAULT NULL COMMENT '创建时间',
+  `description` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'description',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `ix_openstack_snapshots_id`(`id`) USING BTREE,
+  INDEX `volume_uuid`(`volume_uuid`) USING BTREE,
+  CONSTRAINT `openstack_snapshots_ibfk_1` FOREIGN KEY (`volume_uuid`) REFERENCES `openstack_volume` (`volume_uuid`) ON DELETE NO ACTION ON UPDATE RESTRICT
+) ENGINE = InnoDB AUTO_INCREMENT = 88 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for openstack_subnet
@@ -344,7 +375,7 @@ CREATE TABLE `openstack_subnet`  (
   INDEX `ix_openstack_subnet_id`(`id`) USING BTREE,
   INDEX `net_id`(`net_id`) USING BTREE,
   CONSTRAINT `openstack_subnet_ibfk_1` FOREIGN KEY (`net_id`) REFERENCES `openstack_net` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for openstack_volume
@@ -368,8 +399,11 @@ CREATE TABLE `openstack_volume`  (
   `remark` varchar(320) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
   `is_bootable` tinyint(1) NULL DEFAULT NULL COMMENT '是否是启动项',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `ix_openstack_volume_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+  UNIQUE INDEX `volume_uuid_2`(`volume_uuid`) USING BTREE,
+  UNIQUE INDEX `volume_uuid_3`(`volume_uuid`) USING BTREE,
+  INDEX `ix_openstack_volume_id`(`id`) USING BTREE,
+  INDEX `volume_uuid`(`volume_uuid`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 43 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for rbac_group
@@ -377,7 +411,7 @@ CREATE TABLE `openstack_volume`  (
 DROP TABLE IF EXISTS `rbac_group`;
 CREATE TABLE `rbac_group`  (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` varchar(350) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '用户昵称',
+  `name` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '组名称',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_rbac_group_id`(`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
@@ -425,7 +459,7 @@ CREATE TABLE `rbac_menu`  (
   `redirect` varchar(320) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '路由名称',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_rbac_menu_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 152 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 157 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_menu
@@ -544,6 +578,11 @@ INSERT INTO `rbac_menu` VALUES (148, 'subnet', NULL, NULL, 0, 1, 1, 0, 1, 0, 7, 
 INSERT INTO `rbac_menu` VALUES (149, 'netport', NULL, NULL, 0, 1, 1, 0, 1, 0, 6, 1, '/netport', 1702450098, NULL, NULL, '/netport', '网络端口列表', 49, NULL);
 INSERT INTO `rbac_menu` VALUES (150, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 16, 2, '', 1702870850, NULL, NULL, NULL, '端口关联', 149, NULL);
 INSERT INTO `rbac_menu` VALUES (151, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 17, 2, '', 1702870850, NULL, NULL, NULL, '端口分离', 149, NULL);
+INSERT INTO `rbac_menu` VALUES (152, 'openstack.snapshot', 'tabler:cloud', NULL, 0, 1, 1, 0, 0, 0, 8, 1, 'views/openstack/snapshots/index', 1704628501, NULL, NULL, 'snapshot/llist', '快照管理', 27, NULL);
+INSERT INTO `rbac_menu` VALUES (153, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 1, 2, '', 1704628501, NULL, NULL, NULL, '查看', 152, NULL);
+INSERT INTO `rbac_menu` VALUES (154, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 2, 2, '', 1704628501, NULL, NULL, NULL, '添加', 152, NULL);
+INSERT INTO `rbac_menu` VALUES (155, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 3, 2, '', 1704628501, NULL, NULL, NULL, '删除', 152, NULL);
+INSERT INTO `rbac_menu` VALUES (156, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 4, 2, '', 1704628501, NULL, NULL, NULL, '修改', 152, NULL);
 
 -- ----------------------------
 -- Table structure for rbac_menus_permissions
@@ -559,7 +598,7 @@ CREATE TABLE `rbac_menus_permissions`  (
   INDEX `ix_rbac_menus_permissions_id`(`id`) USING BTREE,
   CONSTRAINT `rbac_menus_permissions_ibfk_1` FOREIGN KEY (`menus_id`) REFERENCES `rbac_menu` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `rbac_menus_permissions_ibfk_2` FOREIGN KEY (`permission_id`) REFERENCES `rbac_permission` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 130 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 134 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_menus_permissions
@@ -676,6 +715,10 @@ INSERT INTO `rbac_menus_permissions` VALUES (126, 44, 43);
 INSERT INTO `rbac_menus_permissions` VALUES (127, 57, 56);
 INSERT INTO `rbac_menus_permissions` VALUES (128, 69, 52);
 INSERT INTO `rbac_menus_permissions` VALUES (129, 89, 100);
+INSERT INTO `rbac_menus_permissions` VALUES (130, 153, 150);
+INSERT INTO `rbac_menus_permissions` VALUES (131, 154, 151);
+INSERT INTO `rbac_menus_permissions` VALUES (132, 155, 152);
+INSERT INTO `rbac_menus_permissions` VALUES (133, 156, 153);
 
 -- ----------------------------
 -- Table structure for rbac_permission
@@ -699,7 +742,7 @@ CREATE TABLE `rbac_permission`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `identification`(`identification`) USING BTREE,
   INDEX `ix_rbac_permission_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 149 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 154 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_permission
@@ -829,6 +872,11 @@ INSERT INTO `rbac_permission` VALUES (145, '重启', 'POST', NULL, NULL, 'vms:ho
 INSERT INTO `rbac_permission` VALUES (146, '关机', 'POST', NULL, NULL, 'vms:host:shutdown', NULL, NULL, 0, 0, 1701915518, NULL, 35, 2);
 INSERT INTO `rbac_permission` VALUES (147, '检查', 'POST', NULL, NULL, 'vms:host:check', NULL, NULL, 0, 0, 1701915518, NULL, 35, 2);
 INSERT INTO `rbac_permission` VALUES (148, '数据同步', 'POST', NULL, NULL, 'vms:rsync:all', NULL, NULL, 0, 0, 1701915518, NULL, 135, 2);
+INSERT INTO `rbac_permission` VALUES (149, '快照列表', 'POST', NULL, NULL, 'vms:snapshot', NULL, NULL, 0, 0, 1704628501, NULL, 0, 1);
+INSERT INTO `rbac_permission` VALUES (150, '查看', 'POST', NULL, NULL, 'vms:snapshot:list', NULL, NULL, 0, 0, 1704628501, NULL, 149, 2);
+INSERT INTO `rbac_permission` VALUES (151, '添加', 'POST', NULL, NULL, 'vms:snapshot:add', NULL, NULL, 0, 0, 1704628501, NULL, 149, 2);
+INSERT INTO `rbac_permission` VALUES (152, '删除', 'POST', NULL, NULL, 'vms:snapshot:delete', NULL, NULL, 0, 0, 1704628501, NULL, 149, 2);
+INSERT INTO `rbac_permission` VALUES (153, '修改', 'POST', NULL, NULL, 'vms:snapshot:update', NULL, NULL, 0, 0, 1704628501, NULL, 149, 2);
 
 -- ----------------------------
 -- Table structure for rbac_roles
@@ -849,7 +897,7 @@ CREATE TABLE `rbac_roles`  (
 -- ----------------------------
 -- Records of rbac_roles
 -- ----------------------------
-INSERT INTO `rbac_roles` VALUES (1, '超级管理员', 'superman', 0, 0, 1704162605, NULL);
+INSERT INTO `rbac_roles` VALUES (1, '管理员', 'superman', 0, 0, 1704162605, NULL);
 
 -- ----------------------------
 -- Table structure for rbac_roles_menus
@@ -865,7 +913,88 @@ CREATE TABLE `rbac_roles_menus`  (
   INDEX `role_id`(`role_id`) USING BTREE,
   CONSTRAINT `rbac_roles_menus_ibfk_1` FOREIGN KEY (`menu_id`) REFERENCES `rbac_menu` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `rbac_roles_menus_ibfk_2` FOREIGN KEY (`role_id`) REFERENCES `rbac_roles` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 78 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of rbac_roles_menus
+-- ----------------------------
+INSERT INTO `rbac_roles_menus` VALUES (1, 14, 1);
+INSERT INTO `rbac_roles_menus` VALUES (2, 43, 1);
+INSERT INTO `rbac_roles_menus` VALUES (3, 44, 1);
+INSERT INTO `rbac_roles_menus` VALUES (4, 45, 1);
+INSERT INTO `rbac_roles_menus` VALUES (5, 46, 1);
+INSERT INTO `rbac_roles_menus` VALUES (6, 55, 1);
+INSERT INTO `rbac_roles_menus` VALUES (7, 56, 1);
+INSERT INTO `rbac_roles_menus` VALUES (8, 57, 1);
+INSERT INTO `rbac_roles_menus` VALUES (9, 58, 1);
+INSERT INTO `rbac_roles_menus` VALUES (10, 59, 1);
+INSERT INTO `rbac_roles_menus` VALUES (11, 60, 1);
+INSERT INTO `rbac_roles_menus` VALUES (12, 61, 1);
+INSERT INTO `rbac_roles_menus` VALUES (13, 62, 1);
+INSERT INTO `rbac_roles_menus` VALUES (14, 63, 1);
+INSERT INTO `rbac_roles_menus` VALUES (15, 64, 1);
+INSERT INTO `rbac_roles_menus` VALUES (16, 65, 1);
+INSERT INTO `rbac_roles_menus` VALUES (17, 66, 1);
+INSERT INTO `rbac_roles_menus` VALUES (18, 67, 1);
+INSERT INTO `rbac_roles_menus` VALUES (19, 68, 1);
+INSERT INTO `rbac_roles_menus` VALUES (20, 69, 1);
+INSERT INTO `rbac_roles_menus` VALUES (21, 70, 1);
+INSERT INTO `rbac_roles_menus` VALUES (22, 133, 1);
+INSERT INTO `rbac_roles_menus` VALUES (23, 27, 1);
+INSERT INTO `rbac_roles_menus` VALUES (24, 42, 1);
+INSERT INTO `rbac_roles_menus` VALUES (25, 47, 1);
+INSERT INTO `rbac_roles_menus` VALUES (26, 48, 1);
+INSERT INTO `rbac_roles_menus` VALUES (27, 49, 1);
+INSERT INTO `rbac_roles_menus` VALUES (28, 50, 1);
+INSERT INTO `rbac_roles_menus` VALUES (29, 52, 1);
+INSERT INTO `rbac_roles_menus` VALUES (30, 71, 1);
+INSERT INTO `rbac_roles_menus` VALUES (31, 72, 1);
+INSERT INTO `rbac_roles_menus` VALUES (32, 74, 1);
+INSERT INTO `rbac_roles_menus` VALUES (33, 75, 1);
+INSERT INTO `rbac_roles_menus` VALUES (34, 76, 1);
+INSERT INTO `rbac_roles_menus` VALUES (35, 77, 1);
+INSERT INTO `rbac_roles_menus` VALUES (36, 78, 1);
+INSERT INTO `rbac_roles_menus` VALUES (37, 79, 1);
+INSERT INTO `rbac_roles_menus` VALUES (38, 80, 1);
+INSERT INTO `rbac_roles_menus` VALUES (39, 81, 1);
+INSERT INTO `rbac_roles_menus` VALUES (40, 82, 1);
+INSERT INTO `rbac_roles_menus` VALUES (41, 83, 1);
+INSERT INTO `rbac_roles_menus` VALUES (42, 84, 1);
+INSERT INTO `rbac_roles_menus` VALUES (43, 85, 1);
+INSERT INTO `rbac_roles_menus` VALUES (44, 86, 1);
+INSERT INTO `rbac_roles_menus` VALUES (45, 87, 1);
+INSERT INTO `rbac_roles_menus` VALUES (46, 88, 1);
+INSERT INTO `rbac_roles_menus` VALUES (47, 89, 1);
+INSERT INTO `rbac_roles_menus` VALUES (48, 90, 1);
+INSERT INTO `rbac_roles_menus` VALUES (49, 91, 1);
+INSERT INTO `rbac_roles_menus` VALUES (50, 92, 1);
+INSERT INTO `rbac_roles_menus` VALUES (51, 93, 1);
+INSERT INTO `rbac_roles_menus` VALUES (52, 94, 1);
+INSERT INTO `rbac_roles_menus` VALUES (53, 95, 1);
+INSERT INTO `rbac_roles_menus` VALUES (54, 96, 1);
+INSERT INTO `rbac_roles_menus` VALUES (55, 97, 1);
+INSERT INTO `rbac_roles_menus` VALUES (56, 98, 1);
+INSERT INTO `rbac_roles_menus` VALUES (57, 99, 1);
+INSERT INTO `rbac_roles_menus` VALUES (58, 100, 1);
+INSERT INTO `rbac_roles_menus` VALUES (59, 101, 1);
+INSERT INTO `rbac_roles_menus` VALUES (60, 110, 1);
+INSERT INTO `rbac_roles_menus` VALUES (61, 111, 1);
+INSERT INTO `rbac_roles_menus` VALUES (62, 112, 1);
+INSERT INTO `rbac_roles_menus` VALUES (63, 113, 1);
+INSERT INTO `rbac_roles_menus` VALUES (64, 114, 1);
+INSERT INTO `rbac_roles_menus` VALUES (65, 134, 1);
+INSERT INTO `rbac_roles_menus` VALUES (66, 140, 1);
+INSERT INTO `rbac_roles_menus` VALUES (67, 141, 1);
+INSERT INTO `rbac_roles_menus` VALUES (68, 142, 1);
+INSERT INTO `rbac_roles_menus` VALUES (69, 143, 1);
+INSERT INTO `rbac_roles_menus` VALUES (70, 144, 1);
+INSERT INTO `rbac_roles_menus` VALUES (71, 145, 1);
+INSERT INTO `rbac_roles_menus` VALUES (72, 146, 1);
+INSERT INTO `rbac_roles_menus` VALUES (73, 147, 1);
+INSERT INTO `rbac_roles_menus` VALUES (74, 148, 1);
+INSERT INTO `rbac_roles_menus` VALUES (75, 149, 1);
+INSERT INTO `rbac_roles_menus` VALUES (76, 150, 1);
+INSERT INTO `rbac_roles_menus` VALUES (77, 151, 1);
 
 -- ----------------------------
 -- Table structure for rbac_users
@@ -890,12 +1019,13 @@ CREATE TABLE `rbac_users`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `user_name`(`user_name`) USING BTREE,
   INDEX `ix_rbac_users_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 43 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 44 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_users
 -- ----------------------------
-INSERT INTO `rbac_users` VALUES (1, 'admin', 'admin@admin.com', '$2b$12$QMRyISgsT6SKeqT2mMsOKu8PdPfT4NgVApODu5oCvYo2SKAPSBiCG', 'O14noUxQ1PiJ', 0, 1, 'default.jpg', 1, 1688625788, 1688625753, '', 1, 'admin11', 18301201102);
+INSERT INTO `rbac_users` VALUES (1, 'admin', 'admin@admin.com', '$2b$12$QMRyISgsT6SKeqT2mMsOKu8PdPfT4NgVApODu5oCvYo2SKAPSBiCG', 'O14noUxQ1PiJ', 0, 1, 'default.jpg', 1, 1688625788, 1688625753, '', 1, 'admin', 18301201102);
+INSERT INTO `rbac_users` VALUES (43, 'test', NULL, '$2b$12$QxTYiKmTIFTAFc5r8yom9emOPCdfpFn1ZGIWW6wIiTp3Lk6MSWALG', 'hdIK5yNvUDZk', 0, 1, 'default.jpg', 1, 1704613956, 1704613893, '', 0, 't', NULL);
 
 -- ----------------------------
 -- Table structure for rbac_users_roles
@@ -911,12 +1041,13 @@ CREATE TABLE `rbac_users_roles`  (
   INDEX `ix_rbac_users_roles_id`(`id`) USING BTREE,
   CONSTRAINT `rbac_users_roles_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `rbac_users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `rbac_users_roles_ibfk_2` FOREIGN KEY (`role_id`) REFERENCES `rbac_roles` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of rbac_users_roles
 -- ----------------------------
 INSERT INTO `rbac_users_roles` VALUES (1, 1, 1);
+INSERT INTO `rbac_users_roles` VALUES (3, 43, 1);
 
 -- ----------------------------
 -- Table structure for safe_network_nat
@@ -936,7 +1067,7 @@ CREATE TABLE `safe_network_nat`  (
   `token` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '状态',
   `oidc_client_id` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'oidc_client_id',
   `oidc_client_secret` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'oidc_client_secret',
-  `name` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `name` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'name',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_safe_network_nat_id`(`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
@@ -991,15 +1122,7 @@ CREATE TABLE `sys_logs`  (
   `instance` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '资源id',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_sys_logs_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
-
--- ----------------------------
--- Records of sys_logs
--- ----------------------------
-INSERT INTO `sys_logs` VALUES (1, 1, '192.168.162.198', 'Success', '用户登录', '登录成功', 1703239790, NULL, '');
-INSERT INTO `sys_logs` VALUES (2, 1, '192.168.162.198', 'Success', '用户登录', '登录成功', 1703241190, NULL, '');
-INSERT INTO `sys_logs` VALUES (3, 1, '192.168.162.198', 'Success', '用户登录', '登录成功', 1704162741, NULL, '');
-INSERT INTO `sys_logs` VALUES (4, 42, '192.168.162.198', 'Success', '用户登录', '登录成功', 1704180659, NULL, '');
+) ENGINE = InnoDB AUTO_INCREMENT = 112 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for sys_seting
