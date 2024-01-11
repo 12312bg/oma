@@ -1,13 +1,13 @@
-import openstack
+import openstack as openstacksdk
 import sys, json
 import requests
 import traceback
 from apps.openstack.crud import cluster_db
 from utils.loggers import logger
-from openstack import connection
 from requests import exceptions
+from fastapi import HTTPException
 
-openstack.enable_logging(debug=False, path='openstack.log', stream=sys.stdout)
+openstacksdk.enable_logging(debug=False, path='openstack.log', stream=sys.stdout)
 
 
 class OpenstackApis(object):
@@ -23,7 +23,7 @@ class OpenstackApis(object):
                         'Accept': '*/*'}
 
     def create_connt(self):
-        conn = connection.Connection(
+        conn = openstacksdk.connection.Connection(
             auth_url=self.auth_url,
             project_name=self.project_name,
             username=self.username,
@@ -156,21 +156,24 @@ class OpenstackApis(object):
 
 
 def get_openstacksdk(db, cloud=None):
-    try:
-        if cloud:
-            cloud_obj = cloud
-        else:
-            cloud_obj = cluster_db.get_filter(db=db, filters={})
-        print(cloud_obj.id)
-        username = cloud_obj.username
-        password = cloud_obj.password
-        user_domain_name = 'Default'
-        project_name = 'admin'
-        project_domain_name = 'Default'
-        auth_url = cloud_obj.url
-        opensdk = OpenstackApis(auth_url, project_name, username, password, user_domain_name, project_domain_name)
-        return opensdk
-    except Exception as e:
-        logger.error(f'OpenStack异常,检查openstack集群{e}---{str(traceback.print_exc())}')
-        traceback.print_exc()
-        return None
+    if cloud:
+        cloud_obj = cloud
+    else:
+        cloud_obj = cluster_db.get_filter(db=db, filters={})
+    print('cloud_obj', cloud_obj)
+    if cloud_obj:
+        try:
+            username = cloud_obj.username
+            password = cloud_obj.password
+            user_domain_name = 'Default'
+            project_name = 'admin'
+            project_domain_name = 'Default'
+            auth_url = cloud_obj.url
+            opensdk = OpenstackApis(auth_url, project_name, username, password, user_domain_name, project_domain_name)
+            return opensdk
+        except Exception as e:
+            logger.error(f'OpenStack异常,检查openstack集群{e}---{str(traceback.print_exc())}')
+            raise HTTPException(status_code=41111, detail="集群连接异常")
+    else:
+        logger.warning(f'OpenStack集群为空,检查openstack集群')
+        raise HTTPException(status_code=41110, detail="集群状态不可用")

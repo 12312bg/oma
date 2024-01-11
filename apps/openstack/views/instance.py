@@ -6,12 +6,13 @@
 @version:  1.0
 @Desc   :  None
 """
+import asyncio
 import time, json
 import base64
 from rich import print
 from starlette.requests import Request
 from fastapi.encoders import jsonable_encoder
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, BackgroundTasks
 
 from db.database import get_db
 from utils.tools import random_str, run_in_background
@@ -29,6 +30,7 @@ from apps.sys.crud import syslog_db
 from apps.openstack.active.instance import instance_active
 from apps.openstack.rsync.image_sync import image_sync
 from apps.openstack.depends import check_resorce
+from .actions import *
 
 instance_router = APIRouter(tags=['instance'])
 
@@ -274,19 +276,12 @@ async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depe
 
 
 @instance_router.post("/instance/os/snapshot_image", dependencies=[Depends(check_permission(["vms:instance:snapshot_image"]))], summary="创建快照")
-async def instance_inf(request_data: InstanceOsActive, request: Request, db=Depends(get_db), _user=Depends(get_active_user)):
-    opensdk = get_openstacksdk(db)
+async def instance_inf(background_tasks: BackgroundTasks, request_data: InstanceOsActive, request: Request, db=Depends(get_db), _user=Depends(get_active_user)):
     _instance = instance_db.get(db=db, id=request_data.id)
+    instance_data = jsonable_encoder(_instance)
     insert_log(request, _user, {'type': '云主机管理', 'instance': _instance.instance_uuid, 'message': '云主机创建快照'})
     instance_db.update_one(db=db, db_obj=_instance, obj_in={'task_state': "image_uploading"})
-    image = opensdk.conn.compute.create_server_image(server=_instance.instance_uuid, name=request_data.snapshot_name, wait=True)
-    opensdk.close()
-    if image:
-        c_data = {'name': request_data.snapshot_name, 'image_uuid': image.id, 'image_type': 'snapshot', 'user_id': _user.id,
-                  'size': int(image.min_disk) * 1024 * 1024 * 1024, 'status': image.status, 'hw_boot_menu': 1,
-                  'image_soure': 'snapshot', 'visibility': 'private', 'disk_format': image.disk_format, 'os_type': image.os_type,
-                  'os_distro': image.os_distro, 'os_version': image.os_version}
-        image_db.create_one(db=db, obj_in=c_data)
+    background_tasks.add_task(snapshot_add, db, instance_data, request_data.snapshot_name, _user.id)
     return respon_2000(data='')
 
 

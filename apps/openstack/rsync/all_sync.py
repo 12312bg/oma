@@ -169,7 +169,6 @@ def allsync(db, opensdk):
 def allupdate(db, opensdk):
     sync_instances(db=db, opensdk=opensdk, update=True)
     sync_volumes(db=db, opensdk=opensdk, update=True)
-    # sync_net_group(db=db, opensdk=opensdk, update=True)
     sync_net_group_rules(db=db, opensdk=opensdk, update=True)
     sync_host(db=db, opensdk=opensdk, update=True)
     sync_images(db=db, opensdk=opensdk, update=True)
@@ -178,3 +177,4 @@ def allupdate(db, opensdk):
     sync_subnets(db=db, opensdk=opensdk, update=True)
     sync_netport(db=db, opensdk=opensdk, update=True)
     sync_snapshot(db=db, opensdk=opensdk, update=True)
+# cinder:4830 nova:34776  neutron:25392

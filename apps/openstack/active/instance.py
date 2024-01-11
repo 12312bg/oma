@@ -77,6 +77,10 @@ class InstanceActives:
         opensdk.conn.compute.delete_server(server=instance_uuid)
         return ''
 
+    @exception_pass
+    def instance_snapshot_create(self, opensdk, instance_uuid, snapshot_name):
+        return opensdk.conn.compute.create_server_image(server=instance_uuid, name=snapshot_name, wait=True)
+
 
 class HostActives:
     @exception_pass

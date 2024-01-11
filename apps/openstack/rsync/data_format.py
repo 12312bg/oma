@@ -189,7 +189,7 @@ class OpenstackFormats:
             "snapshot_uuid": "id",
             "volume_uuid": "volume_id",
             "progress": "progress",
-            "create_time": "updated_at"
+            "create_time": "created_at"
         },
         "default": {}
     }

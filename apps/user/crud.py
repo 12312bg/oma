@@ -6,10 +6,6 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_
 import time
 import os
-from fastapi import HTTPException
-from utils.exception import ExceptionStatus
-import random
-
 from db.base import CRUDBase
 from .models import User, Role, Menu, Permission
 from .schemas import UserCreate, UserUpdate, UserRegister

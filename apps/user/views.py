@@ -245,8 +245,6 @@ async def user_update(request_data: RoleUpdate, db=Depends(get_db)):
 @menu_router.post("/menu/list", dependencies=[Depends(check_permission(["rbac:menu:list"]))], summary="菜单列表==rbac:menu:list")
 async def menu_list(request_data: PageList, db=Depends(get_db), _user=Depends(get_active_user)):
     menus = []
-    roles = []
-    permissions = []
     all_permission = permission_db.get_list(db=db, page=0)
     menus_obj = menu_db.get_list(db=db, page=0)
     for i in menus_obj['dataList']:

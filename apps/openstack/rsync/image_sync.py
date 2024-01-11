@@ -26,10 +26,10 @@ def image_sync(i, db, opensdk=None, update=False):
             dt_obj = datetime.strptime(eval(f'i.{v}'), "%Y-%m-%dT%H:%M:%SZ")
             new_data[k] = int(dt_obj.timestamp()) + 8 * 60 * 60
         elif k == 'image_type':
-            if i.properties.get(k):
-                new_data[k] = 'snapshot'
-            else:
+            if i.properties.get(v) is None:
                 new_data[k] = 'Image'
+            else:
+                new_data[k] = 'snapshot'
         else:
             if not hasattr(i, v) or ii.get(v) is None:
                 new_data[k] = OpenstackFormats.images['default'].get(k)

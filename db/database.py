@@ -8,7 +8,7 @@ from typing import Generator
 from contextlib import contextmanager
 from sqlalchemy.pool import NullPool
 
-import pymysql
+# import pymysql
 
 # pymysql.install_as_MySQLdb()
 

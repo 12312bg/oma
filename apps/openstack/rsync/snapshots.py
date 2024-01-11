@@ -9,7 +9,7 @@ from utils.loggers import logger
 @exception_pass
 def snapshot_sync(i, db, opensdk=None, update=False):
     if isinstance(i, str):
-        i = snapshot_active.get_one(opensdk, i)
+        i = snapshot_active.find_snapshot(opensdk, i)
     new_data = {}
     _filed = OpenstackFormats.snapshot['filed']
     for k, v in _filed.items():

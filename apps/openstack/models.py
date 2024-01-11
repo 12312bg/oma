@@ -169,7 +169,7 @@ class OpenstackSnapshots(Base):
     is_forced = Column(Integer, default=0, comment="是否强制")
     type = Column(Integer, default=0, comment="类型")
     snapshot_uuid = Column(String(300), comment="snapshot_uuid")
-    volume_uuid = Column(String(300), ForeignKey("openstack_volume.volume_uuid", ondelete="SET NULL"), comment="volume_uuid")
+    volume_uuid = Column(String(300), ForeignKey("openstack_volume.volume_uuid", ondelete="NO ACTION"), comment="volume_uuid")
     progress = Column(String(300), comment="name")
     create_time = Column(Integer, default=int(time.time()), comment="创建时间")
     description = Column(String(300), comment="description")

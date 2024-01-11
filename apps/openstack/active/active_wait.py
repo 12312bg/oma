@@ -29,7 +29,11 @@ def delete_instance_clear(db, instance, opensdk):
     volume_data = volume_['dataList']
     for i in volume_data:
         if i.is_bootable:
-            volume_db.remove(db=db, id=i.id)
+            if not i.volume_snapshots:
+                volume_db.remove(db=db, id=i.id)
+            else:
+                _volume = volume_actives.get_one(opensdk, i.volume_uuid)
+                volume_sync(_volume, db=db, update=True)
         else:
             _volume = volume_actives.get_one(opensdk, i.volume_uuid)
             volume_sync(_volume, db=db, update=True)

@@ -5,7 +5,7 @@ from db.database import get_db
 from utils.response import respon_200, respon_2000
 from .schemas import PageList, SysGlobalCreate
 from .crud import syslog_db, global_db
-from apps.common import users_db
+from apps.user.crud import users_db
 from core.config import settings
 
 sys_router = APIRouter(tags=['sys'])

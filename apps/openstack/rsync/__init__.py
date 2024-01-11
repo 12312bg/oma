@@ -1,2 +1,1 @@
-# from db.database import get_dbs
-# from utils.custom_log import my_logger
+# __all__ = ['all_sync']
