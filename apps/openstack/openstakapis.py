@@ -155,7 +155,7 @@ class OpenstackApis(object):
         pass
 
 
-def get_openstacksdk(db, cloud=None):
+def get_openstacksdk(db, cloud=None, ret=False):
     if cloud:
         cloud_obj = cloud
     else:
@@ -173,7 +173,11 @@ def get_openstacksdk(db, cloud=None):
             return opensdk
         except Exception as e:
             logger.error(f'OpenStack异常,检查openstack集群{e}---{str(traceback.print_exc())}')
+            if ret:
+                return None
             raise HTTPException(status_code=41111, detail="集群连接异常")
     else:
         logger.warning(f'OpenStack集群为空,检查openstack集群')
+        if ret:
+            return None
         raise HTTPException(status_code=41110, detail="集群状态不可用")

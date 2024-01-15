@@ -3,10 +3,11 @@ import os
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, Form
 from db.database import get_db
 from utils.response import respon_200, respon_2000
-from .schemas import PageList, SysGlobalCreate
-from .crud import syslog_db, global_db
+from .schemas import PageList, DataDelete, SysGlobalCreate, SysDictThemeCreate, SysDictThemeUpdate
+from .crud import syslog_db, global_db, dict_theme_db, dict_title_db
 from apps.user.crud import users_db
 from core.config import settings
+from apps.common.depends import check_permission, get_active_user
 
 sys_router = APIRouter(tags=['sys'])
 
@@ -78,3 +79,29 @@ async def sys_version_update(request_data: SysGlobalCreate, db=Depends(get_db)):
     except:
         pass
     return respon_200(data='')
+
+
+@sys_router.post('/sys/dict/theme/list', dependencies=[Depends(check_permission(["sys:dict:list"]))], summary="字典列表")
+async def dict_theme_list(request_data: PageList, db=Depends(get_db)):
+    theme_obj = dict_theme_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    print(request_data)
+    return respon_200(data=theme_obj)
+
+
+@sys_router.post('/sys/dict/theme/add', dependencies=[Depends(check_permission(["sys:dict:add"]))], summary="字典列表")
+async def dict_theme_list(request_data: SysDictThemeCreate, db=Depends(get_db)):
+    theme_obj = dict_theme_db.create_one(db=db, obj_in=request_data)
+    print(request_data)
+    return respon_200(data=theme_obj, msg='添加成功')
+
+
+@sys_router.post('/sys/dict/theme/update', dependencies=[Depends(check_permission(["sys:dict:update"]))], summary="字典列表")
+async def dict_theme_list(request_data: PageList, db=Depends(get_db)):
+    theme_obj = dict_theme_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    return respon_200(data=theme_obj)
+
+
+@sys_router.post('/sys/dict/theme/delete', dependencies=[Depends(check_permission(["sys:dict:update"]))], summary="字典列表")
+async def dict_theme_list(request_data: PageList, db=Depends(get_db)):
+    theme_obj = dict_theme_db.get_list(db=db, page=request_data.page, size=request_data.size)
+    return respon_200(data=theme_obj)

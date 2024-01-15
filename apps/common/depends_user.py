@@ -8,11 +8,12 @@ from apps.openstack.active.active_wait import wait_delete_all_openstack
 
 def user_openstack_delete(db, user_id):
     """删除用户删除openstack资源"""
-    opensdk = get_openstacksdk(db=db)
-    run_in_background(wait_delete_all_openstack, args=(opensdk, user_id))
-    res = resource_db.get_filter(db=db, filters={'user_id': user_id})
-    if res:
-        resource_db.remove(db=db, id=res.id)
+    opensdk = get_openstacksdk(db=db,ret=True)
+    if opensdk:
+        run_in_background(wait_delete_all_openstack, args=(opensdk, user_id))
+        res = resource_db.get_filter(db=db, filters={'user_id': user_id})
+        if res:
+            resource_db.remove(db=db, id=res.id)
     return ''
 
 

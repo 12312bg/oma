@@ -56,11 +56,12 @@ def snapshot_add(db, instance, snapshot_name, user_id):
                   'image_soure': 'snapshot', 'visibility': 'private', 'disk_format': image_data.get('disk_format'), 'os_type': image_data.get('os_type'),
                   'os_distro': image_data.get('os_distro'), 'os_version': image_data.get('os_version')}
         image_db.create_one(db=db, obj_in=c_data)
-    volume = volume_db.get_list(db=db, page=0, size=0, filters={'instance_uuid': instance.get('instance_uuid')})
+    volume = volume_db.get_list(db=db, page=0, size=0, filters={'instance_uuid': instance.get('instance_uuid'), 'is_bootable': 1})
     time.sleep(5)
     snapshot_list = []
     snapshot_data = []
     for volume in volume['dataList']:
+        print(volume.is_bootable)
         snapshot = snapshot_active.get_list(opensdk, volume_id=volume.volume_uuid)
         for ss in snapshot:
             snapshot_list.append(ss)
@@ -68,7 +69,7 @@ def snapshot_add(db, instance, snapshot_name, user_id):
             snapshot_data.append(ii.snapshot_uuid)
     for n in snapshot_list:
         if n.id not in snapshot_data:
-            snapshot_sync(n, db, update=False)
+            snapshot_sync(n, db, update=False, user_id=user_id)
     opensdk.close()
 
 

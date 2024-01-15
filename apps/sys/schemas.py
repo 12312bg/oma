@@ -21,6 +21,7 @@ class PageList(BaseModel):
 
 class DataDelete(BaseModel):
     id: Optional[int] = None
+    ids: Optional[list] = []
 
 
 class DataInfo(BaseModel):
@@ -47,3 +48,32 @@ class SysGlobalCreate(BaseModel):
 
 class SysGlobalUpdate(SysGlobalCreate):
     id: Optional[int]
+
+
+class SysDictThemeCreate(BaseModel):
+    title: Optional[str] = None
+    key: Optional[str] = None
+    status: Optional[str] = None
+    create_time: Optional[int] = None
+    update_time: Optional[int] = None
+    desc: Optional[str] = None
+
+
+class SysDictThemeUpdate(SysDictThemeCreate):
+    id: int
+
+
+class SysDictTitleCreate(BaseModel):
+    label: Optional[str] = None
+    value: Optional[str] = None
+    status: Optional[str] = None
+    is_default: Optional[int] = None
+    is_disabled: Optional[int] = None
+    create_time: Optional[int] = None
+    update_time: Optional[int] = None
+    desc: Optional[str] = None
+    theme_id: Optional[str] = None
+
+
+class SysDictTitleUpdate(SysDictTitleCreate):
+    id: int

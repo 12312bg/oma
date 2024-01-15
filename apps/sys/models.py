@@ -6,6 +6,7 @@
 @version:  1.0
 @Desc   :  None
 """
+import time
 from sqlalchemy import Boolean, Column, Integer, String, DateTime, text, Table, ForeignKey
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship, backref
@@ -17,13 +18,30 @@ class SysSeting(Base):
     id = Column(Integer, primary_key=True, index=True)
 
 
-class SysDict(Base):
-    __tablename__ = "sys_dict"
+class SysDictTheme(Base):
+    __tablename__ = "sys_dict_theme"
     id = Column(Integer, primary_key=True, index=True)
-    lable = Column(String(300), comment="lable")
-    value = Column(String(300), comment="value")
     title = Column(String(300), comment="title")
-    create_time = Column(Integer, comment="创建时间")
+    key = Column(String(300), index=True, nullable=True, comment="唯一标识")
+    status = Column(String(300), default='success', comment="状态")
+    create_time = Column(Integer, default=int(time.time()), comment="创建时间")
+    update_time = Column(Integer, comment="更新时间")
+    desc = Column(String(300), comment="描述|备注")
+    labels = relationship('SysDictTitle', backref="theme", lazy='joined', cascade='all, delete')
+
+
+class SysDictTitle(Base):
+    __tablename__ = "sys_dict_data"
+    id = Column(Integer, primary_key=True, index=True)
+    label = Column(String(300), comment="label")
+    value = Column(String(300), comment="value")
+    status = Column(String(300), comment="状态")
+    is_default = Column(Integer, default=0, comment="是否默认")
+    is_disabled = Column(Integer, default=0, comment="是否禁用")
+    create_time = Column(Integer, default=int(time.time()), comment="创建时间")
+    update_time = Column(Integer, comment="更新时间")
+    desc = Column(String(300), comment="描述|备注")
+    theme_id = Column(Integer, ForeignKey('sys_dict_theme.id'), comment='主题ID')
 
 
 class SysGlobal(Base):

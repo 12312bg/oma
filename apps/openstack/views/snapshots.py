@@ -11,6 +11,7 @@ from apps.common.depends import check_permission, get_active_user, get_user_filt
 from apps.user.crud import users_db
 from ..openstakapis import get_openstacksdk
 from ..active.snapshot import snapshot_active
+
 snapshot_router = APIRouter(tags=['snapshot'])
 
 

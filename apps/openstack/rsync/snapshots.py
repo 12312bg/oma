@@ -7,7 +7,7 @@ from utils.loggers import logger
 
 
 @exception_pass
-def snapshot_sync(i, db, opensdk=None, update=False):
+def snapshot_sync(i, db, opensdk=None, update=False, user_id=1):
     if isinstance(i, str):
         i = snapshot_active.find_snapshot(opensdk, i)
     new_data = {}
@@ -24,6 +24,6 @@ def snapshot_sync(i, db, opensdk=None, update=False):
         logger.info('卷快照更新成功!!')
     else:
         if not update:
-            new_data['user_id'] = 1
+            new_data['user_id'] = user_id
             snapshots_db.create_one(db=db, obj_in=new_data)
             logger.info('卷快照更创建成功!!')

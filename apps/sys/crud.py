@@ -16,8 +16,8 @@ from utils.exception import ExceptionStatus
 import random
 
 from db.base import CRUDBase
-from .models import SysLogs, SysSeting, SysGlobal
-from .schemas import SysLogsCreate, SysLogsUpdate, SysGlobalCreate, SysGlobalUpdate
+from .models import SysLogs, SysSeting, SysGlobal, SysDictTheme, SysDictTitle
+from .schemas import SysLogsCreate, SysLogsUpdate, SysGlobalCreate, SysGlobalUpdate, SysDictTitleCreate, SysDictThemeUpdate, SysDictThemeCreate, SysDictTitleUpdate
 
 
 class CRUDSysLogs(CRUDBase[SysLogs, SysLogsCreate, SysLogsUpdate]):
@@ -28,5 +28,15 @@ class CRUDGlobal(CRUDBase[SysGlobal, SysGlobalCreate, SysGlobalUpdate]):
     pass
 
 
+class CRUDSysDictTheme(CRUDBase[SysDictTheme, SysDictThemeCreate, SysDictThemeUpdate]):
+    pass
+
+
+class CRUDSysDictData(CRUDBase[SysDictTitle, SysDictTitleCreate, SysDictTitleUpdate]):
+    pass
+
+
 syslog_db = CRUDSysLogs(SysLogs)
 global_db = CRUDGlobal(SysGlobal)
+dict_theme_db = CRUDSysDictTheme(SysDictTheme)
+dict_title_db = CRUDSysDictData(SysDictTitle)
