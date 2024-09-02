@@ -58,7 +58,7 @@ function kolla_install() {
 
 function docker_install() {
   yum-config-manager --add-repo http://mirrors.aliyun.com/docker-ce/linux/centos/docker-ce.repo
-  yum install -y docker-ce-20.10.14-3.el7 docker-ce-cli-20.10.14.el7 containerd.io
+  yum install -y docker-ce-20.10.14-3.el7 docker-ce-cli-20.10.14-3.el7 containerd.io
   systemctl enable docker && systemctl start docker
   mkdir /etc/systemd/system/docker.service.d
   tee /etc/systemd/system/docker.service.d/kolla.conf <<EOF
