@@ -35,12 +35,7 @@ function check() {
 }
 
 function base_install() {
-  yum install epel-release -y
   yum install -y python-devel libffi-devel gcc openssl-devel libselinux-python git wget vim yum-utils python-pip ansible
-  yum install -y centos-release-openstack-train
-  sed -i s/mirror.centos.org/vault.centos.org/g /etc/yum.repos.d/*.repo
-  sed -i s/^#.*baseurl=http/baseurl=http/g /etc/yum.repos.d/*.repo
-  sed -i s/^mirrorlist=http/#mirrorlist=http/g /etc/yum.repos.d/*.repo 
   yum install -y python-openstackclient openstack-utils
   if ! grep -q "ask_pass  =  False" /etc/ansible/ansible.cfg; then
     sed -i '/\[defaults\]/a ask_pass  =  False' /etc/ansible/ansible.cfg
@@ -62,7 +57,6 @@ function kolla_install() {
 }
 
 function docker_install() {
-  yum-config-manager --add-repo http://mirrors.aliyun.com/docker-ce/linux/centos/docker-ce.repo
   yum install -y docker-ce-20.10.14-3.el7 docker-ce-cli-20.10.14-3.el7 containerd.io
   systemctl enable docker && systemctl start docker
   mkdir /etc/systemd/system/docker.service.d
