@@ -1,0 +1,17 @@
+[app]
+name=app
+baseurl=http://172.16.1.200/app
+enabled=1
+gpgcheck=0
+
+[base]
+name=base
+baseurl=http://172.16.1.200/base
+enabled=1
+gpgcheck=0
+
+[docker]
+name=docker
+baseurl=http://172.16.1.200/docker
+enabled=1
+gpgcheck=0
