@@ -17,20 +17,17 @@ function base_install_os() {
   systemctl disable NetworkManager
   setenforce 0
   \cp -r $work_path/oma/install/config/hyt_limit.conf  /etc/security/limits.d/
-  yum install epel-release -y >/dev/null
   yum install -y python-devel libffi-devel gcc openssl-devel lvm2 libselinux-python git wget vim yum-utils python-pip ansible  >/dev/null
   success '0.===============Yum os install==============='
 }
+
 function base_install_repo() {
   success '1.===============Yum repo install==============='
-  \cp -r $work_path/oma/install/repos/nodejs16.repo  /etc/yum.repos.d/
-  \cp -r $work_path/oma/install/repos/mysql-community.repo  /etc/yum.repos.d/
-  yum clean all
   success '1.===============Yum repo install==============='
 }
+
 function base_install_docker() {
   success '2.===============docker_install start ==============='
-  yum-config-manager --add-repo http://mirrors.aliyun.com/docker-ce/linux/centos/docker-ce.repo
   yum install -y docker-ce-20.10.14-3.el7 docker-ce-cli-20.10.14-3.el7 containerd.io
   systemctl enable docker && systemctl start docker
   systemctl daemon-reload
@@ -47,7 +44,7 @@ function app_install_base() {
   else
     yum install nodejs-16.19.1 -y
   fi
-  npm config set registry https://registry.npmmirror.com
+  npm config set registry https://mirrors.huaweicloud.com/repository/npm/
 
   which /usr/bin/pnpm >/dev/null 2>&1
   if [ $? -eq 0 ];then
@@ -61,7 +58,7 @@ function app_install_base() {
   else
     npm install pm2@5.3.1 -g
   fi
-  pnpm config set registry https://registry.npmmirror.com
+  pnpm config set registry https://mirrors.huaweicloud.com/repository/npm/
   if [ -d "/opt/software/anaconda3" ]; then
     success '1.===============anaconda3 已部署==============='
   else
