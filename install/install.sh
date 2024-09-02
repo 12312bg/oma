@@ -66,7 +66,7 @@ function app_install_base() {
     success '1.===============anaconda3 已部署==============='
   else
     success '1.===============anaconda3 install start================='
-    wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+    wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh --no-check-certificate
     bash Miniconda3-latest-Linux-x86_64.sh -b -p /opt/software/anaconda3
     /opt/software/anaconda3/bin/conda install python=3.10.11 -y
     success '1.===============anaconda3 install end==================='
