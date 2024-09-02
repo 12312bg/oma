@@ -14,6 +14,8 @@ function warning() {
 kolla_path='/opt/software/oma/install/kolla'
 
 function check() {
+  systemctl stop firewalld
+  systemctl disable firewalld
   systemctl stop NetworkManager
   systemctl disable NetworkManager
   ping -W 5 -c 3 www.baidu.com >/dev/null 2>&1
