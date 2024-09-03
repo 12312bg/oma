@@ -47,7 +47,7 @@ function base_install() {
 }
 
 function kolla_install() {
-  source_url=https://mirrors.cloud.tencent.com/pypi/simple/
+  source_url=https://pypi.tuna.tsinghua.edu.cn/simple/
   pip install -U pip==19.3.1 -i $source_url
   pip install -U setuptools -i $source_url
   pip install --ignore-installed requests -i $source_url
