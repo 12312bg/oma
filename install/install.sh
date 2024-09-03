@@ -90,7 +90,7 @@ function app_mysql_init() {
 
 function app_install_source() {
   success '5.===============App install start==============='
-  cd $work_path/oma && /opt/software/anaconda3/bin/pip3 install -r requirements.txt -i https://mirrors.aliyun.com/pypi/simple/
+  cd $work_path/oma && /opt/software/anaconda3/bin/pip3 install -r requirements.txt -i https://mirrors.huaweicloud.com/repository/pypi/simple
   cd $work_path/cloud-management && rm -rf node_modules && pnpm install
   success '5,===============App install end================='
 }
