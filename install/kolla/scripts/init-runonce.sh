@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 yum install openstack-utils -y
-source /admin-openrc.sh
+source /opt/software/oma/install/kolla/admin-openrc.sh
 openstack quota set \
 --ram -1 \
 --cores -1 \
@@ -28,6 +28,11 @@ usid=$(openstack user list | grep cinder | cut -b 3-34)
 echo $poid $usid
 openstack-config --set /etc/kolla/cinder-volume/cinder.conf DEFAULT cinder_internal_tenant_project_id $poid
 openstack-config --set /etc/kolla/cinder-volume/cinder.conf DEFAULT cinder_internal_tenant_user_id $usid
-openstack-config --set /etc/kolla/cinder-volume/cinder.conf DEFAULT cinder_internal_tenant_user_id $usid
+openstack-config --set /etc/kolla/cinder-api/cinder.conf DEFAULT cinder_internal_tenant_project_id $poid
+openstack-config --set /etc/kolla/cinder-api/cinder.conf DEFAULT cinder_internal_tenant_user_id $usid
+openstack-config --set /etc/kolla/cinder-backup/cinder.conf DEFAULT cinder_internal_tenant_project_id $poid
+openstack-config --set /etc/kolla/cinder-backup/cinder.conf DEFAULT cinder_internal_tenant_user_id $usid
+openstack-config --set /etc/kolla/cinder-scheduler/cinder.conf DEFAULT cinder_internal_tenant_project_id $poid
+openstack-config --set /etc/kolla/cinder-scheduler/cinder.conf DEFAULT cinder_internal_tenant_user_id $usid
 openstack-config --set  /etc/kolla/nova-libvirt/libvirtd.conf '' listen_addr '"0.0.0.0"'
 openstack service list
