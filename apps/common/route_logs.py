@@ -17,9 +17,9 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from db.database import SessionLocal
-from apps.sys.crud import syslog_db
+from apps.system.crud import syslog_db
 # from models import RequestIp, SysLog
-from apps.sys.models import SysLogs
+from apps.system.models import SysLogs
 from utils.loggers import logger
 # from common.custom_exc import DuplicateRequests
 from utils.tools import get_current_time

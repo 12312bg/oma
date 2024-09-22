@@ -15,8 +15,8 @@ from apps.user.crud import users_db
 from apps.user.models import User
 from apps.common.schemas import TokenPayload, UserInfo
 from apps.common.security import ALGORITHM
-from apps.openstack.crud import resource_db
-from apps.sys.crud import syslog_db
+from apps.cloud.cruds.cloud import cloud_resource_db
+from apps.system.crud import syslog_db
 from utils.exception import ExceptionStatus
 from db.database import get_db, get_dbs
 from libs.tools import read_pem_public_key, verify_license, get_serial_number
@@ -123,7 +123,7 @@ def filter_user_role(user):
 
 
 def check_resource(user, request):
-    resource_db.get_filter(db=db, filters={'user_id': user.id})
+    cloud_resource_db.get_filter(db=db, filters={'user_id': user.id})
     return True
 
 

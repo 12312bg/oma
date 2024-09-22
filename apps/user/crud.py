@@ -7,8 +7,8 @@ from sqlalchemy import or_
 import time
 import os
 from db.base import CRUDBase
-from .models import User, Role, Menu, Permission
-from .schemas import UserCreate, UserUpdate, UserRegister
+from .models import User, Role, Menu, Permission, Groups
+from .schemas import UserCreate, UserUpdate, UserRegister, GroupCreate, GroupUpdate
 from apps.common.security import get_password_hash, verify_password
 from utils.tools import random_str
 from db.database import Base
@@ -158,7 +158,12 @@ class CRUDMenu(CRUDBase[Menu, UserCreate, UserUpdate]):
     pass
 
 
+class CRUDGroup(CRUDBase[Groups, GroupCreate, GroupUpdate]):
+    pass
+
+
 users_db = CRUDUser(User)
 role_db = CRUDRole(Role)
 menu_db = CRUDMenu(Menu)
 permission_db = CRUDPermission(Permission)
+group_db = CRUDGroup(Groups)

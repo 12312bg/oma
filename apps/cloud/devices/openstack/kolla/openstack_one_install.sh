@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# echo -e "\033[33m 黄字体 \033[0m"
+# echo -e "\033[34m 蓝字体 \033[0m"
+# echo -e "\033[35m 红字体 \033[0m"
+
+str01="\033[34m 外网正常 \033[0m"
+str01_1="\033[35m 外网外网异常 \033[0m"
+str10="\033[34m==========完成部署==========\033[0m"
+koll_path='/data/apps/oma/apps/openstack/kolla'
+#read -p $'\033[0;36mEnter the name: \033[0m' name
+
+function check() {
+     ping -W 5 -c 3  www.baidu.com  >/dev/null
+     if [  $? -eq 0 ]
+     then
+       echo -e $str01
+     else
+       echo -e $str01_1
+       exit  1
+     fi
+}
+
+
+function base_install() {
+     yum install epel-release -y
+     yum install -y python-devel libffi-devel gcc openssl-devel libselinux-python git wget vim yum-utils python-pip ansible
+}
+
+function koll_install() {
+    mkdir ~/.pip
+    cat > ~/.pip/pip.conf << EOF
+[global]
+trusted-host=mirrors.aliyun.com
+index-url=https://mirrors.aliyun.com/pypi/simple/
+EOF
+    pip install -U pip==19.3.1
+    pip install -U setuptools
+    pip install --ignore-installed requests
+    pip install pbr
+    pip install 'ansible==2.9.18'
+    pip install kolla-ansible==9.3.2 --ignore-installed PyYAML
+}
+
+function docker_install() {
+    yum-config-manager --add-repo http://mirrors.aliyun.com/docker-ce/linux/centos/docker-ce.repo
+    yum install -y docker-ce-20.10.14-3.el7 docker-ce-cli-20.10.14.el7 containerd.io
+    systemctl enable docker && systemctl start docker
+    mkdir /etc/systemd/system/docker.service.d
+    tee /etc/systemd/system/docker.service.d/kolla.conf << EOF
+[Service]
+MountFlags=shared
+EOF
+    systemctl daemon-reload
+    systemctl restart docker
+    systemctl enable docker
+}
+
+function openstack_install() {
+    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path/kolla --passwords $koll_path/passwords.yml bootstrap-servers
+    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path/kolla --passwords $koll_path/passwords.yml prechecks
+    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path/kolla --passwords $koll_path/passwords.yml pull
+    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path/kolla --passwords $koll_path/passwords.yml deploy
+    kolla-ansible -i $koll_path/multinode  --configdir   $koll_path/kolla --passwords $koll_path/passwords.yml post-deploy
+}
+function openstack_client() {
+    docker run -d --name client \
+  --restart always \
+  -v $koll_path/admin-openrc.sh:/admin-openrc.sh:ro \
+  -v $koll_path/scripts/init-runonce:/init-runonce:rw \
+  kolla/centos-binary-openstack-base:train sleep infinity
+
+  docker exec -it client bash /init-runonce
+#  source /admin-openrc.sh
+#  openstack services list
+
+}
+check
+base_install
+echo -e "\033[34m 基础包安装成功 \033[0m"
+koll_install
+echo -e "\033[34m kolla装成功 \033[0m"
+docker_install
+echo -e "\033[34m docker安装成功 \033[0m"
+openstack_install
+echo -e "\033[34m openstack安装成功 \033[0m"
+openstack_client
+echo -e "\033[34m openstack客户端安装成功 \033[0m"
+echo $str10

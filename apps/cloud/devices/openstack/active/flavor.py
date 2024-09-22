@@ -1,0 +1,28 @@
+from .openstack_except import exception_pass, exception_handler
+
+
+class FlavorActives:
+
+    @exception_pass
+    def openstack_list_flavor(self, opensdk, **kwargs):
+        flavor = opensdk.conn.compute.flavors(details=True, all_projects=all, **kwargs)
+        return flavor
+
+    @exception_pass
+    def flavor_find(self, opensdk, **kwargs):
+        flavor_uuid = kwargs.get('flavor_uuid')
+        instance = opensdk.conn.compute.find_flavor(flavor_uuid)
+        return instance
+
+    @exception_handler
+    def openstack_add_flavor(self, opensdk, **kwargs):
+        flavor = opensdk.conn.create_flavor(**kwargs)
+        return flavor
+
+    @exception_handler
+    def openstack_delete_flavor(self, opensdk, uuid):
+        flavor = opensdk.conn.delete_flavor(uuid)
+        return flavor
+
+
+flavor_actives = FlavorActives()

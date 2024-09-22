@@ -12,7 +12,7 @@ from prometheus_api_client import MetricRangeDataFrame
 from datetime import timedelta
 from core.config import settings
 from apps.common.depends import check_permission, get_active_user
-from apps.openstack.crud import cluster_db
+from apps.cloud.cruds.cloud import cloud_db
 import datetime
 import pytz
 
@@ -21,7 +21,7 @@ prometheus_router = APIRouter(tags=['prometheus'])
 
 @prometheus_router.post("/prometheus/version", summary="prometheus version")
 async def prometheus_version(db=Depends(get_db)):
-    cluster = cluster_db.get_filter(db=db)
+    cluster = cloud_db.get_filter(db=db)
     if cluster:
         url = f"{cluster.url.split(':')[0]}:{cluster.url.split(':')[1]}:9090"
         prometheus = PrometheusApi(url=url)
@@ -34,7 +34,7 @@ async def prometheus_version(db=Depends(get_db)):
 
 @prometheus_router.post("/prometheus/reload", summary="prometheus reload")
 async def prometheus_reload(db=Depends(get_db)):
-    cluster = cluster_db.get_filter(db=db)
+    cluster = cloud_db.get_filter(db=db)
     if cluster:
         url = f"{cluster.url.split(':')[0:1]}:9090"
         prometheus = PrometheusApi(url=url)
@@ -47,9 +47,10 @@ async def prometheus_reload(db=Depends(get_db)):
 
 @prometheus_router.post("/prometheus/disk", summary="prometheus disk")
 async def prometheus_reload(request_data: DataInfo, db=Depends(get_db)):
+    print('cccccc')
     rows = []
-    columns = ['日期']
-    cluster = cluster_db.get_filter(db=db)
+    columns = []
+    cluster = cloud_db.get_filter(db=db)
     if cluster:
         url = f"{cluster.url.split(':')[0]}:{cluster.url.split(':')[1]}:9090"
         prometheus = PrometheusApi(url=url)
@@ -79,13 +80,13 @@ async def prometheus_reload(request_data: DataInfo, db=Depends(get_db)):
             df['time'] = df['time'].dt.strftime('%Y-%m-%d %H:%M:%S')
             grouped_data = df.groupby(df['time']).apply(lambda x: x.drop(columns=['time']).to_dict(orient='records')).to_dict()
             for date in grouped_data:
-                tmp = {'日期': date}
+                tmp = {'x': date}
                 for i in grouped_data[date]:
                     if i['device'] not in ['sda', 'sdb', 'sdc', 'nvme0n1', 'nvme0n1p4', 'nvme0n1p3']:
                         continue
                     if i['device'] not in columns:
                         columns.append(i['device'])
-                    tmp[i['device']] = i['value']
+                    tmp[i['device']] = int(i['value'])
                 rows.append(tmp)
     data = {'rows': rows, "columns": columns, }
     return respon_2000(data=data)
@@ -95,7 +96,7 @@ async def prometheus_reload(request_data: DataInfo, db=Depends(get_db)):
 async def prometheus_reload(request_data: DataInfo, db=Depends(get_db)):
     data = {'columns': ['日期', 'total', 'used']}
     rows = []
-    cluster = cluster_db.get_filter(db=db)
+    cluster = cloud_db.get_filter(db=db)
     if cluster:
         url = f"{cluster.url.split(':')[0]}:{cluster.url.split(':')[1]}:9090"
         prometheus = PrometheusApi(url=url)
@@ -125,7 +126,7 @@ async def prometheus_reload(request_data: DataInfo, db=Depends(get_db)):
 async def prometheus_reload(request_data: DataInfo, db=Depends(get_db)):
     data = {'columns': ['日期', 'cpu']}
     rows = []
-    cluster = cluster_db.get_filter(db=db)
+    cluster = cloud_db.get_filter(db=db)
     if cluster:
         url = f"{cluster.url.split(':')[0]}:{cluster.url.split(':')[1]}:9090"
         prometheus = PrometheusApi(url=url)
@@ -151,7 +152,7 @@ async def prometheus_reload(request_data: DataInfo, db=Depends(get_db)):
 async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
     data = {'columns': ['日期', 'total', 'used']}
     rows = []
-    cluster = cluster_db.get_filter(db=db)
+    cluster = cloud_db.get_filter(db=db)
     if cluster:
         url = f"{cluster.url.split(':')[0]}:{cluster.url.split(':')[1]}:9090"
         prometheus = PrometheusApi(url=url)
@@ -176,7 +177,7 @@ async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
 async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
     data = {'columns': ['日期', 'cpu']}
     rows = []
-    cluster = cluster_db.get_filter(db=db)
+    cluster = cloud_db.get_filter(db=db)
     if cluster:
         url = f"{cluster.url.split(':')[0]}:{cluster.url.split(':')[1]}:9090"
         prometheus = PrometheusApi(url=url)
@@ -200,7 +201,7 @@ async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
     data = {'columns': ['free', 'used']}
     rows = []
 
-    cluster = cluster_db.get_filter(db=db)
+    cluster = cloud_db.get_filter(db=db)
     if cluster:
         url = f"{cluster.url.split(':')[0]}:{cluster.url.split(':')[1]}:9090"
         prometheus = PrometheusApi(url=url)
@@ -231,7 +232,7 @@ async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
     read_data = []
     write_data = []
     columns = ['日期']
-    cluster = cluster_db.get_filter(db=db)
+    cluster = cloud_db.get_filter(db=db)
     if cluster:
         url = f"{cluster.url.split(':')[0]}:{cluster.url.split(':')[1]}:9090"
         prometheus = PrometheusApi(url=url)
@@ -288,7 +289,7 @@ async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
 async def prometheus_kvm_mem(request_data: DataInfo, db=Depends(get_db)):
     data = {'columns': ['日期', '接收', '发送']}
     rows = []
-    cluster = cluster_db.get_filter(db=db)
+    cluster = cloud_db.get_filter(db=db)
     if cluster:
         url = f"{cluster.url.split(':')[0]}:{cluster.url.split(':')[1]}:9090"
 

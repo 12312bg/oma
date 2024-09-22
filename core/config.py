@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     PROJECT_DIR: str = "/docs"
     BASE_PATH = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
     # 接口前缀
-    API_STR: str = "/api/v1"
+    API_STR: str = "/api/v2"
     # 路径
     AVATAE_PATH = os.path.join(BASE_PATH, 'static', 'avatar')
     LOGO_PATH = os.path.join(BASE_PATH, 'static', 'logos')
@@ -62,8 +62,8 @@ class Settings(BaseSettings):
 
     # 数据库Mysql
     DATABASE_ECHO: bool = False
-    # DATABASE_URI: str = "mysql+pymysql://bfdadmin:bfd123@172.16.12.20:3306/oma2?charset=utf8mb4"
-    DATABASE_URI: str = "mysql+pymysql://root:Root123!@127.0.0.1:3307/oma?charset=utf8mb4"
+    DATABASE_URI: str = "mysql+pymysql://bfdadmin:bfd123@172.16.12.20:3306/oma2?charset=utf8mb4"
+    # DATABASE_URI: str = "mysql+pymysql://root:Root123!@127.0.0.1:3307/oma?charset=utf8mb4"
     # zabbix 配置
     ZABBI_HOST: str = 'http://ops-zabbix.percent.cn/api_jsonrpc.php'
     ZABBI_USER: str = 'Admin'

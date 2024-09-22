@@ -4,8 +4,15 @@ from sqlalchemy import pool
 from alembic import context
 from db.database import Base
 from apps.user.models import *
-from apps.sys.models import *
-from apps.openstack.models import *
+from apps.system.models import *
+from apps.cloud.models import *
+from apps.cloud.models.cloud import *
+from apps.cloud.models.instance import *
+from apps.cloud.models.image import *
+from apps.cloud.models.network import *
+from apps.cloud.models.flavor import *
+from apps.cloud.models.volume import *
+from apps.cloud.models.host import *
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config

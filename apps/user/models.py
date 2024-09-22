@@ -145,6 +145,7 @@ class Groups(Base):
     __tablename__ = "rbac_group"
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(32), comment='组名称')
+    type = Column(String(32), comment='组名称')
 
 
 class UserRoleLink(Base):

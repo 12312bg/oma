@@ -11,7 +11,7 @@
  Target Server Version : 50744
  File Encoding         : 65001
 
- Date: 15/01/2024 12:08:27
+ Date: 17/01/2024 11:15:12
 */
 
 SET NAMES utf8mb4;
@@ -465,27 +465,27 @@ CREATE TABLE `rbac_menu`  (
 -- Records of rbac_menu
 -- ----------------------------
 INSERT INTO `rbac_menu` VALUES (14, 'menu', 'ph:users-three', NULL, 0, 0, 1, 0, 0, 0, 2, 0, '#', 1689250898, NULL, NULL, '/user', '用户管理', 0, '/user/menu/list');
-INSERT INTO `rbac_menu` VALUES (25, 'sys', 'ep:setting', NULL, 0, 1, 1, 0, 0, 0, 6, 0, '#', 1689532424, NULL, NULL, '/sys', '系统管理', 0, '/sys/setting');
-INSERT INTO `rbac_menu` VALUES (26, 'sys.setting', 'ep:setting', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'views/sys/setting/index', 1689532424, NULL, NULL, 'setting/list', '系统配置', 25, NULL);
+INSERT INTO `rbac_menu` VALUES (25, 'system', 'ep:setting', NULL, 0, 1, 1, 0, 0, 0, 6, 0, '#', 1689532424, NULL, NULL, '/system', '系统管理', 0, '/system/setting');
+INSERT INTO `rbac_menu` VALUES (26, 'system.setting', 'ep:setting', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'apis/system/setting/index', 1689532424, NULL, NULL, 'setting/list', '系统配置', 25, NULL);
 INSERT INTO `rbac_menu` VALUES (27, 'vms', 'tabler:cloud', NULL, 0, 1, 1, 0, 0, 0, 3, 0, '#', 1689532424, NULL, NULL, '/vms', '云主机管理', 0, '/vms/instance/list');
 INSERT INTO `rbac_menu` VALUES (29, 'cluster', 'eos-icons:cluster-outlined', NULL, 0, 1, 1, 0, 0, 0, 4, 0, '#', 1689532424, NULL, NULL, '/cluster', '集群管理', 0, '/cluster/host/list');
-INSERT INTO `rbac_menu` VALUES (30, 'host.list', 'clarity:host-solid-badged', NULL, 0, 1, 1, 0, 0, 0, 2, 1, 'views/cluster/host/index', 1689532424, NULL, NULL, 'host/list', '主机列表', 29, NULL);
-INSERT INTO `rbac_menu` VALUES (32, 'sys.logs', 'ep:service', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'views/sys/logs/index', 1689532424, NULL, NULL, 'logs/list', '日志管理', 25, NULL);
+INSERT INTO `rbac_menu` VALUES (30, 'host.list', 'clarity:host-solid-badged', NULL, 0, 1, 1, 0, 0, 0, 2, 1, 'apis/cluster/host/index', 1689532424, NULL, NULL, 'host/list', '主机列表', 29, NULL);
+INSERT INTO `rbac_menu` VALUES (32, 'system.logs', 'ep:services', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'apis/system/logs/index', 1689532424, NULL, NULL, 'logs/list', '日志管理', 25, NULL);
 INSERT INTO `rbac_menu` VALUES (36, 'network', 'mingcute:safety-certificate-line', NULL, 0, 1, 1, 0, 0, 0, 5, 0, '#', 1689532424, NULL, NULL, '/network', '网络安全', 0, '/network/group/list');
-INSERT INTO `rbac_menu` VALUES (37, 'group.list', 'ep:notification', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'views/netsafe/group/index', 1689532424, NULL, NULL, 'group/list', '网络策略', 36, NULL);
-INSERT INTO `rbac_menu` VALUES (38, 'safe.nat.list', 'ep:promotion', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'views/netsafe/nats/index', 1689532424, NULL, NULL, 'nat/list', '网络转发', 36, NULL);
-INSERT INTO `rbac_menu` VALUES (39, 'cloud.index', 'ep:mostly-cloudy', NULL, 0, 1, 1, 0, 0, 0, 1, 1, 'views/cluster/cloud/index', 1689911333, NULL, NULL, 'cloud/list', '集群列表', 29, NULL);
+INSERT INTO `rbac_menu` VALUES (37, 'group.list', 'ep:notification', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'apis/netsafe/group/index', 1689532424, NULL, NULL, 'group/list', '网络策略', 36, NULL);
+INSERT INTO `rbac_menu` VALUES (38, 'safe.nat.list', 'ep:promotion', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'apis/netsafe/nats/index', 1689532424, NULL, NULL, 'nat/list', '网络转发', 36, NULL);
+INSERT INTO `rbac_menu` VALUES (39, 'cloud.index', 'ep:mostly-cloudy', NULL, 0, 1, 1, 0, 0, 0, 1, 1, 'apis/cluster/cloud/index', 1689911333, NULL, NULL, 'cloud/list', '集群列表', 29, NULL);
 INSERT INTO `rbac_menu` VALUES (41, 'sgr', 'ep:setting', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'grgr', 1689945816, NULL, NULL, '2gr', 'ss', 10, NULL);
-INSERT INTO `rbac_menu` VALUES (42, 'vms.instance:list', 'ep:list', NULL, 0, 1, 1, 0, 0, 0, 1, 1, 'views/openstack/instances/index', 1690026937, NULL, NULL, 'instances/list', '云主机列表', 27, NULL);
-INSERT INTO `rbac_menu` VALUES (43, 'rbc.user.list', 'ep:avatar', NULL, 0, 1, 1, 0, 0, 0, 3, 1, 'views/rbac/users/index', 1690026937, NULL, NULL, 'user/list', '用户列表', 14, NULL);
-INSERT INTO `rbac_menu` VALUES (44, 'rbac.role.list', 'icon-park-twotone:permissions', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'views/rbac/roles/index', 1690026937, NULL, NULL, 'role/list', '角色列表', 14, NULL);
-INSERT INTO `rbac_menu` VALUES (45, 'rbac.menus.list', 'ep:menu', NULL, 0, 1, 1, 0, 0, 0, 2, 1, 'views/rbac/menus/index', 1690026937, NULL, NULL, 'menu/list', '菜单列表', 14, NULL);
-INSERT INTO `rbac_menu` VALUES (46, 'rbac.permission.list', 'mdi:user-access-control', NULL, 0, 1, 1, 0, 0, 0, 3, 1, 'views/rbac/permissions/index', 1690026937, NULL, NULL, 'permission/list', '权限列表', 14, NULL);
-INSERT INTO `rbac_menu` VALUES (47, 'openstack.flavor.list', 'tabler:cpu', NULL, 0, 1, 1, 0, 0, 0, 2, 1, 'views/openstack/flavor/index', 1690026937, NULL, NULL, 'flavor/list', '配置列表', 27, NULL);
-INSERT INTO `rbac_menu` VALUES (48, 'openstack.image.list', 'ep:help-filled', NULL, 0, 1, 1, 0, 0, 0, 3, 1, 'views/openstack/images/index', 1690026937, NULL, NULL, 'image/list', '镜像列表', 27, NULL);
-INSERT INTO `rbac_menu` VALUES (49, 'openstack.network.list', 'mdi:wide-area-network', NULL, 0, 1, 1, 0, 0, 0, 4, 1, 'views/openstack/net/index', 1690026937, NULL, NULL, 'network/list', '网络列表', 27, NULL);
-INSERT INTO `rbac_menu` VALUES (50, 'openstack.volume.list', 'ep:message-box', NULL, 0, 1, 1, 0, 0, 0, 5, 1, 'views/openstack/volumes/index', 1690026937, NULL, NULL, 'volumes/index', '卷列表', 27, NULL);
-INSERT INTO `rbac_menu` VALUES (52, 'InstanceCreate', 'ep:plus', NULL, 0, 1, 1, 0, 1, 0, 0, 1, 'views/openstack/instances/Create2', 1690133905, NULL, NULL, 'instance-create', '云主机新增', 27, NULL);
+INSERT INTO `rbac_menu` VALUES (42, 'vms.instance:list', 'ep:list', NULL, 0, 1, 1, 0, 0, 0, 1, 1, 'apis/openstack/instances/index', 1690026937, NULL, NULL, 'instances/list', '云主机列表', 27, NULL);
+INSERT INTO `rbac_menu` VALUES (43, 'rbc.user.list', 'ep:avatar', NULL, 0, 1, 1, 0, 0, 0, 3, 1, 'apis/rbac/users/index', 1690026937, NULL, NULL, 'user/list', '用户列表', 14, NULL);
+INSERT INTO `rbac_menu` VALUES (44, 'rbac.role.list', 'icon-park-twotone:permissions', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'apis/rbac/roles/index', 1690026937, NULL, NULL, 'role/list', '角色列表', 14, NULL);
+INSERT INTO `rbac_menu` VALUES (45, 'rbac.menus.list', 'ep:menu', NULL, 0, 1, 1, 0, 0, 0, 2, 1, 'apis/rbac/menus/index', 1690026937, NULL, NULL, 'menu/list', '菜单列表', 14, NULL);
+INSERT INTO `rbac_menu` VALUES (46, 'rbac.permission.list', 'mdi:user-access-control', NULL, 0, 1, 1, 0, 0, 0, 3, 1, 'apis/rbac/permissions/index', 1690026937, NULL, NULL, 'permission/list', '权限列表', 14, NULL);
+INSERT INTO `rbac_menu` VALUES (47, 'openstack.flavor.list', 'tabler:cpu', NULL, 0, 1, 1, 0, 0, 0, 2, 1, 'apis/openstack/flavor/index', 1690026937, NULL, NULL, 'flavor/list', '配置列表', 27, NULL);
+INSERT INTO `rbac_menu` VALUES (48, 'openstack.image.list', 'ep:help-filled', NULL, 0, 1, 1, 0, 0, 0, 3, 1, 'apis/openstack/images/index', 1690026937, NULL, NULL, 'image/list', '镜像列表', 27, NULL);
+INSERT INTO `rbac_menu` VALUES (49, 'openstack.network.list', 'mdi:wide-area-network', NULL, 0, 1, 1, 0, 0, 0, 4, 1, 'apis/openstack/net/index', 1690026937, NULL, NULL, 'network/list', '网络列表', 27, NULL);
+INSERT INTO `rbac_menu` VALUES (50, 'openstack.volume.list', 'ep:message-box', NULL, 0, 1, 1, 0, 0, 0, 5, 1, 'apis/openstack/volumes/index', 1690026937, NULL, NULL, 'volumes/index', '卷列表', 27, NULL);
+INSERT INTO `rbac_menu` VALUES (52, 'InstanceCreate', 'ep:plus', NULL, 0, 1, 1, 0, 1, 0, 0, 1, 'apis/openstack/instances/Create', 1690133905, NULL, NULL, 'instance-create', '云主机新增', 27, NULL);
 INSERT INTO `rbac_menu` VALUES (55, NULL, 'ep:list', NULL, 0, 1, 1, 0, 1, 0, 1, 2, '', 1690783260, NULL, NULL, NULL, '添加', 44, NULL);
 INSERT INTO `rbac_menu` VALUES (56, NULL, 'ep:minus', NULL, 0, 1, 1, 0, 0, 0, 2, 2, '', 1690801122, NULL, NULL, NULL, '删除', 44, NULL);
 INSERT INTO `rbac_menu` VALUES (57, NULL, 'ep:notification', NULL, 0, 1, 1, 0, 0, 0, 3, 2, '', 1690801122, NULL, NULL, NULL, '修改', 44, NULL);
@@ -578,12 +578,12 @@ INSERT INTO `rbac_menu` VALUES (148, 'subnet', NULL, NULL, 0, 1, 1, 0, 1, 0, 7, 
 INSERT INTO `rbac_menu` VALUES (149, 'netport', NULL, NULL, 0, 1, 1, 0, 1, 0, 6, 1, '/netport', 1702450098, NULL, NULL, '/netport', '网络端口列表', 49, NULL);
 INSERT INTO `rbac_menu` VALUES (150, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 16, 2, '', 1702870850, NULL, NULL, NULL, '端口关联', 149, NULL);
 INSERT INTO `rbac_menu` VALUES (151, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 17, 2, '', 1702870850, NULL, NULL, NULL, '端口分离', 149, NULL);
-INSERT INTO `rbac_menu` VALUES (152, 'openstack.snapshot', 'tabler:cloud', NULL, 0, 1, 1, 0, 0, 0, 8, 1, 'views/openstack/snapshots/index', 1704628501, NULL, NULL, 'snapshot/llist', '快照管理', 27, NULL);
+INSERT INTO `rbac_menu` VALUES (152, 'openstack.snapshot', 'tabler:cloud', NULL, 0, 1, 1, 0, 0, 0, 8, 1, 'apis/openstack/snapshots/index', 1704628501, NULL, NULL, 'snapshot/llist', '快照管理', 27, NULL);
 INSERT INTO `rbac_menu` VALUES (153, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 1, 2, '', 1704628501, NULL, NULL, NULL, '查看', 152, NULL);
 INSERT INTO `rbac_menu` VALUES (154, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 2, 2, '', 1704628501, NULL, NULL, NULL, '添加', 152, NULL);
 INSERT INTO `rbac_menu` VALUES (155, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 3, 2, '', 1704628501, NULL, NULL, NULL, '删除', 152, NULL);
 INSERT INTO `rbac_menu` VALUES (156, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 4, 2, '', 1704628501, NULL, NULL, NULL, '修改', 152, NULL);
-INSERT INTO `rbac_menu` VALUES (157, 'sys.dict', 'ep:list', NULL, 0, 1, 1, 0, 1, 0, 0, 1, 'views/sys/dict/index', 1704966595, NULL, NULL, 'dict/llist', '字典管理', 25, NULL);
+INSERT INTO `rbac_menu` VALUES (157, 'system.dict', 'ep:list', NULL, 0, 1, 1, 0, 1, 0, 0, 1, 'apis/system/dict/index', 1704966595, NULL, NULL, 'dict/llist', '字典管理', 25, NULL);
 INSERT INTO `rbac_menu` VALUES (158, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 1, 2, '', 1704966595, NULL, NULL, NULL, '查看', 157, NULL);
 INSERT INTO `rbac_menu` VALUES (159, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 2, 2, '', 1704966595, NULL, NULL, NULL, '添加', 157, NULL);
 INSERT INTO `rbac_menu` VALUES (160, NULL, NULL, NULL, 0, 1, 1, 0, 0, 0, 3, 2, '', 1704966595, NULL, NULL, NULL, '删除', 157, NULL);
@@ -777,7 +777,7 @@ INSERT INTO `rbac_permission` VALUES (32, '角色列表', 'POST', NULL, NULL, 'r
 INSERT INTO `rbac_permission` VALUES (33, '权限列表', 'POST', NULL, NULL, 'rbac:permission', NULL, NULL, 0, 0, 1689678313, NULL, 0, 1);
 INSERT INTO `rbac_permission` VALUES (34, '菜单列表', 'POST', NULL, NULL, 'rbac:menu', NULL, NULL, 0, 0, 1689678313, NULL, 0, 1);
 INSERT INTO `rbac_permission` VALUES (35, '主机列表', 'POST', NULL, NULL, 'vms:host', NULL, NULL, 0, 0, 1689678313, NULL, 0, 1);
-INSERT INTO `rbac_permission` VALUES (36, '系统日志', 'POST', NULL, NULL, 'sys:log', NULL, NULL, 0, 0, 1689678313, NULL, 0, 1);
+INSERT INTO `rbac_permission` VALUES (36, '系统日志', 'POST', NULL, NULL, 'system:log', NULL, NULL, 0, 0, 1689678313, NULL, 0, 1);
 INSERT INTO `rbac_permission` VALUES (38, '查看', 'POST', NULL, NULL, 'vms:instance:list', NULL, NULL, 0, 0, 1690010450, NULL, 8, 2);
 INSERT INTO `rbac_permission` VALUES (39, '查看', 'POST', NULL, NULL, 'vms:image:list', NULL, NULL, 0, 0, 1690010450, NULL, 24, 1);
 INSERT INTO `rbac_permission` VALUES (41, '查看', 'POST', NULL, NULL, 'vms:volume:list', NULL, NULL, 0, 0, 1690010450, NULL, 30, 1);
@@ -786,7 +786,7 @@ INSERT INTO `rbac_permission` VALUES (43, '查看', 'POST', NULL, NULL, 'rbac:ro
 INSERT INTO `rbac_permission` VALUES (44, '查看', 'POST', NULL, NULL, 'rbac:permission:list', NULL, NULL, 0, 0, 1690010450, NULL, 33, 1);
 INSERT INTO `rbac_permission` VALUES (45, '查看', 'POST', NULL, NULL, 'rbac:menu:list', NULL, NULL, 0, 0, 1690010450, NULL, 34, 1);
 INSERT INTO `rbac_permission` VALUES (46, '查看', 'POST', NULL, NULL, 'vms:host:list', NULL, NULL, 0, 0, 1690010450, NULL, 35, 1);
-INSERT INTO `rbac_permission` VALUES (47, '查看', 'POST', NULL, NULL, 'sys:log:list', NULL, NULL, 0, 0, 1690010450, NULL, 36, 1);
+INSERT INTO `rbac_permission` VALUES (47, '查看', 'POST', NULL, NULL, 'system:log:list', NULL, NULL, 0, 0, 1690010450, NULL, 36, 1);
 INSERT INTO `rbac_permission` VALUES (48, '添加', 'POST', NULL, NULL, 'rbac:menu:add', NULL, NULL, 0, 0, 1690277327, NULL, 34, 2);
 INSERT INTO `rbac_permission` VALUES (49, '删除', 'POST', NULL, NULL, 'rbac:menu:delete', NULL, NULL, 0, 0, 1690277327, NULL, 34, 2);
 INSERT INTO `rbac_permission` VALUES (50, '修改', 'POST', NULL, NULL, 'rbac:menu:update', NULL, NULL, 0, 0, 1690277327, NULL, 34, 2);
@@ -811,8 +811,8 @@ INSERT INTO `rbac_permission` VALUES (68, '添加', 'POST', NULL, NULL, 'vms:hos
 INSERT INTO `rbac_permission` VALUES (69, '删除', 'POST', NULL, NULL, 'vms:host:delete', NULL, NULL, 0, 0, 1690277327, NULL, 35, 2);
 INSERT INTO `rbac_permission` VALUES (70, '修改', 'POST', NULL, NULL, 'vms:host:update', NULL, NULL, 0, 0, 1690277327, NULL, 35, 2);
 INSERT INTO `rbac_permission` VALUES (71, '详情', 'POST', NULL, NULL, 'vms:host:info', NULL, NULL, 0, 0, 1690277327, NULL, 35, 2);
-INSERT INTO `rbac_permission` VALUES (73, '系统配置', 'POST', NULL, NULL, 'sys:set', NULL, NULL, 0, 0, 1690277327, NULL, 0, 1);
-INSERT INTO `rbac_permission` VALUES (74, '查看', 'POST', NULL, NULL, 'sys:set:list', NULL, NULL, 0, 0, 1690277327, NULL, 73, 2);
+INSERT INTO `rbac_permission` VALUES (73, '系统配置', 'POST', NULL, NULL, 'system:set', NULL, NULL, 0, 0, 1690277327, NULL, 0, 1);
+INSERT INTO `rbac_permission` VALUES (74, '查看', 'POST', NULL, NULL, 'system:set:list', NULL, NULL, 0, 0, 1690277327, NULL, 73, 2);
 INSERT INTO `rbac_permission` VALUES (75, '网络策略', 'POST', NULL, NULL, 'network:rule', NULL, NULL, 0, 0, 1690277327, NULL, 0, 1);
 INSERT INTO `rbac_permission` VALUES (76, '网络转发', 'POST', NULL, NULL, 'network:nat', NULL, NULL, 0, 0, 1690277327, NULL, 0, 1);
 INSERT INTO `rbac_permission` VALUES (77, '查看', 'POST', NULL, NULL, 'network:rule:list', NULL, NULL, 0, 0, 1690277327, NULL, 75, 1);
@@ -887,11 +887,11 @@ INSERT INTO `rbac_permission` VALUES (150, '查看', 'POST', NULL, NULL, 'vms:sn
 INSERT INTO `rbac_permission` VALUES (151, '添加', 'POST', NULL, NULL, 'vms:snapshot:add', NULL, NULL, 0, 0, 1704628501, NULL, 149, 2);
 INSERT INTO `rbac_permission` VALUES (152, '删除', 'POST', NULL, NULL, 'vms:snapshot:delete', NULL, NULL, 0, 0, 1704628501, NULL, 149, 2);
 INSERT INTO `rbac_permission` VALUES (153, '修改', 'POST', NULL, NULL, 'vms:snapshot:update', NULL, NULL, 0, 0, 1704628501, NULL, 149, 2);
-INSERT INTO `rbac_permission` VALUES (154, '字典管理', 'POST', NULL, NULL, 'sys:dict', NULL, NULL, 0, 0, 1704965987, NULL, 0, 1);
-INSERT INTO `rbac_permission` VALUES (155, '查看', 'POST', NULL, NULL, 'sys:dict:list', NULL, NULL, 0, 0, 1704965987, NULL, 154, 1);
-INSERT INTO `rbac_permission` VALUES (156, '添加', 'POST', NULL, NULL, 'sys:dict:add', NULL, NULL, 0, 0, 1704965987, NULL, 154, 2);
-INSERT INTO `rbac_permission` VALUES (157, '删除', 'POST', NULL, NULL, 'sys:dict:delete', NULL, NULL, 0, 0, 1704965987, NULL, 154, 2);
-INSERT INTO `rbac_permission` VALUES (158, '修改', 'POST', NULL, NULL, 'sys:dict:update', NULL, NULL, 0, 0, 1704965987, NULL, 154, 2);
+INSERT INTO `rbac_permission` VALUES (154, '字典管理', 'POST', NULL, NULL, 'system:dict', NULL, NULL, 0, 0, 1704965987, NULL, 0, 1);
+INSERT INTO `rbac_permission` VALUES (155, '查看', 'POST', NULL, NULL, 'system:dict:list', NULL, NULL, 0, 0, 1704965987, NULL, 154, 1);
+INSERT INTO `rbac_permission` VALUES (156, '添加', 'POST', NULL, NULL, 'system:dict:add', NULL, NULL, 0, 0, 1704965987, NULL, 154, 2);
+INSERT INTO `rbac_permission` VALUES (157, '删除', 'POST', NULL, NULL, 'system:dict:delete', NULL, NULL, 0, 0, 1704965987, NULL, 154, 2);
+INSERT INTO `rbac_permission` VALUES (158, '修改', 'POST', NULL, NULL, 'system:dict:update', NULL, NULL, 0, 0, 1704965987, NULL, 154, 2);
 
 -- ----------------------------
 -- Table structure for rbac_roles
@@ -1159,7 +1159,7 @@ CREATE TABLE `sys_logs`  (
   `instance` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '资源id',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `ix_sys_logs_id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 120 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 121 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of sys_logs
@@ -1172,6 +1172,7 @@ INSERT INTO `sys_logs` VALUES (116, 1, '192.168.162.198', 'info', '云主机管�
 INSERT INTO `sys_logs` VALUES (117, 43, '192.168.162.198', 'Success', '用户登录', '登录成功', 1705291032, NULL, '');
 INSERT INTO `sys_logs` VALUES (118, 43, '192.168.162.198', 'info', '云主机管理', '云主机创建快照', 1705291073, NULL, '5c9a8cea-b182-44f7-97cd-db0a91e3321e');
 INSERT INTO `sys_logs` VALUES (119, 1, '192.168.162.198', 'Success', '用户登录', '登录成功', 1705291096, NULL, '');
+INSERT INTO `sys_logs` VALUES (120, 1, '192.168.162.198', 'Success', '用户登录', '登录成功', 1705461185, NULL, '');
 
 -- ----------------------------
 -- Table structure for sys_seting

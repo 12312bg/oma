@@ -207,3 +207,11 @@ class PermissionUpdate(BaseModel):
     sort: Optional[int] = Field(0, description="排序")
     create_time: Optional[int] = Field(int(time.time()), description="创建时间")
     remark: Optional[str] = Field(None, description="备注")
+
+
+class GroupCreate(BaseModel):
+    name: Optional[str] = Field(None, description="名称")
+
+
+class GroupUpdate(GroupCreate):
+    id: Optional[int]

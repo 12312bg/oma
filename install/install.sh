@@ -53,13 +53,13 @@ function app_install_base() {
   if [ $? -eq 0 ];then
     success 'pnpm ===OK^^OK==='
   else
-    npm install pnpm -g
+    npm install pnpm@8.11.0 -g
   fi
   which /usr/bin/pm2 >/dev/null 2>&1
   if [ $? -eq 0 ];then
     success 'pm2 ===OK^^OK==='
   else
-    npm install pm2 -g
+    npm install pm2@5.3.1 -g
   fi
   pnpm config set registry  https://registry.npm.taobao.org/
   if [ -d "/opt/software/anaconda3" ]; then
