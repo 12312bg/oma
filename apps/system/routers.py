@@ -11,7 +11,7 @@ from schemas import PageList
 from db.database import get_db
 from utils.response import respon_200
 
-sys_router = APIRouter(tags=['system'])
+sys_router = APIRouter(tags=['base'])
 
 
 @sys_router.post("/sys/setting", summary="云主机列表")

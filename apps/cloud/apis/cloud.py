@@ -1,5 +1,6 @@
 import time
 from fastapi.encoders import jsonable_encoder
+from sqlalchemy import extract, func, select
 from fastapi import APIRouter, Depends, BackgroundTasks
 from db.database import get_db
 from utils.response import respon_200, respon_2000
@@ -8,6 +9,7 @@ from apps.common.depends import check_permission, get_active_user
 from ..schemas.cloud import CloudCreate, CloudUpdate, PageList, CloudTypeCreate, DataDelete, DataInfo, CloudResourcesCreate, CloudResourcesUpdate
 from ..cruds.cloud import cloud_db, cloud_type_db, cloud_resource_db, cloud_zone_db
 from ..cruds.instance import instance_db, image_db, network_db, network_port_db, volume_db, host_db
+from apps.cloud.models.instance import CloudInstance
 from ..services.cloud import cloud_rsync
 from .. import users_db
 from .libs import get_cloud
@@ -185,26 +187,32 @@ async def resource_info(request_data: DataInfo, db=Depends(get_db), _user=Depend
     data_info = [
         {
             "desc": '云账号',
-            "num": 1
+            "num": 1,
+            "icon": "fluent-color:cloud-words-48"
         },
         {
             "desc": '云主机',
-            "num": instance_number
+            "num": instance_number,
+            "icon": "fluent-color:laptop-48"
         },
         {
             "desc": '磁盘',
-            "num": volume_number
+            "num": volume_number,
+            "icon": "fluent-color:book-database-24"
         },
         {
             "desc": '宿主机',
-            "num": host_number
+            "num": host_number,
+            "icon": "fluent-color:phone-24"
         },
         {
             "desc": '网络',
-            "num": network_number
+            "num": network_number,
+            "icon": "fluent-color:org-32"
         }, {
             "desc": '镜像',
-            "num": image_number
+            "num": image_number,
+            "icon": "fluent-color:database-32"
         }
     ]
     data_new = {'data_info': data_info, 'resource': jsonable_encoder(_resource), 'used_data': used_data}
@@ -246,7 +254,34 @@ async def dashboard_info(db=Depends(get_db), _user=Depends(get_active_user)):
     return respon_2000(data=data_info)
 
 
-@resource_router.post("/dashboard/instance", summary="instance")
+@resource_router.post("/dashboard/instance/bar", summary="instance")
+async def dashboard_instance(db=Depends(get_db), _user=Depends(get_active_user)):
+    year = 2024
+    month = 6
+    new_data = {'xAxis': [], 'series': [], "legend": ['云主机']}
+    date_expr = func.from_unixtime(CloudInstance.create_time)
+    year_cond = extract('year', date_expr) == year
+    month_str = func.date_format(date_expr, '%Y-%m')
+    data = db.query(func.date_format(func.from_unixtime(CloudInstance.create_time), '%Y-%m').label('month'),
+                    func.count('month').label('month_count')).filter(year_cond).group_by('month', CloudInstance.id).all()
+    # 生成全年月份列表
+    all_months = [f"{year}-{m:02d}" for m in range(1, 13)]
+    db_data = {row.month: row.month_count for row in data}
+    # 补全缺失月份数据
+    sorted_months = sorted(all_months)
+    filled_data = [
+        (month, db_data.get(month, 0))
+        for month in sorted_months
+    ]
+    new_data = {
+        'xAxis': [m for m, _ in filled_data],
+        'series': {'name': "云主机", 'data': [c for _, c in filled_data]},
+        "legend": ['云主机']
+    }
+    return respon_2000(data=new_data)
+
+
+@resource_router.post("/dashboard/instance/pie", summary="instance")
 async def dashboard_instance(db=Depends(get_db), _user=Depends(get_active_user)):
     _instance_run = instance_db.get_count(db=db, filters={'user_id': _user.id, 'status': 'ACTIVE'})
     _instance_shutdown = instance_db.get_count(db=db, filters={'user_id': _user.id, 'status': 'SHUTOFF'})

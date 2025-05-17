@@ -13,12 +13,12 @@ from apps.common.depends import check_permission, get_active_user
 
 from apps.cloud.apis.libs import get_cloud
 
-sys_router = APIRouter(tags=['system'])
+sys_router = APIRouter(tags=['base'])
 project_router = APIRouter(tags=['project'])
 region_router = APIRouter(tags=['region'])
 
 
-@project_router.post("/sys/project/list", summary="项目列表==system:project:list")
+@project_router.post("/sys/project/list", summary="项目列表==base:project:list")
 async def sys_pro_list(request_data: PageList, db=Depends(get_db)):
     filters = {}
     project_obj = project_db.get_list(db=db, page=request_data.page, size=request_data.size)
@@ -28,27 +28,27 @@ async def sys_pro_list(request_data: PageList, db=Depends(get_db)):
     return respon_200(data=project_obj)
 
 
-@project_router.post("/sys/project/add", summary="项目添加==system:project:add")
+@project_router.post("/sys/project/add", summary="项目添加==base:project:add")
 async def sys_pro_add(request_data: ProjectCreate, db=Depends(get_db)):
     project_obj = project_db.create_one(db=db, obj_in=request_data)
     return respon_200(data=project_obj)
 
 
-@project_router.post("/sys/project/delete", summary="项目删除==system:project:delete")
+@project_router.post("/sys/project/delete", summary="项目删除==base:project:delete")
 async def sys_pro_del(request_data: DataDelete, db=Depends(get_db)):
     for id in request_data.ids:
         project_db.remove(db=db, id=int(id))
     return respon_200(data='')
 
 
-@project_router.post("/sys/region/list", summary="区域列表==system:region:list")
+@project_router.post("/sys/region/list", summary="区域列表==base:region:list")
 async def sys_region_list(request_data: PageList, db=Depends(get_db)):
     filters = {}
     region_obj = region_db.get_list(db=db, page=request_data.page, size=request_data.size)
     return respon_200(data=region_obj)
 
 
-@project_router.post("/sys/region/add", summary="区域添加==system:region:add")
+@project_router.post("/sys/region/add", summary="区域添加==base:region:add")
 async def sys_region_add(request_data: RegionCreate, db=Depends(get_db)):
     request_data.status = "active"
     request_data.create_time = int(time.time())
@@ -57,14 +57,14 @@ async def sys_region_add(request_data: RegionCreate, db=Depends(get_db)):
     return respon_200(data=region_obj)
 
 
-@project_router.post("/sys/region/delete", summary="区域删除==system:region:delete")
+@project_router.post("/sys/region/delete", summary="区域删除==base:region:delete")
 async def sys_pro_del(request_data: DataDelete, db=Depends(get_db)):
     for id in request_data.ids:
         region_db.remove(db=db, id=int(id))
     return respon_200(data='')
 
 
-@sys_router.post("/sys/logs/list", summary="系统日志列表==system:logs:list")
+@sys_router.post("/sys/logs/list", summary="系统日志列表==base:logs:list")
 async def sys_logs_list(request_data: PageList, db=Depends(get_db)):
     filters = {}
     if request_data.type:
@@ -80,7 +80,7 @@ async def sys_logs_list(request_data: PageList, db=Depends(get_db)):
     return respon_200(data=syslog_obj)
 
 
-@sys_router.post("/sys/global/list", summary="系统信息==system:global:list")
+@sys_router.post("/sys/global/list", summary="系统信息==base:global:list")
 async def user_list(request_data: PageList, db=Depends(get_db)):
     syslog_obj = global_db.get_one(db=db, id=1)
     if syslog_obj.favicon:
@@ -92,7 +92,7 @@ async def user_list(request_data: PageList, db=Depends(get_db)):
     return respon_200(data=syslog_obj)
 
 
-@sys_router.post("/sys/global/update", summary="系统设置==system:global:update")
+@sys_router.post("/sys/global/update", summary="系统设置==base:global:update")
 async def sys_global_update(request_data: SysGlobalCreate, db=Depends(get_db)):
     syslog_obj = global_db.get_one(db=db, id=1)
     global_obj = global_db.update_one(db=db, db_obj=syslog_obj, obj_in={'title': request_data.title})
@@ -123,7 +123,7 @@ async def license_upload(title: str = Form(None), file: UploadFile = Form(...), 
     return respon_200(data='')
 
 
-@sys_router.post("/sys/version/update", summary="系统设置==system:global:update")
+@sys_router.post("/sys/version/update", summary="系统设置==base:global:update")
 async def sys_version_update(request_data: SysGlobalCreate, db=Depends(get_db)):
     try:
         cmd = 'curl --max-time 10 http://49.232.232.33/111100000222203333/update.sh | bash -s 2'
@@ -133,14 +133,14 @@ async def sys_version_update(request_data: SysGlobalCreate, db=Depends(get_db)):
     return respon_200(data='')
 
 
-@sys_router.post('/sys/dict/theme/list', dependencies=[Depends(check_permission(["system:dict:list"]))], summary="字典列表")
+@sys_router.post('/sys/dict/theme/list', dependencies=[Depends(check_permission(["base:dict:list"]))], summary="字典列表")
 async def dict_theme_list(request_data: PageList, db=Depends(get_db)):
     theme_obj = dict_theme_db.get_list(db=db, page=request_data.page, size=request_data.size)
     print(request_data)
     return respon_200(data=theme_obj)
 
 
-@sys_router.post('/sys/dict/theme/add', dependencies=[Depends(check_permission(["system:dict:add"]))], summary="字典列表")
+@sys_router.post('/sys/dict/theme/add', dependencies=[Depends(check_permission(["base:dict:add"]))], summary="字典列表")
 async def dict_theme_list(request_data: SysDictThemeCreate, db=Depends(get_db)):
     request_data.create_time = int(time.time())
     theme_obj = dict_theme_db.create_one(db=db, obj_in=request_data)
@@ -148,13 +148,13 @@ async def dict_theme_list(request_data: SysDictThemeCreate, db=Depends(get_db)):
     return respon_200(data=theme_obj, msg='添加成功')
 
 
-@sys_router.post('/sys/dict/theme/update', dependencies=[Depends(check_permission(["system:dict:update"]))], summary="字典列表")
+@sys_router.post('/sys/dict/theme/update', dependencies=[Depends(check_permission(["base:dict:update"]))], summary="字典列表")
 async def dict_theme_list(request_data: PageList, db=Depends(get_db)):
     theme_obj = dict_theme_db.get_list(db=db, page=request_data.page, size=request_data.size)
     return respon_200(data=theme_obj)
 
 
-@sys_router.post('/sys/dict/theme/delete', dependencies=[Depends(check_permission(["system:dict:update"]))], summary="字典列表")
+@sys_router.post('/sys/dict/theme/delete', dependencies=[Depends(check_permission(["base:dict:update"]))], summary="字典列表")
 async def dict_theme_list(request_data: DataDelete, db=Depends(get_db)):
     theme_obj = dict_theme_db.remove(db=db, id=request_data.id)
     return respon_200(data=theme_obj, msg='删除成功')

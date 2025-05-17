@@ -14,7 +14,7 @@
   - name: copy systemd content
     copy:
       src: node_exporter.services
-      dest: /usr/lib/systemd/system
+      dest: /usr/lib/systemd/base
   - name: start node_exporter
     systemd:
       name: node_exporter
@@ -43,7 +43,7 @@
   - name: copy systemd content
     copy:
       src: node_exporter.services
-      dest: /usr/lib/systemd/system
+      dest: /usr/lib/systemd/base
   - name: start node_exporter
     systemd:
       name: node_exporter

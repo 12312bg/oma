@@ -5,7 +5,7 @@ from fastapi.encoders import jsonable_encoder
 from utils.tools import run_in_background
 from apps.cloud.cruds.instance import instance_db, volume_db, image_db
 from apps.common.depends import insert_log
-from ..openstakapis import get_openstacksdk
+from ..openstakapis import get_openstacksdk, OpenstackApis
 from ..services.active_wait import wait_instance_create, wait_instance_status
 from ..active.instance import instance_active
 from ..active.snapshot import snapshot_active
@@ -17,7 +17,7 @@ from utils.tools import random_str
 class OpenstackService:
     @staticmethod
     def create(cloud_obj, request_data, db, user, request):
-        opensdk = get_openstacksdk(cloud_obj=cloud_obj)
+        opensdk: OpenstackApis | None = get_openstacksdk(cloud_obj=cloud_obj)
         base_setting = request_data['basic_setting']
         net_setting = request_data['net_setting']
         system_setting = request_data['system_setting']
@@ -33,7 +33,7 @@ class OpenstackService:
         networks_ids = [{"uuid": net_setting['net_info']['net_uuid']}]
         # 镜像
         image_uuid = base_setting['image_info']['image_uuid']
-        # system
+        # base
         if system_setting.get('os_user'):
             str_pwd = system_setting.get('os_pwd')
         else:

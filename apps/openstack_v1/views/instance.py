@@ -100,7 +100,7 @@ async def instance_add(request_data: OpenstackInstanceCreate, request: Request, 
     networks_ids = [{"uuid": netSetting['net']['net_uuid']}]
     # 镜像
     image_uuid = request_data.basicSetting['image_uuid']
-    # system
+    # base
     if systemSetting.get('loginPassword'):
         str_pwd = systemSetting.get('loginPassword')
     else:

@@ -33,7 +33,6 @@ async def net_list(request_data: PageList, db=Depends(get_db), _user=Depends(get
     filters_exp = []
     if request_data.networks_ids:
         filters_exp.append({'name': 'net_uuid', 'exp': 'contain', 'value': json.loads(request_data.networks_ids)})
-
     data = network_db.get_list(db=db, page=request_data.page, size=request_data.size, filters=filters, filters_exp=filters_exp)
     for i in data['dataList']:
         i.cloud_icon = '-'
@@ -43,10 +42,10 @@ async def net_list(request_data: PageList, db=Depends(get_db), _user=Depends(get
         if _user:
             i.username = _user.user_name
         if i.cloud_id:
-            cloud_obj = cloud_db.get(db=db, id=i.cloud_id)
-            cloud_type = cloud_type_db.get_filter(db=db, filters={'type': cloud_obj.type})
-            i.cloud_icon = cloud_type.icon
-            i.cloud_name = cloud_obj.cloud_name
+            cloud_obj = cloud_db.get_one(db=db, id=i.cloud_id)
+            cloud_type = cloud_type_db.get_filter(db=db, filters={'type': cloud_obj.type if cloud_obj else ''})
+            i.cloud_icon = cloud_type.icon if cloud_type else ''
+            i.cloud_name = cloud_obj.cloud_name if cloud_obj else ''
     return respon_200(data=data)
 
 

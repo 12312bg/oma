@@ -56,12 +56,12 @@ INSERT INTO `rbac_menu` VALUES (21, 'ExampleTreeTable', 'ep:promotion', NULL, 0,
 INSERT INTO `rbac_menu` VALUES (22, 'ExampleAdd', NULL, NULL, 0, 1, 1, 0, 1, 0, 0, 1, 'apis/Example/Page/ExampleAdd', 1689481266, NULL, NULL, 'example-add', '新增', 10, NULL);
 INSERT INTO `rbac_menu` VALUES (23, 'ExampleEdit', NULL, NULL, 0, 1, 1, 0, 1, 0, 0, 1, 'apis/Example/Page/ExampleEdit', 1689481266, NULL, NULL, 'example-edit', '编辑', 10, NULL);
 INSERT INTO `rbac_menu` VALUES (24, 'ExampleDetail', NULL, NULL, 0, 1, 1, 0, 1, 0, 0, 1, 'apis/Example/Page/ExampleDetail', 1689481266, NULL, NULL, 'example-detail', '详情', 10, NULL);
-INSERT INTO `rbac_menu` VALUES (25, 'system', 'ep:setting', NULL, 0, 1, 1, 0, 0, 0, 6, 0, '#', 1689532424, NULL, NULL, '/system', '系统管理', 0, '/system/setting');
-INSERT INTO `rbac_menu` VALUES (26, 'setting.list', 'ep:setting', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'apis/system/setting/index', 1689532424, NULL, NULL, 'setting/list', '系统配置', 25, NULL);
+INSERT INTO `rbac_menu` VALUES (25, 'base', 'ep:setting', NULL, 0, 1, 1, 0, 0, 0, 6, 0, '#', 1689532424, NULL, NULL, '/base', '系统管理', 0, '/base/setting');
+INSERT INTO `rbac_menu` VALUES (26, 'setting.list', 'ep:setting', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'apis/base/setting/index', 1689532424, NULL, NULL, 'setting/list', '系统配置', 25, NULL);
 INSERT INTO `rbac_menu` VALUES (27, 'vms', 'tabler:cloud', NULL, 0, 1, 1, 0, 0, 0, 3, 0, '#', 1689532424, NULL, NULL, '/vms', '云主机管理', 0, '/vms/instance/list');
 INSERT INTO `rbac_menu` VALUES (29, 'cluster', 'eos-icons:cluster-outlined', NULL, 0, 1, 1, 0, 0, 0, 4, 0, '#', 1689532424, NULL, NULL, '/cluster', '集群管理', 0, '/cluster/host/list');
 INSERT INTO `rbac_menu` VALUES (30, 'host.list', 'clarity:host-solid-badged', NULL, 0, 1, 1, 0, 0, 0, 2, 1, 'apis/cluster/host/index', 1689532424, NULL, NULL, 'host/list', '主机列表', 29, NULL);
-INSERT INTO `rbac_menu` VALUES (32, 'system.logs.list', 'ep:services', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'apis/system/logs/index', 1689532424, NULL, NULL, 'logs/list', '日志管理', 25, NULL);
+INSERT INTO `rbac_menu` VALUES (32, 'base.logs.list', 'ep:services', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'apis/base/logs/index', 1689532424, NULL, NULL, 'logs/list', '日志管理', 25, NULL);
 INSERT INTO `rbac_menu` VALUES (36, 'network', 'mingcute:safety-certificate-line', NULL, 0, 1, 1, 0, 0, 0, 5, 0, '#', 1689532424, NULL, NULL, '/network', '网络安全', 0, '/network/group/list');
 INSERT INTO `rbac_menu` VALUES (37, 'group.list', 'ep:notification', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'apis/netsafe/group/index', 1689532424, NULL, NULL, 'group/list', '网络策略', 36, NULL);
 INSERT INTO `rbac_menu` VALUES (38, 'safe.nat.list', 'ep:promotion', NULL, 0, 1, 1, 0, 0, 0, 0, 1, 'apis/netsafe/nats/index', 1689532424, NULL, NULL, 'nat/list', '网络转发', 36, NULL);
