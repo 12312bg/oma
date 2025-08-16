@@ -65,7 +65,7 @@ function app_install_base() {
     success '1.===============anaconda3 install start================='
     wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh --no-check-certificate
     bash Miniconda3-latest-Linux-x86_64.sh -b -p /opt/software/anaconda3
-    /opt/software/anaconda3/bin/conda install python=3.10.11 -y
+    /opt/software/anaconda3/bin/conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main && /opt/software/anaconda3/bin/conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r && /opt/software/anaconda3/bin/conda create -n mingdian python=3.10.11 -y
     success '1.===============anaconda3 install end==================='
   fi
   success '3.===============App install Base end==============='
@@ -90,7 +90,7 @@ function app_mysql_init() {
 
 function app_install_source() {
   success '5.===============App install start==============='
-  cd $work_path/oma && /opt/software/anaconda3/bin/pip3 install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple/
+  cd $work_path/oma && /opt/software/anaconda3/envs/mingdian/bin/pip3 install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple/
   cd $work_path/cloud-management && rm -rf node_modules && pnpm install
   success '5,===============App install end================='
 }
