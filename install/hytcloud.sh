@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 NODE_BIN=/usr/bin/node
 PM2_BIN=/usr/bin/pm2
-PY_BIN=/opt/software/anaconda3/bin/python3
+PY_BIN=/opt/software/anaconda3/envs/mingdian/bin/python3
 
 function start() {
   export PATH=$PATH:/root/.nvm/versions/node/v16.19.1/bin
