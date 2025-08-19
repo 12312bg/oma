@@ -43,7 +43,6 @@ function base_install() {
   if ! grep -q "host_key_checking  =  False" /etc/ansible/ansible.cfg; then
     sed -i '/\[defaults\]/a host_key_checking  =  False' /etc/ansible/ansible.cfg
   fi
-  rm -rf $kolla_path/admin-openrc.sh >/dev/null 2>&1
 }
 
 function kolla_install() {
@@ -121,8 +120,8 @@ function post_deploy() {
 }
 function openstack_init() {
     yum install -y python-openstackclient openstack-utils
-    \cp $kolla_path/admin-openrc.sh /
-    bash $kolla_path/scripts/init-runonce.sh
+    source $kolla_path/admin-openrc.sh
+    sudo bash $kolla_path/scripts/init-runonce.sh
     docker restart nova_libvirt
     docker restart cinder_volume
 }
