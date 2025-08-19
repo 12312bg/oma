@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 work_path=/opt/software
 mkdir -p /opt/software
-python_bin=/opt/software/anaconda3/bin/python
+python_bin=/opt/software/anaconda3/envs/mingdian/bin/python
 function success() {
     echo -e "\033[34m $1 \033[0m"
 }
