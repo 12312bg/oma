@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-yum install openstack-utils -y
-source /opt/software/oma/install/kolla/admin-openrc.sh
 openstack quota set \
 --ram -1 \
 --cores -1 \
